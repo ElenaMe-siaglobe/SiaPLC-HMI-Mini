@@ -1,4 +1,4 @@
-<!-- SiaGlobe · Документ ИИ · MANIFEST-DOC-AI · описывает: SiaPLC-HMI-Mini 0.1.55 · дата: 2026-12-19 -->
+<!-- SiaGlobe · Документ ИИ · MANIFEST-DOC-AI · описывает: SiaPLC-HMI-Mini 0.1.56 · дата: 2026-12-19 -->
 
 # SiaPLC-HMI-Mini
 
@@ -64,7 +64,7 @@
 3. дождаться `active=false` в `GET /status`;
 4. проверить `GET /check?id=SiaPLC-HMI-Mini`, `/versions`, `/api/state` и темы.
 
-Архив: `SiaPLC-HMI-Mini-0.1.55-release_19.12.2026_21-30.zip` в
+Архив: `SiaPLC-HMI-Mini-0.1.56-release_19.12.2026_22-04.zip` в
 `Store\Core\SiaPLC-HMI-Mini`. Канал публичный (`mode: release`,
 `visibility: public`, `downloadable: true`), страница — `/Core/SiaPLC-HMI-Mini`.
 GitHub-репозиторий остаётся приватным; папка `docs/` в него не отдаётся.
