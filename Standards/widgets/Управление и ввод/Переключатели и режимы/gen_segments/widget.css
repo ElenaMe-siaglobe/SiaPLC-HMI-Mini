@@ -1,183 +1,29 @@
-:root{--acc:#6ea8ff;--mono:'Consolas','Courier New',monospace}
-.op{background:#0b1120;border-radius:14px;padding:14px;color:#e5e7eb}
-.op .w{background:#121a30;border:1px solid #22304f;border-radius:14px;padding:12px}
-.op .cap{font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#8fa3cc;margin-bottom:8px}
-/* MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT */
-/* generator.css — страница «Генератор интерфейсов» (/arduino/generator).
-   Превью интерфейсов оформляет operator.css; здесь — обвязка страницы и список. */
-.gen-top{max-width:1560px;margin:16px auto 0;padding:0 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.gen-top h1{font-size:24px;font-weight:900;margin:0}
-.gen-top-links{margin-left:auto;display:flex;gap:16px}
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+html, body { height: 100%; margin: 0; background: transparent; overflow: hidden; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: var(--sia-text, #e8f0ff); }
 
-.gen{display:block}
-.gen .pane{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:8px}
-.gen .pane-head{background:#f6f8fc;padding:10px 16px;font-weight:900;border-bottom:1px solid var(--line)}
-.gen .hint{font-weight:400;color:#6b7280;font-size:13px}
-
-.gen .picks{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 0}
-.gen .pick{font:inherit;font-size:14.5px;font-weight:700;color:#111522;background:#fff;border:2px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
-.gen .pick:hover{border-color:var(--acc);color:#5b21b6}
-.gen .pick.active{background:var(--acc);border-color:var(--acc);color:#fff}
-
-.gen #task{display:block;width:calc(100% - 32px);margin:12px 16px;box-sizing:border-box;min-height:120px;
-  background:#fff;color:#111522;border:2px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:15px;resize:vertical}
-.gen #task:focus{outline:none;border-color:var(--acc)}
-.gen .json-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px 14px}
-.gen .json-row #genStatus{color:#46536b;font-weight:700}
-
-.gen .check{padding:0 16px 14px;display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700}
-.gen .chk{padding:8px 12px;border-radius:9px;background:#f3efff;border:1px solid #ddd0ff;color:#3b2a63}
-.gen .chk.good{background:#dcfce7;border-color:#86efac;color:#166534}
-.gen .chk.bad{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
-.gen .chk.warn{background:#fef3c7;border-color:#fcd34d;color:#92400e}
-
-/* Список сгенерированных интерфейсов (накопление, свёрнуты) */
-.gen .histwrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:18px}
-.gen .hist{display:flex;flex-direction:column;gap:10px;padding:14px}
-.gen .hist-item{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
-.gen .hist-item>summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center;padding:12px 16px;font-weight:700;background:#f6f8fc}
-.gen .hist-item>summary::-webkit-details-marker{display:none}
-.gen .h-when{font-family:Consolas,monospace;color:#46536b}
-.gen .h-tz{font-weight:900;color:#111522}
-.gen .h-time{margin-left:auto;font-family:Consolas,monospace;color:#7c3aed;font-weight:800}
-.gen .hist-item[open]>summary{border-bottom:1px solid var(--line)}
-.gen .hist-body{padding:14px}
-.gen .hist-task{background:#f3efff;border:1px solid #ddd0ff;border-radius:9px;padding:9px 12px;margin-bottom:12px;
-  font-size:14px;font-weight:600;color:#3b2a63;line-height:1.45}
-
-.logwrap .jsonbox{display:block;width:100%;box-sizing:border-box;min-height:220px;background:#0f172a;color:#e5e7eb;
-  border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:14px;font-family:Consolas,monospace;font-size:13px;line-height:1.5;resize:vertical}
-.logwrap .json-row{padding:12px 0 0}
-
-/* ===== Блоки управления внутри панели (.op) ===== */
-.op .panels{display:flex;flex-direction:column;gap:14px}
-.op .panel{background:#0e1526;border:1px solid #22304f;border-radius:14px;padding:12px 12px 14px}
-.op .panel-cap{font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#8fa3cc;margin:0 2px 10px}
-.op .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
-.op .w.wide{grid-column:span 2}
-@media(max-width:520px){.op .w.wide{grid-column:span 1}}
-.op .num{font-family:var(--mono);font-weight:900;color:#ffd166;font-size:20px;display:flex;align-items:baseline;gap:5px;margin-top:6px}
-.op .num .u{font-size:12px;color:#8fa3cc;font-weight:700}
-
-/* Шкала-стрелка */
-.op .wg{position:relative;height:78px;display:flex;justify-content:center}
-.op .gv{width:100%;height:78px;max-width:150px}
-.op .gv .tr{fill:none;stroke:#22304f;stroke-width:10;stroke-linecap:round}
-.op .gv .vl{fill:none;stroke:#6ea8ff;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .6s}
-.op .needle{position:absolute;left:50%;bottom:4px;width:3px;height:50px;background:#ffd166;border-radius:2px;transform-origin:bottom center;transition:transform .6s}
-
-/* Круглая ручка */
-.op .knob{position:relative;width:98px;height:98px;margin:2px auto 0}
-.op .knob svg{width:98px;height:98px}
-.op .knob .kr{fill:none;stroke:#22304f;stroke-width:9}
-.op .knob .kf{fill:none;stroke:#6ea8ff;stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .6s}
-.op .knob .ptr{position:absolute;left:50%;top:50%;width:3px;height:32px;background:#ffd166;border-radius:2px;transform-origin:bottom center;transition:transform .6s}
-
-/* Ползунок */
-.op .sl{display:flex;align-items:center;gap:12px;margin-top:4px}
-.op .sl input[type=range]{flex:1;accent-color:#6ea8ff;height:6px;min-width:80px}
-.op .sl.vert{flex-direction:column-reverse;align-items:center}
-.op .sl.vert input[type=range]{writing-mode:vertical-lr;direction:rtl;height:120px;width:auto}
-
-/* Тумблер */
-.op .tgl{display:flex;align-items:center;gap:10px;cursor:pointer;margin-top:4px}
-.op .tgl input{position:absolute;opacity:0;width:0;height:0}
-.op .tgl .track{width:54px;height:30px;border-radius:999px;background:#22304f;position:relative;transition:.2s;flex:0 0 auto}
-.op .tgl .kn{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#8fa3cc;transition:.2s}
-.op .tgl input:checked + .track{background:#16a34a}
-.op .tgl input:checked + .track .kn{left:27px;background:#fff}
-.op .tgl .lbl{font-family:var(--mono);font-weight:900;color:#7ee0a1}
-
-/* Ряд индикаторов */
-.op .leds{display:flex;gap:9px;flex-wrap:wrap;margin-top:8px}
-.op .led{width:17px;height:17px;border-radius:50%;background:#22304f;box-shadow:inset 0 0 5px #000;transition:.2s}
-.op .led.on{background:#7ee0a1;box-shadow:0 0 11px #7ee0a1}
-
-/* Цифровое табло */
-.op .seg7{font-family:var(--mono);font-size:38px;font-weight:900;color:#ff8b5a;letter-spacing:4px;line-height:1.2;text-shadow:0 0 12px rgba(255,139,90,.55)}
-
-/* Полоса */
-.op .bar{height:14px;background:#22304f;border-radius:999px;overflow:hidden;margin-top:8px}
-.op .bar .fill{height:100%;width:40%;background:linear-gradient(90deg,#6ea8ff,#7ee0a1);transition:width .6s}
-
-/* Кнопки команд */
-.op .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
-.op .ctrl{font-family:inherit;font-weight:800;font-size:13px;padding:10px 14px;border-radius:10px;border:1px solid #2b3a5c;background:#18233d;color:#c8d4f0;cursor:pointer;transition:.12s}
-.op .ctrl:hover{border-color:#6ea8ff}
-.op .ctrl.on{background:#6ea8ff;color:#08101f;border-color:#6ea8ff}
-.op .ctrl.go{background:#16a34a;color:#04120a;border-color:#16a34a}
-.op .ctrl.danger{background:#dc2626;color:#fff;border-color:#dc2626}
-
-/* Сегментный переключатель */
-.op .segs{display:flex;border:1px solid #2b3a5c;border-radius:10px;overflow:hidden;margin-top:4px}
-.op .seg{flex:1;font:inherit;font-weight:800;font-size:13px;padding:10px 6px;background:#121a30;color:#8fa3cc;border:0;border-right:1px solid #2b3a5c;cursor:pointer;transition:.12s}
-.op .seg:last-child{border-right:0}
-.op .seg.on{background:#6ea8ff;color:#08101f}
-
-/* Счётчик */
-.op .step{display:flex;align-items:center;gap:12px;margin-top:6px}
-.op .step button{width:40px;height:40px;border-radius:10px;border:1px solid #2b3a5c;background:#18233d;color:#c8d4f0;font-size:22px;font-weight:900;cursor:pointer;line-height:1}
-.op .step button:hover{border-color:#6ea8ff;color:#fff}
-.op .step .sv{font-family:var(--mono);font-weight:900;color:#ffd166;font-size:20px;min-width:64px;text-align:center}
-
-/* Столбики */
-.op .chart{display:flex;align-items:flex-end;gap:4px;height:72px;margin-top:8px}
-.op .cb{flex:1;background:linear-gradient(180deg,#6ea8ff,#3b6fd4);border-radius:3px 3px 0 0;min-height:4px;transition:height .6s}
-
-/* Терминал */
-.op .term{font-family:var(--mono);font-size:12px;color:#7ee0a1;background:#08101f;border:1px solid #22304f;border-radius:8px;padding:8px;height:92px;overflow:hidden;display:flex;flex-direction:column;gap:2px;margin-top:4px}
-.op .tl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-/* Аварийный баннер */
-.op .alarm{border-radius:10px;padding:13px;text-align:center;font-family:var(--mono);font-weight:900;letter-spacing:1px;background:#12331f;color:#7ee0a1;border:1px solid #1e7a3a;margin-top:4px}
-.op .alarm.warn{background:#3a2f10;color:#ffd166;border-color:#a97d16}
-.op .alarm.bad{background:#3a1414;color:#ff8b8b;border-color:#a01e1e;animation:pulse 1s infinite}
-
-/* Джойстик */
-.op .joy{display:flex;justify-content:center;margin-top:4px}
-.op .jpad{position:relative;width:112px;height:112px;border-radius:14px;background:radial-gradient(circle at 50% 50%,#18233d,#0e1526);border:1px solid #2b3a5c}
-.op .jdot{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#6ea8ff;box-shadow:0 0 12px #6ea8ff;transition:left .4s,top .4s}
-
-/* Термостат */
-.op .thermo{position:relative;width:112px;height:112px;margin:2px auto 0}
-.op .thermo svg{width:112px;height:112px}
-.op .thermo .kr{fill:none;stroke:#22304f;stroke-width:9}
-.op .thermo .kf{fill:none;stroke:#ff8b5a;stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .6s}
-.op .thermo .tset{position:absolute;top:40px;left:0;right:0;text-align:center;font-family:var(--mono);font-size:11px;color:#8fa3cc}
-.op .thermo .tcur{position:absolute;top:54px;left:0;right:0;text-align:center;font-family:var(--mono);font-size:18px;font-weight:900;color:#ff8b5a}
-
-/* Радар / сканер */
-.op .radar{position:relative;width:122px;height:122px;margin:2px auto 0}
-.op .radar svg{position:absolute;inset:0;width:122px;height:122px}
-.op .radar .rr{fill:none;stroke:#1e7a3a;stroke-width:1.5;opacity:.85}
-.op .radar .rx{stroke:#1e7a3a;stroke-width:1;opacity:.55}
-.op .radar .blip{fill:#7ee0a1;transition:opacity .3s}
-.op .radar .sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(126,224,161,.6),rgba(126,224,161,0) 70deg);animation:spin 2.6s linear infinite;mix-blend-mode:screen}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* Осциллограф */
-.op .scope{background:#08101f;border:1px solid #22304f;border-radius:8px;height:92px;margin-top:4px;overflow:hidden}
-.op .scope .scv{width:100%;height:92px;display:block}
-.op .scope .wave{fill:none;stroke:#7ee0a1;stroke-width:2;filter:drop-shadow(0 0 4px rgba(126,224,161,.7))}
-
-/* Спектр */
-.op .spectrum{display:flex;align-items:flex-end;gap:3px;height:86px;margin-top:6px}
-.op .spectrum span{flex:1;background:linear-gradient(180deg,#ff8b5a,#ffd166,#7ee0a1);border-radius:2px;min-height:4px;transition:height .3s}
-
-/* Энергоядро / реактор */
-.op .core{position:relative;width:112px;height:112px;margin:2px auto 0}
-.op .core .cball{position:absolute;inset:26px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#bff3ff,#6ea8ff 45%,#3b2a8f 100%);box-shadow:0 0 26px rgba(110,168,255,.85),inset 0 0 18px rgba(255,255,255,.5);animation:pulse 1.6s infinite}
-.op .core .cring{position:absolute;inset:8px;border-radius:50%;border:3px dashed #6ea8ff;animation:spin 6s linear infinite;opacity:.7}
-
-/* Матрица ячеек */
-.op .matrix{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:6px}
-.op .matrix span{aspect-ratio:1;border-radius:3px;background:#18233d;transition:.2s}
-.op .matrix span.on{background:#7ee0a1;box-shadow:0 0 8px #7ee0a1}
-
-/* HUD / вектор перегрузки */
-.op .hud{position:relative;width:122px;height:122px;margin:2px auto 0;border-radius:50%;background:radial-gradient(circle,#0e1a2e,#08101f);border:1px solid #1e7a3a;overflow:hidden}
-.op .hud .hcross::before,.op .hud .hcross::after{content:"";position:absolute;background:#1e7a3a}
-.op .hud .hcross::before{left:10%;right:10%;top:50%;height:1px}
-.op .hud .hcross::after{top:10%;bottom:10%;left:50%;width:1px}
-.op .hud .hdot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#7ee0a1;box-shadow:0 0 12px #7ee0a1;transition:left .5s,top .5s}
-.op .hud .hlbl{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-family:var(--mono);font-size:10px;color:#1e7a3a;letter-spacing:1.5px}
+.segw {
+  box-sizing: border-box; width: 100%; height: 100%; padding: 8px 10px;
+  display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  background: var(--sia-card, #101a2b); border: 1px solid var(--sia-border, #1e2f4d); border-radius: 12px;
+}
+.segw-title {
+  font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--sia-muted, #8fa3c8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.segw-title:empty { display: none; }
+.segw-row {
+  display: flex; gap: 4px; padding: 3px; border-radius: 10px;
+  border: 1px solid #2b3a5c; background: #0d1626; overflow: hidden;
+}
+.seg {
+  flex: 1 1 0; min-width: 0; padding: 8px 6px; border: 0; border-radius: 8px; background: transparent;
+  color: #8fa3cc; font: inherit; font-weight: 700; font-size: 13px; line-height: 1.15;
+  overflow-wrap: anywhere; cursor: pointer; user-select: none;
+  transition: background .15s ease, color .15s ease;
+}
+.seg:hover { color: #e8f0ff; }
+.seg:focus-visible { outline: 2px solid #7dd3fc; outline-offset: -2px; }
+.seg.on { background: linear-gradient(180deg, #38bdf8, #1d4ed8); color: #fff; box-shadow: 0 2px 10px rgba(37, 99, 235, .35); }
+.seg:disabled { opacity: .4; cursor: not-allowed; }
+body.sia-wait .segw { visibility: hidden; }

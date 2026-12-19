@@ -4,14 +4,11 @@
   "category": "Время, программы и этапы",
   "group": "Программы и прогресс",
   "purpose": "Линейный индикатор загрузки/прогресса.",
-  "how": "Полоса заполнения и проценты.",
+  "how": "В live читает число по bind (по умолчанию progress), с резервом value/percent; шкала строится по min…max. hint берётся из scene.values.hint. В редакторе — demo, в live без значения — «—».",
   "hint": "Поставь прогресс-бар загрузки.",
-  "version": "1.0",
+  "version": "1.1.0",
   "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
-  "display": [
-    "number",
-    "progress"
-  ],
+  "display": ["number", "progress"],
   "params": {
     "title": "Программа",
     "value": 47,
@@ -23,21 +20,14 @@
     "alarmHigh": null,
     "surface": "card",
     "accent": "auto",
-    "hint": "ожидание"
+    "hint": "ожидание",
+    "bind": "progress"
   },
   "bindings": [
-    {
-      "tag": "progress",
-      "direction": "read",
-      "type": "number"
-    }
+    {"tag": "progress", "direction": "read", "type": "number"}
   ],
   "events": [],
-  "files": [
-    "widget.html",
-    "widget.js",
-    "widget.css"
-  ],
+  "files": ["widget.html", "widget.js", "widget.css"],
   "demo": {
     "type": "progress",
     "title": "Программа",
@@ -45,22 +35,19 @@
     "unit": "%",
     "min": 0,
     "max": 100,
-    "hint": "ожидание"
+    "decimals": 0,
+    "warnHigh": null,
+    "alarmHigh": null,
+    "surface": "card",
+    "accent": "auto",
+    "hint": "ожидание",
+    "bind": "progress"
   },
   "sizes": {
-    "tablet": {
-      "w": 4,
-      "h": 2
-    },
-    "phone": {
-      "w": 2,
-      "h": 4
-    }
+    "tablet": {"w": 4, "h": 2},
+    "phone": {"w": 2, "h": 4}
   },
-  "minSize": {
-    "w": 2,
-    "h": 1
-  },
+  "minSize": {"w": 2, "h": 1},
   "sizesVersion": 2,
   "phoneRows": 3,
   "standard": "2.0",
@@ -68,9 +55,7 @@
   "uid": "3bc054df444d1312",
   "preview": {
     "clip": true,
-    "rules": [
-      "R04"
-    ],
+    "rules": ["R04"],
     "fixedAt": "2026-11-21T09:08:37+10:00",
     "by": "inspector/0.1.41"
   },

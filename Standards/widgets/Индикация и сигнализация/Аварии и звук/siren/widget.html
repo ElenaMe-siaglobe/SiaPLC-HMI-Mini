@@ -1,2 +1,26 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
 <!-- SIA GLOBE © 2026 · Сайт: http://siaplc.ru · Разработчик: Elena Me, SiaGlobe · Лицензия: Free · MANIFEST-FOOTER-FREE -->
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="widget.css"></head><body style="margin:0;background:transparent"><div id="wb"></div><script src="widget.js"></script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Сирена</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <div class="siren-card" id="card" data-state="unknown" role="status" aria-live="polite">
+    <div class="siren-icon" aria-hidden="true">
+      <span class="siren-ring"></span>
+      <span class="siren-ring"></span>
+      <span class="siren-ring"></span>
+      <span class="siren-core"></span>
+    </div>
+    <div class="siren-body">
+      <div class="siren-title" id="title">Сирена</div>
+      <div class="siren-state" id="state">—</div>
+    </div>
+  </div>
+  <script src="widget.js"></script>
+</body>
+</html>

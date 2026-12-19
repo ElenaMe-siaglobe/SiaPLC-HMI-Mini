@@ -3,14 +3,31 @@
   "name": "7 сег Часы (полные)",
   "category": "Время, программы и этапы",
   "group": "Часы",
-  "purpose": "Полноценные 7-сегментные часы: HH:MM + секунды (без точек перед секундами), AM/PM, дата, темы, тест сегментов.",
-  "how": "Табло 6 цифр со «стеклом» и наклоном, время из часов браузера (как NTP на ESP32). Секунды идут без точек-разделителя слева. Кнопки: 24/12 ч, секунды вкл/выкл и их размер, мигание двоеточия; удержание «Тест» зажигает 888888; 5 цветовых тем.",
+  "purpose": "Полноценные 7-сегментные часы: HH:MM + секунды, 12/24 ч, AM/PM, дата, темы и статистика.",
+  "how": "В live время берётся из scene.values[bind] (по умолчанию time), затем deviceTime/time; дата и статистика — из scene.values (date/weekday/unix/timezone/utcOffset). В редакторе и demo — локальные часы. В live отсутствующие поля показываются как «—».",
   "hint": "Покажи полные 7-сегментные часы с датой и темами.",
-  "files": [
-    "widget.html",
-    "widget.js",
-    "widget.css"
+  "version": "1.1.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "display": ["number", "seg7", "text"],
+  "params": {
+    "title": "Часы 7-сег (полные)",
+    "format": "24h",
+    "seconds": true,
+    "seconds_small": false,
+    "blink": true,
+    "theme": "amber",
+    "show_date": true,
+    "show_stats": true,
+    "bind": "time",
+    "card": true,
+    "background": true
+  },
+  "bindings": [
+    {"tag": "time", "direction": "read", "type": "text"},
+    {"tag": "date", "direction": "read", "type": "text"}
   ],
+  "events": [],
+  "files": ["widget.html", "widget.js", "widget.css"],
   "demo": {
     "type": "segclock_full",
     "title": "Часы 7-сег (полные)",
@@ -20,14 +37,17 @@
     "blink": true,
     "theme": "amber",
     "show_date": true,
-    "show_stats": true
+    "show_stats": true,
+    "bind": "time",
+    "card": true,
+    "background": true
   },
-  "display": [
-    "number",
-    "seg7",
-    "text"
-  ],
+  "sizes": {
+    "tablet": {"w": 8, "h": 5},
+    "phone": {"w": 6, "h": 6}
+  },
+  "minSize": {"w": 3, "h": 3},
+  "sizesVersion": 2,
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

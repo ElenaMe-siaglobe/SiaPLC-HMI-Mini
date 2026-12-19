@@ -81,3 +81,16 @@
 .shift span{width:16px;height:8px;border-radius:3px;background:#1e293b;transition:.15s}
 .shift span.on{background:#22c55e;box-shadow:0 0 8px #22c55e}
 .shift span.red.on{background:#ef4444;box-shadow:0 0 8px #ef4444}
+
+/* HMI integration: прибор занимает весь слот и остаётся целым в любом размере. */
+html,body{width:100%;height:100%;overflow:hidden}
+#wb{width:100vw;height:100vh}
+.dialw{position:relative;width:100%;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden}
+.dialbox{position:relative;flex:1 1 auto;width:100%;min-height:0;display:flex;align-items:center;justify-content:center}
+.dial{width:100%;height:100%;max-width:210px;max-height:210px;display:block;margin:0 auto}
+.dval{transition:stroke-dashoffset .28s ease,stroke .2s ease}
+.dneedle{transition:transform .28s cubic-bezier(.2,.75,.25,1);will-change:transform}
+.dnum2{line-height:1}
+.dnum2 .dv{font-variant-numeric:tabular-nums}
+.dlab{margin-top:0;flex:0 0 auto;line-height:1.15}
+@media(max-height:118px){.dlab{display:none}.dnum2 .dv{font-size:24px}.dnum2 .du{font-size:10px}}

@@ -1,2 +1,27 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
 <!-- SIA GLOBE © 2026 · Сайт: http://siaplc.ru · Разработчик: Elena Me, SiaGlobe · Лицензия: Free · MANIFEST-FOOTER-FREE -->
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="widget.css"></head><body style="margin:0;background:transparent"><div id="wb"></div><script src="widget.js"></script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Авария (звонок)</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <div class="alarm-card" id="card" data-state="unknown" role="status" aria-live="assertive">
+    <div class="alarm-head">
+      <span class="alarm-bell" id="bell" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="M12 2a7 7 0 0 0-7 7v4.2L3.3 16.6A1 1 0 0 0 4.2 18h15.6a1 1 0 0 0 .9-1.4L19 13.2V9a7 7 0 0 0-7-7Z" fill="currentColor"/>
+          <path d="M9.6 19.5a2.5 2.5 0 0 0 4.8 0Z" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="alarm-title" id="title">Авария</span>
+    </div>
+    <div class="alarm-state" id="state">—</div>
+    <div class="alarm-ack" id="ack" hidden>Квитировать</div>
+  </div>
+  <script src="widget.js"></script>
+</body>
+</html>

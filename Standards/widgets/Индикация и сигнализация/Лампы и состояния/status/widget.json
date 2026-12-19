@@ -1,11 +1,24 @@
 {
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
   "id": "status",
   "name": "Состояние (статус)",
   "category": "Индикация и сигнализация",
   "group": "Лампы и состояния",
-  "purpose": "Плашка состояния процесса.",
-  "how": "Слова «авария/стоп» — красный, «ожидание» — жёлтый, иначе зелёный.",
-  "hint": "Покажи плашку состояния.",
+  "purpose": "Плашка состояния процесса: текст из live-значения и цвет по смыслу.",
+  "how": "props.bind (или legacy props.tag) → scene.values[bind] → текст. «авария/ошибка/стоп» — красный, «ожидание/нагрев/пауза» — жёлтый, иначе зелёный; пусто/нет значения — «—».",
+  "hint": "Покажи плашку состояния по строке статуса.",
+  "version": "1.1.0",
+  "display": ["text"],
+  "params": {
+    "title": "Состояние",
+    "bind": "",
+    "value": "",
+    "tone": "auto"
+  },
+  "bindings": [
+    { "tag": "bind", "direction": "read", "type": "text" }
+  ],
+  "events": [],
   "files": [
     "widget.html",
     "widget.js",
@@ -13,13 +26,17 @@
   ],
   "demo": {
     "title": "Состояние",
-    "type": "status",
-    "value": "РАБОТА"
+    "bind": "",
+    "value": "",
+    "tone": "auto"
   },
-  "display": [
-    "text"
-  ],
+  "sizes": {
+    "tablet": { "w": 4, "h": 2 },
+    "phone": { "w": 4, "h": 2 }
+  },
+  "minSize": { "w": 2, "h": 1 },
+  "sizesVersion": 2,
+  "status": "draft",
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

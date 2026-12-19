@@ -1,2 +1,28 @@
-<!-- SIA GLOBE © 2026 · Сайт: http://siaplc.ru · Разработчик: Elena Me, SiaGlobe · Лицензия: Free · MANIFEST-FOOTER-FREE -->
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="widget.css"></head><body style="margin:0;background:transparent"><div id="wb"></div><script src="widget.js"></script></body></html>
+<!-- SiaGlobe © 2026 · siaplc.ru
+Разработчик: Elena Me · Версия: {версия} · Лицензия: Free · MANIFEST-FOOTER-FREE -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Шаги программы</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <div class="steps-card is-waiting" id="wb" aria-busy="true">
+    <div class="steps-head">
+      <span class="steps-title" id="title">Шаги программы</span>
+      <span class="steps-note" id="note">—</span>
+    </div>
+    <div class="steps-scroll">
+      <table class="steps-table" aria-label="Шаги программы">
+        <thead>
+          <tr><th scope="col">Шаг</th><th scope="col">Что делаем</th><th scope="col">Статус</th></tr>
+        </thead>
+        <tbody id="rows"><tr class="steps-empty"><td colspan="3">—</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <script src="widget.js"></script>
+</body>
+</html>

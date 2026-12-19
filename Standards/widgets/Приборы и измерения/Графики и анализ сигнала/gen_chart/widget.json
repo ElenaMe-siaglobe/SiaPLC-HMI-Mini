@@ -3,14 +3,69 @@
   "name": "Столбики (чарт)",
   "category": "Приборы и измерения",
   "group": "Графики и анализ сигнала",
-  "purpose": "Гистограмма-чарт значений.",
-  "how": "Столбики бегут влево-вправо.",
-  "hint": "Покажи чарт столбиками.",
+  "purpose": "Столбчатая диаграмма значений из живого массива.",
+  "how": "Столбики высотой по массиву чисел из bind/value/values; без входного массива — пустой график с «—».",
+  "hint": "Привяжи массив чисел и покажи чарт столбиками.",
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
+  "version": "1.1.0",
+  "status": "draft",
+  "params": {
+    "title": "Нагрузка",
+    "unit": "",
+    "min": 0,
+    "max": null,
+    "decimals": 0
+  },
+  "bindings": [
+    {
+      "tag": "chart",
+      "direction": "read",
+      "type": "array"
+    }
+  ],
+  "events": [],
+  "demo": {
+    "type": "gen_chart",
+    "title": "Нагрузка",
+    "bars": [
+      30,
+      55,
+      40,
+      70,
+      60,
+      45,
+      80,
+      50,
+      35,
+      65,
+      55,
+      75
+    ],
+    "unit": "",
+    "min": 0,
+    "max": null,
+    "decimals": 0
+  },
+  "sizes": {
+    "tablet": {
+      "w": 5,
+      "h": 3
+    },
+    "phone": {
+      "w": 3,
+      "h": 3
+    }
+  },
+  "minSize": {
+    "w": 3,
+    "h": 3
+  },
+  "sizesVersion": 2,
+  "phoneRows": 3,
   "display": [
     "number",
     "chart"

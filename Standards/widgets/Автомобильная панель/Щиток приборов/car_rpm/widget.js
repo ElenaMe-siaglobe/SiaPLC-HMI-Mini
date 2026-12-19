@@ -1,25 +1,249 @@
 /* MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT */
-var NS="http://www.w3.org/2000/svg";
-function svg(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
-function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
-function rand(n){return Math.floor(Math.random()*n);}function makeDial(cfg){
-  var wrap=document.createElement("div");wrap.className="dialw";
-  var cx=100,cy=100,R=84;
-  function pol(r,a){var t=a*Math.PI/180;return[cx+r*Math.sin(t),cy-r*Math.cos(t)];}
-  function arc(r,a0,a1){var p0=pol(r,a0),p1=pol(r,a1),lg=(a1-a0)>180?1:0;return "M"+p0[0].toFixed(1)+" "+p0[1].toFixed(1)+" A"+r+" "+r+" 0 "+lg+" 1 "+p1[0].toFixed(1)+" "+p1[1].toFixed(1);}
-  var s=svg("svg",{viewBox:"0 0 200 200","class":"dial"});
-  s.appendChild(svg("path",{"class":"dtrack",d:arc(R,-135,135)}));
-  var L=2*Math.PI*R*270/360;
-  var val=svg("path",{"class":"dval",d:arc(R,-135,135)});val.style.strokeDasharray=L;val.style.strokeDashoffset=L;s.appendChild(val);
-  if(cfg.redFrom!=null)s.appendChild(svg("path",{"class":"dred",d:arc(R-7,-135+(cfg.redFrom/cfg.max)*270,135)}));
-  var N=cfg.major||10;
-  for(var i=0;i<=N;i++){var a=-135+(i/N)*270,o=pol(R,a),o2=pol(R-12,a);s.appendChild(svg("line",{x1:o[0],y1:o[1],x2:o2[0],y2:o2[1],"class":"dtick"}));if(cfg.numbers){var tp=pol(R-26,a);var tx=svg("text",{x:tp[0],y:tp[1],"class":"dnum","text-anchor":"middle","dominant-baseline":"middle"});tx.textContent=Math.round(i/N*cfg.max);s.appendChild(tx);}}
-  var g=svg("g",{"class":"dneedle"});g.appendChild(svg("polygon",{points:"100,26 96,104 104,104"}));s.appendChild(g);
-  s.appendChild(svg("circle",{cx:100,cy:100,r:8,"class":"dcap"}));
-  wrap.appendChild(s);
-  var num=document.createElement("div");num.className="dnum2";num.innerHTML='<span class="dv">0</span><span class="du">'+(cfg.unit||"")+'</span>';wrap.appendChild(num);
-  var lab=document.createElement("div");lab.className="dlab";lab.textContent=cfg.label||"";wrap.appendChild(lab);
-  var v=num.querySelector(".dv");
-  function set(frac,value){frac=Math.max(0,Math.min(1,frac));g.setAttribute("transform","rotate("+(-135+frac*270)+" 100 100)");val.style.strokeDashoffset=String(L*(1-frac));v.textContent=Math.round(value);}
-  return {el:wrap,set:set};
-}(function(){var d=makeDial({max:8,label:"ТАХОМЕТР · x1000 об/мин",numbers:true,major:8,redFrom:6.5});document.getElementById("wb").appendChild(d.el);var s=0.9;setInterval(function(){s=Math.max(0.9,Math.min(8,0.9+Math.random()*6+(Math.random()-0.5)*0.4));d.set(s/8,s);},700);})();
+/* Тахометр HMI: стрелка, дуга и число показывают только значение из bind / scene.values.
+   Подписи делений — в тысячах оборотов, центральное число и значение bind — в об/мин. */
+(function () {
+  'use strict';
+
+  var NS = 'http://www.w3.org/2000/svg';
+  var DEFAULTS = {
+    title: 'ТАХОМЕТР',
+    label: 'ТАХОМЕТР · об/мин ×1000',
+    value: 0,
+    bind: 'rpm',
+    unit: 'об/мин',
+    min: 0,
+    max: 8000,
+    decimals: 0,
+    major: 8,
+    tickDivisor: 1000,
+    redFrom: 6500,
+    numbers: true
+  };
+
+  function copy(source) {
+    var out = {};
+    Object.keys(source || {}).forEach(function (key) { out[key] = source[key]; });
+    return out;
+  }
+
+  function merge() {
+    var out = {};
+    for (var i = 0; i < arguments.length; i++) {
+      var source = arguments[i];
+      if (!source || typeof source !== 'object') continue;
+      Object.keys(source).forEach(function (key) { out[key] = source[key]; });
+    }
+    return out;
+  }
+
+  function num(value, fallback) {
+    if (value == null || value === '' || typeof value === 'boolean') return fallback;
+    var parsed = Number(String(value).replace(',', '.'));
+    return isFinite(parsed) ? parsed : fallback;
+  }
+
+  function readNumber(values, keys, fallback) {
+    if (values && typeof values === 'object') {
+      for (var i = 0; i < keys.length; i++) {
+        var key = keys[i];
+        if (!key || !Object.prototype.hasOwnProperty.call(values, key)) continue;
+        var parsed = num(values[key], null);
+        if (parsed !== null) return parsed;
+      }
+    }
+    return fallback;
+  }
+
+  function svg(tag, attrs) {
+    var el = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function (key) { el.setAttribute(key, attrs[key]); });
+    return el;
+  }
+
+  function makeDial() {
+    var cx = 100;
+    var cy = 100;
+    var radius = 84;
+
+    function polar(r, angle) {
+      var t = angle * Math.PI / 180;
+      return [cx + r * Math.sin(t), cy - r * Math.cos(t)];
+    }
+
+    function arc(r, a0, a1) {
+      var p0 = polar(r, a0);
+      var p1 = polar(r, a1);
+      var large = (a1 - a0) > 180 ? 1 : 0;
+      return 'M' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) +
+        ' A' + r + ' ' + r + ' 0 ' + large + ' 1 ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1);
+    }
+
+    var wrap = document.createElement('div');
+    wrap.className = 'dialw';
+    wrap.setAttribute('role', 'img');
+
+    var box = document.createElement('div');
+    box.className = 'dialbox';
+    var s = svg('svg', { viewBox: '0 0 200 200', 'class': 'dial', 'aria-hidden': 'true', 'focusable': 'false' });
+    s.appendChild(svg('path', { 'class': 'dtrack', d: arc(radius, -135, 135) }));
+
+    var length = 2 * Math.PI * radius * 270 / 360;
+    var valueArc = svg('path', { 'class': 'dval', d: arc(radius, -135, 135) });
+    valueArc.style.strokeDasharray = String(length);
+    valueArc.style.strokeDashoffset = String(length);
+    s.appendChild(valueArc);
+
+    var redArc = svg('path', { 'class': 'dred', d: '' });
+    s.appendChild(redArc);
+
+    var ticks = svg('g', {});
+    s.appendChild(ticks);
+
+    var needle = svg('g', { 'class': 'dneedle' });
+    needle.style.transform = 'rotate(-135deg)';
+    needle.style.transformOrigin = '100px 100px';
+    needle.style.transformBox = 'view-box';
+    needle.appendChild(svg('polygon', { points: '100,26 96,104 104,104' }));
+    s.appendChild(needle);
+    s.appendChild(svg('circle', { cx: 100, cy: 100, r: 8, 'class': 'dcap' }));
+    box.appendChild(s);
+
+    var valueLine = document.createElement('div');
+    valueLine.className = 'dnum2';
+    var valueEl = document.createElement('span');
+    valueEl.className = 'dv';
+    valueEl.textContent = '0';
+    var unitEl = document.createElement('span');
+    unitEl.className = 'du';
+    valueLine.appendChild(valueEl);
+    valueLine.appendChild(unitEl);
+    box.appendChild(valueLine);
+    wrap.appendChild(box);
+
+    var labelEl = document.createElement('div');
+    labelEl.className = 'dlab';
+    wrap.appendChild(labelEl);
+
+    var lastTickKey = '';
+
+    function showNumbers(cfg) {
+      return !(cfg.numbers === false || cfg.numbers === 'false' || cfg.numbers === '0' || cfg.numbers === 0);
+    }
+
+    function rebuildTicks(cfg) {
+      var min = num(cfg.min, 0);
+      var max = num(cfg.max, 8000);
+      if (max <= min) max = min + 1;
+      var major = Math.max(1, Math.round(num(cfg.major, 10)));
+      var divisor = num(cfg.tickDivisor, 1);
+      if (!divisor) divisor = 1;
+      var numbers = showNumbers(cfg);
+      var key = [min, max, major, divisor, numbers].join('|');
+      if (key === lastTickKey) return;
+      lastTickKey = key;
+      while (ticks.firstChild) ticks.removeChild(ticks.firstChild);
+      for (var i = 0; i <= major; i++) {
+        var angle = -135 + (i / major) * 270;
+        var outer = polar(radius, angle);
+        var inner = polar(radius - 12, angle);
+        ticks.appendChild(svg('line', {
+          x1: outer[0].toFixed(1), y1: outer[1].toFixed(1),
+          x2: inner[0].toFixed(1), y2: inner[1].toFixed(1),
+          'class': 'dtick'
+        }));
+        if (numbers) {
+          var point = polar(radius - 26, angle);
+          var text = svg('text', {
+            x: point[0].toFixed(1), y: point[1].toFixed(1),
+            'class': 'dnum', 'text-anchor': 'middle', 'dominant-baseline': 'middle'
+          });
+          text.textContent = String(Math.round((min + (max - min) * i / major) / divisor));
+          ticks.appendChild(text);
+        }
+      }
+    }
+
+    function update(cfg, input) {
+      var min = num(cfg.min, 0);
+      var max = num(cfg.max, 8000);
+      if (max <= min) max = min + 1;
+      var value = num(input, min);
+      var fraction = Math.max(0, Math.min(1, (value - min) / (max - min)));
+      var degrees = -135 + fraction * 270;
+      needle.style.transform = 'rotate(' + degrees.toFixed(2) + 'deg)';
+      valueArc.style.strokeDashoffset = String(length * (1 - fraction));
+      valueArc.style.stroke = '';
+      redArc.setAttribute('d', '');
+
+      var redFrom = num(cfg.redFrom, null);
+      if (redFrom !== null && redFrom < max) {
+        var start = Math.max(min, redFrom);
+        var redAngle = -135 + ((start - min) / (max - min)) * 270;
+        if (redAngle < 135) redArc.setAttribute('d', arc(radius - 7, redAngle, 135));
+        if (value >= redFrom) valueArc.style.stroke = '#ef4444';
+      }
+
+      var digits = Math.max(0, Math.min(3, Math.round(num(cfg.decimals, 0))));
+      var formatted = digits === 0 ? String(Math.round(value)) : value.toFixed(digits);
+      valueEl.textContent = formatted;
+      valueEl.title = formatted + ' ' + (cfg.unit == null ? '' : String(cfg.unit));
+      unitEl.textContent = cfg.unit == null ? '' : String(cfg.unit);
+      labelEl.textContent = cfg.label == null ? '' : String(cfg.label);
+      wrap.setAttribute('aria-label',
+        String(cfg.title || '').trim() + ': ' + formatted + ' ' + String(cfg.unit == null ? '' : cfg.unit));
+      rebuildTicks(cfg);
+    }
+
+    return { el: wrap, update: update };
+  }
+
+  function run() {
+    var query = new URLSearchParams(window.location.search || '');
+    var queryProps = {};
+    query.forEach(function (value, key) { queryProps[key] = value; });
+
+    var root = document.getElementById('wb');
+    var dial = makeDial();
+    root.appendChild(dial.el);
+
+    var params = merge(DEFAULTS, queryProps);
+    var values = merge(queryProps);
+
+    function render() {
+      var value = readNumber(values, [params.bind, 'rpm', 'value'], DEFAULTS.value);
+      dial.update(params, value);
+    }
+
+    function onMessage(event) {
+      var message = event && event.data;
+      if (!message || message.source !== 'sia-scene' || message.type !== 'values') return;
+      var props = message.values && typeof message.values === 'object' ? message.values : {};
+      var scene = props.scene && typeof props.scene === 'object' && props.scene.values &&
+        typeof props.scene.values === 'object' ? props.scene.values : props;
+      params = merge(DEFAULTS, queryProps, props);
+      delete params.scene;
+      values = scene;
+      render();
+    }
+
+    window.addEventListener('message', onMessage);
+    render();
+    try { window.parent.postMessage({ source: 'sia-widget', type: 'ready' }, '*'); } catch (error) {}
+
+    if (!(window.__siaEmbedded || window.parent !== window)) {
+      fetch('widget.json', { cache: 'no-store' })
+        .then(function (response) { return response.json(); })
+        .then(function (widget) {
+          params = merge(DEFAULTS, queryProps, (widget && (widget.params || widget.demo)) || {});
+          render();
+        })
+        .catch(function () {});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', run);
+  } else {
+    run();
+  }
+})();

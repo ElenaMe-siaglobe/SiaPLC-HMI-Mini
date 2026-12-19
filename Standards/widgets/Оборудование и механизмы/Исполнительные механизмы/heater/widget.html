@@ -1,2 +1,50 @@
-<!-- SIA GLOBE © 2026 · Сайт: http://siaplc.ru · Разработчик: Elena Me, SiaGlobe · Лицензия: Free · MANIFEST-FOOTER-FREE -->
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="widget.css"></head><body style="margin:0;background:transparent"><div id="wb"></div><script src="widget.js"></script></body></html>
+<!-- MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT -->
+<!-- SIA GLOBE © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me, SiaGlobe · Лицензия: MIT · MANIFEST-FOOTER-FREE -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Нагреватель (ТЭН/реле)</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <div class="card" id="card" data-state="unknown">
+    <div class="head">
+      <span class="title" id="title">ТЭН</span>
+      <span class="state" id="state" role="status">НЕТ ДАННЫХ</span>
+    </div>
+    <div class="stage">
+      <svg class="mn" viewBox="0 0 220 90" role="img" aria-label="Мнемоника нагревателя">
+        <defs>
+          <filter id="hglow" x="-40%" y="-120%" width="180%" height="340%">
+            <feGaussianBlur stdDeviation="3.2" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <radialGradient id="hhalo" cx="50%" cy="55%" r="55%">
+            <stop offset="0%" stop-color="#ff9b3d" stop-opacity=".5"/>
+            <stop offset="100%" stop-color="#ff9b3d" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse class="halo" cx="86" cy="50" rx="88" ry="42" fill="url(#hhalo)"/>
+        <g class="waves" aria-hidden="true">
+          <path class="wave w1" d="M52 21 q5 -7 10 0 t10 0"/>
+          <path class="wave w2" d="M82 17 q5 -7 10 0 t10 0"/>
+          <path class="wave w3" d="M112 21 q5 -7 10 0 t10 0"/>
+        </g>
+        <rect class="shell" x="18" y="26" width="132" height="46" rx="12"/>
+        <rect class="shell-in" x="24" y="32" width="120" height="34" rx="8"/>
+        <path class="coil-track" d="M34 49 H48 L55 35 L65 63 L75 35 L85 63 L95 35 L105 63 L115 35 L122 49 H138"/>
+        <path class="coil-glow" d="M34 49 H48 L55 35 L65 63 L75 35 L85 63 L95 35 L105 63 L115 35 L122 49 H138" filter="url(#hglow)"/>
+        <path class="coil" d="M34 49 H48 L55 35 L65 63 L75 35 L85 63 L95 35 L105 63 L115 35 L122 49 H138"/>
+        <circle class="term" cx="18" cy="49" r="4.5"/>
+        <circle class="term" cx="150" cy="49" r="4.5"/>
+        <line class="lead" x1="154" y1="49" x2="184" y2="49"/>
+        <rect class="plug" x="184" y="41" width="14" height="16" rx="3"/>
+      </svg>
+      <div class="readout" id="readout" hidden><span id="value"></span><span class="unit" id="unit"></span></div>
+    </div>
+  </div>
+  <script src="widget.js"></script>
+</body>
+</html>

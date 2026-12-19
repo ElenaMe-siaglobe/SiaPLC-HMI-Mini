@@ -23,6 +23,7 @@ body.no-background {
   flex-direction: column;
   box-sizing: border-box;
   width: min(560px, 94vw);
+  max-height: 96vh;
   border-radius: 16px;
   border: 1px solid var(--sia-border, transparent);
   background: var(--sia-card, #0b1220);
@@ -65,6 +66,7 @@ body.no-background {
   list-style: none;
   margin: 0;
   padding: 2px 0;
+  overflow: auto;
 }
 
 .log-row {
@@ -96,6 +98,15 @@ body.no-background {
 
 .log-row.warn .log-level { color: #f59e0b; }
 .log-row.error .log-level { color: #ef4444; }
+.log-row.ok .log-level { color: #34d399; }
+
+.log-row.log-empty {
+  display: block;
+  padding: 14px;
+  font-size: 11px;
+  color: #6f86aa;
+  text-align: center;
+}
 
 .log-text {
   min-width: 0;

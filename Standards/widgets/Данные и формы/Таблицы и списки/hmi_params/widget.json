@@ -4,9 +4,9 @@
   "category": "Данные и формы",
   "group": "Таблицы и списки",
   "purpose": "Таблица параметров процесса: значение, норма и статус.",
-  "how": "Строки задаются данными: параметр, значение, норма, статус и тон статуса.",
+  "how": "Строит строки из scene.params, scene.ui.status.table.rows или scene.values (плюс tone/status-теги). Явно заданные rows с tag также связываются со scene.values. В live демо-строки не показываются.",
   "hint": "Покажи параметры автоклава: температура, цель, этап, нагрев, реле, датчик, WiFi, защита.",
-  "version": "1.0",
+  "version": "1.1.0",
   "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
   "display": [
     "text",
@@ -20,9 +20,14 @@
   },
   "bindings": [
     {
-      "tag": "table",
+      "tag": "params",
       "direction": "read",
-      "type": "text"
+      "type": "json"
+    },
+    {
+      "tag": "values",
+      "direction": "read",
+      "type": "json"
     }
   ],
   "events": [],
@@ -96,6 +101,23 @@
       }
     ]
   },
+  "sizes": {
+    "tablet": {
+      "w": 7,
+      "h": 5
+    },
+    "phone": {
+      "w": 6,
+      "h": 5
+    }
+  },
+  "minSize": {
+    "w": 3,
+    "h": 2
+  },
+  "sizesVersion": 2,
+  "phoneRows": 5,
+  "status": "draft",
   "author": "Elena Me · https://vk.ru/siaplc",
   "company": "SiaGlobe · https://siaplc.ru"
 }

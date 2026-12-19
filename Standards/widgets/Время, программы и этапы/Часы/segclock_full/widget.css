@@ -1,8 +1,5 @@
 /* MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT */
-/* 7-сегментные часы (полные) — демо на основе project-2.html.
-   Карта сегментов a–g как в настоящем 7-сегментном индикаторе;
-   формат 24/12 ч, секунды и их размер, мигание двоеточия, темы и тест «888888» — кнопками. */
-
+/* Полные 7-сегментные часы: табло, дата и телеметрия. Без демо-кнопок — только данные сцены. */
 :root {
   --bg: #0b0d12;
   --card: #12161f;
@@ -17,26 +14,61 @@
 
 * { box-sizing: border-box; }
 
-html, body { margin: 0; }
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
 
 body {
-  min-height: 100vh;
-  background:
-    radial-gradient(1100px 520px at 50% -10%, #151b28 0%, var(--bg) 60%) fixed,
-    var(--bg);
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-.app { max-width: 980px; margin: 0 auto; padding: 18px 16px 26px; }
+body.no-background { background: transparent; }
+
+.app {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 12px 14px;
+  overflow: hidden;
+}
+
+.app.no-background { background: transparent; }
+
+.clock-title {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 .display-wrap {
+  flex: 0 0 auto;
   background: linear-gradient(180deg, #0e1219, #0a0d13);
   border: 1px solid var(--line);
   border-radius: 18px;
-  padding: clamp(14px, 3vw, 30px) clamp(10px, 2.5vw, 24px) 18px;
+  padding: clamp(8px, 2vw, 26px) clamp(8px, 2vw, 22px) 12px;
   box-shadow: 0 14px 44px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.app.no-card .display-wrap {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .display {
@@ -44,9 +76,9 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 0.1em;
-  font-size: clamp(26px, 10.5vw, 92px);
-  padding: 0.22em 0.35em 0.3em;
+  gap: 0.08em;
+  font-size: clamp(28px, 10vw, 92px);
+  padding: 0.2em 0.3em 0.26em;
   background: var(--bezel);
   border-radius: 0.22em;
   box-shadow: inset 0 3px 14px rgba(0, 0, 0, 0.85), inset 0 -1px 0 rgba(255, 255, 255, 0.03);
@@ -54,7 +86,8 @@ body {
   overflow: hidden;
 }
 
-/* блик стекла поверх индикатора */
+.app.no-card .display { background: transparent; }
+
 .display::after {
   content: "";
   position: absolute;
@@ -63,12 +96,16 @@ body {
   pointer-events: none;
 }
 
-.group { display: flex; }
+.group { display: flex; flex: 0 0 auto; }
 
-/* секунды — без точек-разделителя слева, вместо двоеточия просто отступ */
-#g-ss { margin-left: 0.3em; }
+#g-ss { margin-left: 0.26em; }
 
-.digit { position: relative; width: 0.56em; height: 1em; margin: 0 0.045em; }
+.digit {
+  position: relative;
+  width: 0.56em;
+  height: 1em;
+  margin: 0 0.04em;
+}
 
 .seg {
   position: absolute;
@@ -83,7 +120,6 @@ body {
   filter: drop-shadow(0 0 0.045em var(--glow)) drop-shadow(0 0 0.12em var(--glow));
 }
 
-/* горизонтальные сегменты: a (верх), g (середина), d (низ) */
 .s-a, .s-g, .s-d {
   left: 14%;
   width: 72%;
@@ -94,7 +130,6 @@ body {
 .s-g { top: 45.6%; }
 .s-d { top: 90%; }
 
-/* вертикальные сегменты: f (верх-лево), b (верх-право), e (низ-лево), c (низ-право) */
 .s-f, .s-b, .s-e, .s-c {
   width: 16%;
   height: 40%;
@@ -106,11 +141,12 @@ body {
 .s-c { top: 52.2%; left: 82%; }
 
 .colon {
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 0.36em;
-  margin: 0 0.05em;
+  margin: 0 0.04em;
 }
 .colon i {
   width: 0.1em;
@@ -125,17 +161,14 @@ body {
   filter: drop-shadow(0 0 0.08em var(--glow));
 }
 
-/* уменьшенные секунды */
-.display.small-sec #g-ss {
-  font-size: 0.55em;
-}
+.display.small-sec #g-ss { font-size: 0.55em; }
 
 .ampm {
   display: flex;
   flex-direction: column;
   gap: 0.5em;
   margin-left: 0.22em;
-  font-size: max(10px, 0.16em);
+  font-size: max(9px, 0.16em);
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--off);
@@ -145,93 +178,71 @@ body {
   text-shadow: 0 0 0.6em var(--glow);
 }
 
-.gone { display: none; }
+.gone { display: none !important; }
 
 .date-row {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
   gap: 0.2em 0.7em;
-  margin-top: 14px;
+  margin-top: 10px;
   color: var(--muted);
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: 0.95rem;
-}
-
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-top: 18px;
-}
-
-.btn {
-  appearance: none;
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.92rem;
-  padding: 0.55em 0.95em;
-  border-radius: 10px;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: border-color 120ms, background 120ms, transform 60ms;
-}
-.btn:hover { border-color: #3a465c; }
-.btn:active { transform: translateY(1px); }
-.btn.accent { border-color: var(--on); color: var(--on); }
-.btn.holding { background: rgba(255, 255, 255, 0.06); }
-
-.select-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  font-size: 0.92rem;
-}
-.select-wrap select {
-  background: var(--card);
-  color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 0.5em 0.6em;
-  font: inherit;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .panel {
+  flex: 0 0 auto;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 10px;
-  margin-top: 18px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
+
 .stat {
+  min-width: 0;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 12px;
-  padding: 12px 14px;
+  padding: 8px 10px;
 }
+
 .stat .label {
   display: block;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 9px;
   text-transform: uppercase;
-  letter-spacing: 0.09em;
-}
-.stat code {
-  display: block;
-  margin-top: 5px;
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: 1.02rem;
-  color: var(--text);
-  overflow-wrap: anywhere;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.note {
-  margin-top: 20px;
-  color: var(--muted);
-  font-size: 0.85rem;
-  line-height: 1.5;
+.stat code {
+  display: block;
+  margin-top: 4px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-height: 260px) {
+  .panel { display: none; }
+  .app { gap: 4px; padding: 6px 8px; }
+  .display-wrap { padding: 6px 8px 8px; border-radius: 12px; }
+  .display { font-size: clamp(24px, 9vw, 62px); }
+  .date-row { margin-top: 5px; font-size: 0.78rem; }
+}
+
+@media (max-height: 170px) {
+  .clock-title { display: none; }
+  .app { padding: 3px 5px; gap: 2px; }
+  .display-wrap { padding: 3px 5px 5px; }
+  .display { font-size: clamp(22px, 8.5vw, 48px); padding: 0.16em 0.24em 0.2em; }
+  .date-row { margin-top: 3px; font-size: 0.72rem; }
 }

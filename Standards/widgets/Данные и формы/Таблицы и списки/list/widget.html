@@ -1,2 +1,27 @@
 <!-- SIA GLOBE © 2026 · Сайт: http://siaplc.ru · Разработчик: Elena Me, SiaGlobe · Лицензия: Free · MANIFEST-FOOTER-FREE -->
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="widget.css"></head><body style="margin:0;background:transparent"><div id="wb"></div><script src="widget.js"></script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Список</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <div class="list-card" id="wb">
+    <div class="list-head">
+      <span class="list-title" id="title">Программы</span>
+      <span class="list-count" id="count"></span>
+    </div>
+    <div class="list-toolbar" id="toolbar" hidden></div>
+    <div class="list-scroll">
+      <table class="list-table">
+        <thead id="head"></thead>
+        <tbody id="body"></tbody>
+      </table>
+      <div class="list-empty" id="empty" hidden>—</div>
+    </div>
+  </div>
+  <script src="widget.js"></script>
+</body>
+</html>

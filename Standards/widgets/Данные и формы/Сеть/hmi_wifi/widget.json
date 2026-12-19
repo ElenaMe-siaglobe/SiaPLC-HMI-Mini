@@ -3,10 +3,10 @@
   "name": "WiFi (состояние)",
   "category": "Данные и формы",
   "group": "Сеть",
-  "purpose": "Состояние сети: режим, SSID, адрес, сигнал и резерв.",
-  "how": "Пять строк состояния; значения приходят из HMI по привязке.",
-  "hint": "Покажи WiFi: STA, сеть, IP, сигнал, резерв.",
-  "version": "1.0",
+  "purpose": "Только чтение состояния сети: режим, SSID, IP, сигнал и резерв AP.",
+  "how": "Читает scene.values (wifiStatus/wifiText/ip/rssi/staConnected/apActive) и имя сети из scene.settings. Пароли не читает. В live не показывает демо-данные до первого пакета.",
+  "hint": "Покажи состояние WiFi: режим, сеть, IP, сигнал, резерв AP.",
+  "version": "1.1.0",
   "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
   "display": [
     "text",
@@ -14,15 +14,41 @@
   ],
   "params": {
     "title": "WiFi",
-    "note": "STA · DHCP",
+    "note": "",
     "card": true,
-    "background": true
+    "background": true,
+    "sensitive": true
   },
   "bindings": [
+    {
+      "tag": "wifiStatus",
+      "direction": "read",
+      "type": "text"
+    },
     {
       "tag": "wifiText",
       "direction": "read",
       "type": "text"
+    },
+    {
+      "tag": "ip",
+      "direction": "read",
+      "type": "text"
+    },
+    {
+      "tag": "rssi",
+      "direction": "read",
+      "type": "number"
+    },
+    {
+      "tag": "staConnected",
+      "direction": "read",
+      "type": "boolean"
+    },
+    {
+      "tag": "apActive",
+      "direction": "read",
+      "type": "boolean"
     }
   ],
   "events": [],
@@ -34,7 +60,7 @@
   "demo": {
     "type": "hmi_wifi",
     "title": "WiFi",
-    "note": "STA · DHCP",
+    "note": "демо",
     "card": true,
     "background": true,
     "rows": [
@@ -70,6 +96,23 @@
       }
     ]
   },
+  "sizes": {
+    "tablet": {
+      "w": 4,
+      "h": 4
+    },
+    "phone": {
+      "w": 6,
+      "h": 5
+    }
+  },
+  "minSize": {
+    "w": 3,
+    "h": 2
+  },
+  "sizesVersion": 2,
+  "phoneRows": 5,
+  "status": "draft",
   "author": "Elena Me · https://vk.ru/siaplc",
   "company": "SiaGlobe · https://siaplc.ru"
 }

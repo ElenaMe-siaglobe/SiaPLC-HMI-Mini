@@ -81,3 +81,9 @@
 .shift span{width:16px;height:8px;border-radius:3px;background:#1e293b;transition:.15s}
 .shift span.on{background:#22c55e;box-shadow:0 0 8px #22c55e}
 .shift span.red.on{background:#ef4444;box-shadow:0 0 8px #ef4444}
+
+/* HMI integration: индикатор занимает слот и центрируется в нём. */
+html,body{width:100%;height:100%;overflow:hidden}
+#wb{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+.gear{width:100%;height:100%;align-items:center;justify-content:center;gap:10px;padding:4px;box-sizing:border-box}
+.gear span{font-size:clamp(18px,9vh,30px);padding:4px 11px}

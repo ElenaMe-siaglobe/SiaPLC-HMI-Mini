@@ -75,9 +75,9 @@ body.no-background {
   overflow: hidden;
 }
 
-.program-track.hidden {
-  display: none;
-}
+.program-track.hidden { display: none; }
+.program-track.is-unavailable { visibility: hidden; }
+.program-card.is-waiting .program-head { opacity: 0.75; }
 
 .program-track i {
   display: block;

@@ -1,2 +1,60 @@
-<!-- SIA GLOBE © 2026 · Сайт: http://siaplc.ru · Разработчик: Elena Me, SiaGlobe · Лицензия: Free · MANIFEST-FOOTER-FREE -->
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="widget.css"></head><body style="margin:0;background:transparent"><div id="wb"></div><script src="widget.js"></script></body></html>
+<!-- MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT -->
+<!-- SIA GLOBE © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me, SiaGlobe · Лицензия: MIT · MANIFEST-FOOTER-FREE -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Двигатель</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <div class="card" id="card" data-state="unknown">
+    <div class="head">
+      <span class="title" id="title">Двигатель M1</span>
+      <span class="state" id="state" role="status">НЕТ ДАННЫХ</span>
+    </div>
+    <div class="stage">
+      <svg class="mn" viewBox="0 0 220 90" role="img" aria-label="Мнемоника электродвигателя">
+        <defs>
+          <radialGradient id="mglow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#69b7ff" stop-opacity=".28"/>
+            <stop offset="100%" stop-color="#69b7ff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse class="glow" cx="176" cy="50" rx="42" ry="42" fill="url(#mglow)"/>
+        <rect class="tbox" x="30" y="18" width="24" height="13" rx="2.5"/>
+        <rect class="base" x="24" y="71" width="82" height="6" rx="3"/>
+        <rect class="body" x="10" y="29" width="104" height="43" rx="10"/>
+        <g class="fins" aria-hidden="true">
+          <line x1="24" y1="35" x2="24" y2="66"/>
+          <line x1="33" y1="35" x2="33" y2="66"/>
+          <line x1="42" y1="35" x2="42" y2="66"/>
+          <line x1="51" y1="35" x2="51" y2="66"/>
+          <line x1="60" y1="35" x2="60" y2="66"/>
+          <line x1="69" y1="35" x2="69" y2="66"/>
+          <line x1="78" y1="35" x2="78" y2="66"/>
+          <line x1="87" y1="35" x2="87" y2="66"/>
+          <line x1="96" y1="35" x2="96" y2="66"/>
+        </g>
+        <rect class="plate" x="48" y="42" width="28" height="17" rx="3"/>
+        <text class="glyph" x="62" y="55" text-anchor="middle">M</text>
+        <rect class="shaft" x="114" y="47.4" width="28" height="5.2" rx="2.6"/>
+        <circle class="coupling" cx="142" cy="50" r="7"/>
+        <circle class="guard" cx="176" cy="50" r="27"/>
+        <g transform="translate(176 50)">
+          <g class="fan" aria-hidden="true">
+            <path d="M0 0 C-4.5 -9 -3.5 -21 2 -24 C7.5 -19.5 7 -8 0 0 Z"/>
+            <path d="M0 0 C-4.5 -9 -3.5 -21 2 -24 C7.5 -19.5 7 -8 0 0 Z" transform="rotate(90)"/>
+            <path d="M0 0 C-4.5 -9 -3.5 -21 2 -24 C7.5 -19.5 7 -8 0 0 Z" transform="rotate(180)"/>
+            <path d="M0 0 C-4.5 -9 -3.5 -21 2 -24 C7.5 -19.5 7 -8 0 0 Z" transform="rotate(270)"/>
+            <circle class="fanhub" r="5.5"/>
+          </g>
+        </g>
+      </svg>
+      <div class="readout" id="readout" hidden><span id="value"></span><span class="unit" id="unit"></span></div>
+    </div>
+  </div>
+  <script src="widget.js"></script>
+</body>
+</html>

@@ -1,90 +1,425 @@
 /* MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT */
-// SiaWidgetBox — рендер виджетов ТОЧНО как в SiaVisualizer (перенос из его web/app.js).
-// Виджет описывается JSON (демо-описание), рисуется классами из panel.css (стили Visualizer).
+/* Универсальный список: берёт массив из scene (presets/queue/log/values.*) или props.items; действия — type:action. */
 (function () {
-  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-  function pad(n) { return String(n).padStart(2, "0"); }
-  function fmtNum(v) { var n = parseFloat(String(v).replace(",", ".")); if (isNaN(n)) return String(v == null ? "" : v); return (n % 1 === 0) ? String(n) : n.toFixed(1); }
-  function numFor(d) {
-    if (d.value != null) { var n = parseFloat(d.value); if (!isNaN(n)) return n; }
-    if (d.tag) { var t = String(d.tag).toLowerCase();
-      if (/temp/.test(t)) return 22; if (/press|davl/.test(t)) return 6; if (/hum|vlazh/.test(t)) return 55;
-      if (/level/.test(t)) return 62; if (/load/.test(t)) return 47; if (/flow/.test(t)) return 12; if (/rpm/.test(t)) return 1450; }
-    var mn = (d.min != null ? d.min : 0), mx = (d.max != null ? d.max : 100); return Math.round((mn + mx) / 2);
-  }
-  function bitFor(d) { return d.on !== false; }
-  function nowStr(sec) { var d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()) + (sec ? (":" + pad(d.getSeconds())) : ""); }
+  "use strict";
 
-  var SEG_MAP = { "0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc", "7": "abc", "8": "abcdefg", "9": "abcdfg", "-": "g", " ": "", "_": "d", "E": "afged", "F": "afge", "H": "bcefg", "L": "def", "P": "abefg", "A": "abcefg", "r": "eg", "C": "adef", "U": "bcdef", "o": "cdeg" };
-  function segLit(ch) { var l = SEG_MAP[ch]; if (l === undefined) l = SEG_MAP[String(ch).toUpperCase()] || ""; return l; }
-  function segCellHtml(ch) { if (ch === ":") return '<div class="seg-digit seg-colon"></div>'; if (ch === ".") return '<div class="seg-digit seg-dot"></div>'; var lit = segLit(ch), bars = "";["a", "b", "c", "d", "e", "f", "g"].forEach(function (s) { bars += '<i class="seg-bar seg-' + s + (lit.indexOf(s) >= 0 ? " on" : "") + '"></i>'; }); return '<div class="seg-digit">' + bars + "</div>"; }
-  function segCellsHtml(str) { return String(str == null ? "" : str).split("").map(segCellHtml).join(""); }
-  function segDisplay(str) { return '<div class="seg-display">' + segCellsHtml(str) + "</div>"; }
-  function segWrap(d, inner, opts) { opts = opts || {}; var px = parseFloat(d.size); if (!(px > 0)) px = 46; px = Math.round(px); var h = Math.round(px * 1.7); var attrs = ""; if (opts.segclock) attrs += ' data-segclock="1" data-fmt="' + (opts.wsec ? "HH:MM:SS" : "HH:MM") + '"' + (opts.small ? ' data-small="1"' : ""); var cls = "seg-wrap" + (opts.blink ? " seg-blink" : ""); return '<div class="' + cls + '"' + attrs + ' style="--seg-color:' + esc(d.color || "#ffd166") + ";--seg-w:" + px + "px;--seg-h:" + h + 'px">' + inner + "</div>"; }
-  function clockParts(txt, small) { var p = String(txt).split(":"); var colon = '<span class="cln">:</span>'; var sec = (p[2] != null) ? (colon + '<span class="clk-s' + (small ? " small" : "") + '">' + esc(p[2]) + "</span>") : ""; return '<span class="clk-h">' + esc(p[0] || "") + "</span>" + colon + '<span class="clk-m">' + esc(p[1] || "") + "</span>" + sec; }
-  function fieldHtml(x, val) {
-    var t = x.type || "text"; var v = (val == null ? (x.value == null ? "" : x.value) : val);
-    if (t === "select") return '<select class="fld">' + (x.options || []).map(function (o) { return "<option" + ((o === v) ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select>";
-    if (t === "bool") return '<label class="switch"><input type="checkbox"' + ((v === true || v === "да" || v === 1 || v === "1") ? " checked" : "") + "><span></span></label>";
-    if (t === "number") return '<input class="fld" type="text" inputmode="decimal" value="' + esc(v) + '">';
-    return '<input class="fld" type="' + (x.secret ? "password" : "text") + '" placeholder="' + esc(x.placeholder || "") + '" value="' + esc(v) + '">';
-  }
+  var DEFAULT_COLUMNS = [
+    { key: "name", label: "Название" },
+    { key: "temperatureText", label: "Температура" },
+    { key: "durationText", label: "Время" },
+    { key: "active", label: "Выбрана" }
+  ];
+  var DEFAULTS = {
+    title: "Программы",
+    source: "presets",
+    columns: DEFAULT_COLUMNS,
+    actions: [],
+    rowActions: [],
+    rowAction: "selectPreset",
+    limit: 0,
+    card: true,
+    background: true
+  };
+  var DEMO = {
+    type: "list",
+    title: "Программы",
+    source: "presets",
+    columns: DEFAULT_COLUMNS,
+    actions: [],
+    rowActions: [],
+    rowAction: "selectPreset",
+    limit: 0,
+    card: true,
+    background: true,
+    rows: [
+      { name: "Стандартная", temperatureText: "121 °C", durationText: "20 мин", active: true },
+      { name: "Щадящая", temperatureText: "105 °C", durationText: "30 мин", active: false }
+    ]
+  };
+  var CONFIG_KEYS = Object.keys(DEFAULTS).concat(["items", "rows"]);
 
-  function inner(d) {
-    var t = d.type || "value";
-    if (t === "clock") { var f = String(d.format || "HH:MM:SS").toUpperCase(); var sec = (f.indexOf("SS") >= 0); return '<div class="clock">' + clockParts(nowStr(sec), false) + "</div>"; }
-    if (t === "segclock") { var sf = String(d.format || "HH:MM").toUpperCase(); var wsec = (sf.indexOf("SS") >= 0); var small = (d.seconds_small === true || d.small_seconds === true || d.sec_small === true || d.seconds === "small"); var blink = (d.blink === true || d.blink === 1 || d.colon_blink === true); var tnow = nowStr(wsec); var scInner = (!wsec) ? segDisplay(tnow) : (small ? (segDisplay(tnow.slice(0, 5)) + '<div class="seg-display seg-small">' + segCellsHtml(tnow.slice(6)) + "</div>") : ('<div class="seg-display">' + segCellsHtml(tnow.slice(0, 5)) + '<span class="seg-ss">' + segCellsHtml(tnow.slice(6)) + "</span></div>")); return segWrap(d, scInner, { segclock: true, wsec: wsec, small: small, blink: blink }); }
-    if (t === "segdigits") { var dg = parseInt(d.digits, 10); if (!(dg > 0)) dg = 4; var sv = String(Math.round(numFor(d))); while (sv.length < dg) sv = " " + sv; return segWrap(d, segDisplay(sv) + (d.unit ? ('<div class="seg-unit">' + esc(d.unit) + "</div>") : ""), {}); }
-    if (t === "pump") { var po = bitFor(d); return '<div class="act act-pump' + (po ? " on" : "") + '"><div class="volute"><div class="impeller"></div></div><div class="act-meta"><div class="act-st">' + (po ? "КАЧАЕТ" : "СТОП") + "</div></div></div>"; }
-    if (t === "valve") { var vo = bitFor(d); return '<div class="act act-valve' + (vo ? " on" : "") + '"><div class="bowtie"></div><div class="act-meta"><div class="act-st">' + (vo ? "ОТКРЫТ" : "ЗАКРЫТ") + "</div></div></div>"; }
-    if (t === "motor") { var mo = bitFor(d); return '<div class="act act-motor' + (mo ? " on" : "") + '"><div class="mbody"><div class="mfins"></div></div><div class="mshaft"></div><div class="mfan"></div><div class="act-meta"><div class="act-st">' + (mo ? "РАБОТА" : "СТОП") + "</div></div></div>"; }
-    if (t === "flow") { var fv = numFor(d), fon = (fv > 0); return '<div class="act act-flow' + (fon ? " on" : "") + '"><div class="fpipe"><div class="fstream"></div></div><div class="act-meta"><div class="act-val">' + esc(fmtNum(fv)) + (d.unit ? (" " + esc(d.unit)) : "") + "</div></div></div>"; }
-    if (t === "heater" || t === "relay") { var ho = bitFor(d); return '<div class="act act-heat' + (ho ? " on" : "") + '"><div class="heat-ico"><i></i><i></i><i></i></div><div class="act-meta"><div class="act-st">' + (ho ? "НАГРЕВ" : "ВЫКЛ") + "</div></div></div>"; }
-    if (t === "pressure") { var pv = numFor(d), pmin = (d.min != null ? d.min : 0), pmax = (d.max != null ? d.max : 10); var ppc = Math.max(0, Math.min(1, (pv - pmin) / ((pmax - pmin) || 1))); var pang = (-90 + ppc * 180).toFixed(1); return '<div class="act act-press"><div class="pgauge"><div class="pneedle" style="transform:translateX(-50%) rotate(' + pang + 'deg)"></div><div class="phub"></div></div><div class="act-meta"><div class="act-val">' + esc(fmtNum(pv)) + (d.unit ? (" " + esc(d.unit)) : " бар") + "</div></div></div>"; }
-    if (t === "temperature" || t === "thermo") { var tv = numFor(d), tmin = (d.min != null ? d.min : 0), tmax = (d.max != null ? d.max : 100); var tpc = Math.max(0.05, Math.min(1, (tv - tmin) / ((tmax - tmin) || 1))); return '<div class="act act-temp"><div class="thermo"><div class="merc" style="height:' + Math.round(tpc * 100) + '%"></div><div class="bulb"></div></div><div class="act-meta"><div class="act-val">' + esc(fmtNum(tv)) + (d.unit ? (" " + esc(d.unit)) : " °C") + "</div></div></div>"; }
-    if (t === "siren" || t === "buzzer") { var so = bitFor(d); return '<div class="act act-siren' + (so ? " on" : "") + '"><div class="siren"><i></i><i></i><i></i><span class="siren-core"></span></div><div class="act-meta"><div class="act-st">' + (so ? "СИРЕНА" : "ТИШИНА") + "</div></div></div>"; }
-    if (t === "status") { var stv = String(d.value || d.text || "РАБОТА"); var sl = stv.toLowerCase(); var scls = (/авар|тревог|ошибк|стоп/.test(sl)) ? " alarm" : (/предупр|вниман|ожидан|пауза/.test(sl)) ? " warn" : " ok"; return '<span class="chip' + scls + '">' + esc(stv) + "</span>"; }
-    if (t === "lamp") { var lon = (d.on !== false); return '<span class="lamp' + (lon ? " on" : "") + '" title="' + esc(d.title || "") + '"></span>'; }
-    if (t === "lamps") return '<span class="chip">● вкл</span>';
-    if (t === "button") return '<button class="opbtn">' + esc(String(d.title || d.uid || "").replace(/➕/g, "+")) + "</button>";
-    if (t === "estop") return '<button class="opbtn estop">' + esc(d.title || "⚠ АВАРИЙНЫЙ СТОП") + "</button>";
-    if (t === "gauge") {
-      var gmn = (d.min != null ? d.min : 0), gmx = (d.max != null ? d.max : 100); var gv = numFor(d); var gpc = Math.max(0, Math.min(1, (gv - gmn) / ((gmx - gmn) || 1)));
-      if (d.style === "needle" || d.style === "round") {
-        var gid = "g" + Math.floor(Math.random() * 1e6); var gdeg = (-90 + gpc * 180).toFixed(1); var warn = (d.warn != null ? d.warn : null), alarm = (d.alarm != null ? d.alarm : null); var col = (alarm != null && gv >= alarm) ? "#ef4444" : ((warn != null && gv >= warn) ? "#f59e0b" : "#22c55e");
-        return '<svg class="gauge" viewBox="0 0 200 132"><defs><linearGradient id="' + gid + '" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#22c55e"/><stop offset="60%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ef4444"/></linearGradient></defs><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#2b3d61" stroke-width="13" stroke-linecap="round"/><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="url(#' + gid + ')" stroke-width="11" stroke-linecap="round"/><line x1="100" y1="100" x2="100" y2="38" stroke="#eaf0ff" stroke-width="3" stroke-linecap="round" transform="rotate(' + gdeg + ' 100 100)"/><circle cx="100" cy="100" r="6" fill="#eaf0ff"/></svg><div class="val" style="color:' + col + '">' + esc(String(Math.round(gv))) + (d.unit ? (" " + esc(d.unit)) : "") + "</div>";
-      }
-      return '<div class="val">' + Math.round(gv) + (d.unit ? (" " + esc(d.unit)) : "") + '</div><div class="bar"><i style="width:' + Math.round(gpc * 100) + '%"></i></div>';
+  var model = {
+    embedded: window.parent !== window,
+    mode: "pending",
+    config: null,
+    queryConfig: {},
+    scene: null,
+    editProps: {},
+    sourceExplicit: false,
+    lastSig: ""
+  };
+
+  function isObj(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+  }
+  function own(obj, key) {
+    return Object.prototype.hasOwnProperty.call(obj, key);
+  }
+  function clone(value) {
+    try { return JSON.parse(JSON.stringify(value)); } catch (error) { return value; }
+  }
+  function merge(base, extra) {
+    var out = {};
+    Object.keys(base || {}).forEach(function (key) { out[key] = clone(base[key]); });
+    if (isObj(extra)) {
+      Object.keys(extra).forEach(function (key) { out[key] = clone(extra[key]); });
     }
-    if (t === "bars") { var items = d.items || []; var mxv = Math.max.apply(null, items.map(function (i) { return parseFloat(i.value) || 0; }).concat([1])); return '<div class="bars">' + items.map(function (it) { var h = Math.round((parseFloat(it.value) || 0) / mxv * 100); return '<div class="bcol"><div class="bval">' + esc(String(it.value)) + '</div><div class="btrack"><div class="bfill" style="height:' + h + "%;background:" + (it.color || "#22c55e") + '"></div></div><div class="blab">' + esc(it.label || "") + "</div></div>"; }).join("") + "</div>"; }
-    if (t === "progress") { var pmn = (d.min != null ? d.min : 0), pmx = (d.max != null ? d.max : 100); var pv2 = numFor(d); var ppc = Math.max(0, Math.min(1, (pv2 - pmn) / ((pmx - pmn) || 1))); return '<div class="val">' + Math.round(ppc * 100) + ' %</div><div class="bar"><i style="width:' + Math.round(ppc * 100) + '%"></i></div>'; }
-    if (t === "level") { var lmn = (d.min != null ? d.min : 0), lmx = (d.max != null ? d.max : 100); var lv = numFor(d); var lpc = Math.max(0, Math.min(1, (lv - lmn) / ((lmx - lmn) || 1))); return '<div class="lvl"><div class="lvl-fill" style="height:' + Math.round(lpc * 100) + '%"></div></div><div class="val">' + esc(String(Math.round(lv))) + (d.unit ? (" " + esc(d.unit)) : "") + "</div>"; }
-    if (t === "switch") { var onb = (d.on !== false); return '<label class="switch"><input type="checkbox"' + (onb ? " checked" : "") + " disabled><span></span></label>"; }
-    if (t === "slider") { var smn = (d.min != null ? d.min : 0), smx = (d.max != null ? d.max : 100); return '<input class="svrange" type="range" min="' + smn + '" max="' + smx + '" value="' + Math.round(numFor(d)) + '" disabled><div class="val">' + Math.round(numFor(d)) + (d.unit ? (" " + esc(d.unit)) : "") + "</div>"; }
-    if (t === "trend") { var pts = []; for (var i2 = 0; i2 <= 24; i2++) { var yv = (Math.sin(i2 / 2.6) * 0.5 + 0.5); var y = (100 - Math.round(yv * 74) - 12); pts.push((i2 / 24 * 100).toFixed(1) + "," + y); } return '<svg class="trendsvg" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="' + pts.join(" ") + '" fill="none" stroke="#22c55e" stroke-width="2"/></svg>'; }
-    if (t === "alarm") { return '<span class="chip alarm">🔔 авария</span>'; }
-    if (t === "text") { return '<div class="textval">' + esc(d.text || d.value || d.title || "") + "</div>"; }
-    if (t === "input" || t === "select") return fieldHtml(d);
-    if (t === "form") { var fs = d.fields || [], html = "", i3 = 0; while (i3 < fs.length) { var a = fs[i3]; if (a.half && i3 + 1 < fs.length && fs[i3 + 1].half) { var b = fs[i3 + 1]; html += '<div class="frow2"><div class="fcell"><label class="fldl">' + esc(a.label || a.name || "") + "</label>" + fieldHtml(a, a.value) + '</div><div class="fcell"><label class="fldl">' + esc(b.label || b.name || "") + "</label>" + fieldHtml(b, b.value) + "</div></div>"; i3 += 2; } else { html += '<div class="frow"><label class="fldl">' + esc(a.label || a.name || "") + "</label>" + fieldHtml(a, a.value) + "</div>"; i3++; } } var sub = d.submit || {}; var acts = '<button class="opbtn">' + esc(sub.label || "Сохранить") + "</button>"; if (sub.cancel) { acts += '<button class="opbtn opbtn-2">' + esc(sub.cancel.label || "Отмена") + "</button>"; } return html + '<div class="formacts">' + acts + "</div>"; }
-    if (t === "steps") { var curN = (typeof d.current === "number") ? d.current : 2; var srows = (d.rows || []).map(function (r, i4) { var isCur = ((i4 + 1) === curN); var mark = (isCur ? "▶" : "•") + (i4 + 1); var status = r.status || (isCur ? "сейчас" : "ждёт"); return '<tr class="' + (isCur ? "cur" : "") + '"><td class="stp">' + esc(mark) + '</td><td class="stx"><div class="sname">' + esc(r.name || "") + "</div>" + (r.desc ? ('<div class="sdesc">' + esc(r.desc) + "</div>") : "") + '</td><td class="sts">' + esc(status) + "</td></tr>"; }).join(""); return '<table class="st steps"><thead><tr><th>Шаг</th><th>Что делаем</th><th>Статус</th></tr></thead><tbody>' + srows + "</tbody></table>"; }
-    if (t === "row") { var items2 = d.items || d.widgets || []; return '<div class="rowacts">' + items2.map(inner).join("") + "</div>"; }
-    if (t === "list") { var cols = d.columns || []; var head = cols.map(function (c) { return "<th>" + esc(typeof c === "object" ? c.label : c) + "</th>"; }).join("") + (d.rowActions ? "<th></th>" : ""); var body = (d.rows || [{ record: {} }]).map(function (r) { var cells = cols.map(function (c, i5) { var k = (typeof c === "object" && c.key) ? c.key : ("c" + i5); return "<td>" + esc((r.record && r.record[k] != null) ? r.record[k] : "") + "</td>"; }).join(""); var ra = (d.rowActions || []).map(function (a) { return '<button class="mini">' + esc(String(a.label || "").replace(/➕/g, "+")) + "</button>"; }).join(" "); return "<tr>" + cells + (d.rowActions ? '<td class="rowact">' + ra + "</td>" : "") + "</tr>"; }).join(""); var acts2 = (d.actions || []).map(function (a) { return '<button class="opbtn">' + esc(String(a.label || "").replace(/➕/g, "+")) + "</button>"; }).join(" "); return (acts2 ? '<div class="listacts">' + acts2 + "</div>" : "") + '<table class="st list"><thead><tr>' + head + "</tr></thead><tbody>" + body + "</tbody></table>"; }
-    return '<div class="val">' + esc(numFor(d)) + (d.unit ? (" " + esc(d.unit)) : "") + "</div>";
+    return out;
   }
+  function pickConfig(source) {
+    var out = {};
+    if (!isObj(source)) { return out; }
+    CONFIG_KEYS.forEach(function (key) {
+      if (own(source, key) && source[key] !== undefined && source[key] !== null) { out[key] = clone(source[key]); }
+    });
+    return out;
+  }
+  function parseQueryConfig(defaults) {
+    var out = {};
+    try {
+      var query = new URLSearchParams(window.location.search || "");
+      Object.keys(defaults).forEach(function (key) {
+        if (!query.has(key)) { return; }
+        var raw = query.get(key);
+        var example = defaults[key];
+        if (typeof example === "boolean") {
+          out[key] = !(raw === "" || raw === "0" || /^(false|off|no)$/i.test(raw));
+        } else if (typeof example === "number") {
+          var number = Number(String(raw).replace(",", "."));
+          if (isFinite(number)) { out[key] = number; }
+        } else if (example !== null && typeof example === "object") {
+          try { out[key] = JSON.parse(raw); } catch (error) { /* необязательный query-параметр */ }
+        } else {
+          out[key] = raw;
+        }
+      });
+    } catch (error) { /* старый браузер без URLSearchParams */ }
+    return out;
+  }
+  function esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function off(value) {
+    if (value == null) { return false; }
+    var text = String(value).toLowerCase();
+    return text === "0" || text === "false" || text === "no" || text === "off";
+  }
+  function normalizeColumns(columns) {
+    var list = columns;
+    if (typeof list === "string") {
+      var text = list.trim();
+      if (text.charAt(0) === "[") {
+        try { list = JSON.parse(text); } catch (error) { list = text.split(","); }
+      } else {
+        list = text.split(",");
+      }
+    }
+    if (!Array.isArray(list)) { return []; }
+    var out = [];
+    list.forEach(function (column) {
+      if (column == null) { return; }
+      if (typeof column === "string" || typeof column === "number") {
+        var key = String(column).trim();
+        if (key) { out.push({ key: key, label: key }); }
+        return;
+      }
+      if (!isObj(column)) { return; }
+      var columnKey = column.key != null ? column.key : (column.field != null ? column.field : column.id);
+      if (columnKey == null || String(columnKey).trim() === "") { return; }
+      out.push({
+        key: String(columnKey),
+        label: column.label != null ? String(column.label) : String(columnKey)
+      });
+    });
+    return out;
+  }
+  function normalizeActions(actions) {
+    if (!Array.isArray(actions)) { return []; }
+    var out = [];
+    actions.forEach(function (item) {
+      if (typeof item === "string") {
+        var single = item.trim();
+        if (single) { out.push({ action: single, label: single, payload: {} }); }
+        return;
+      }
+      if (!isObj(item)) { return; }
+      var actionName = item.action != null ? item.action : (item.name != null ? item.name : item.type);
+      if (actionName == null || String(actionName).trim() === "") { return; }
+      out.push({
+        action: String(actionName).trim(),
+        label: item.label != null ? String(item.label) : String(actionName),
+        payload: isObj(item.payload) ? clone(item.payload) : {}
+      });
+    });
+    return out;
+  }
+  function isLegacyActions(actions) {
+    return Array.isArray(actions) && actions.length === 1 && isObj(actions[0]) &&
+      String(actions[0].action || "") === "add" && String(actions[0].label || "") === "➕";
+  }
+  function isLegacyRowActions(actions) {
+    if (!Array.isArray(actions) || actions.length !== 2) { return false; }
+    var names = actions.map(function (item) { return isObj(item) ? String(item.action || "") : ""; });
+    return names.indexOf("edit") >= 0 && names.indexOf("del") >= 0;
+  }
+  function isLegacyColumns(columns) {
+    if (!Array.isArray(columns) || columns.length !== 4) { return false; }
+    var keys = columns.map(function (column) { return isObj(column) ? String(column.key || "") : String(column); });
+    return keys[0] === "name" && keys[1] === "on" && keys[2] === "hi" && keys[3] === "tmr";
+  }
+  function normalizeConfig(config) {
+    var raw = isObj(config) ? config : {};
+    var out = merge(DEFAULTS, raw);
+    out.title = out.title == null ? "" : String(out.title);
+    out.source = out.source == null ? "presets" : String(out.source);
+    // Старый демо-набор из widget-extra (add/edit/del) не является командами HMI.
+    if (isLegacyActions(raw.actions) && isLegacyRowActions(raw.rowActions)) {
+      out.actions = [];
+      out.rowActions = [];
+      delete out.rows;
+      delete out.items;
+    }
+    out.actions = normalizeActions(out.actions);
+    out.rowActions = normalizeActions(out.rowActions);
+    out.columns = normalizeColumns(out.columns);
+    if (isLegacyColumns(out.columns)) { out.columns = clone(DEFAULT_COLUMNS); }
+    out.rowAction = out.rowAction == null ? "" : String(out.rowAction);
+    var limit = Number(out.limit);
+    out.limit = isFinite(limit) && limit > 0 ? Math.min(500, Math.floor(limit)) : 0;
+    out.card = !off(out.card);
+    out.background = !off(out.background);
+    return out;
+  }
+  function normalizeScene(raw) {
+    var source = isObj(raw) ? raw : {};
+    return {
+      values: isObj(source.values) ? source.values : {},
+      log: Array.isArray(source.log) ? source.log : [],
+      presets: Array.isArray(source.presets) ? source.presets : [],
+      queue: Array.isArray(source.queue) ? source.queue : [],
+      settings: isObj(source.settings) ? source.settings : {},
+      bench: isObj(source.bench) ? source.bench : {},
+      ui: isObj(source.ui) ? source.ui : {}
+    };
+  }
+  function looksLikeScene(props) {
+    if (isObj(props.scene)) { return true; }
+    if (isObj(props.values)) { return true; }
+    return own(props, "log") || own(props, "presets") || own(props, "queue") ||
+      own(props, "settings") || own(props, "bench") || own(props, "ui");
+  }
+  function readPath(root, path) {
+    if (!path) { return undefined; }
+    var parts = String(path).split(".");
+    var current = root;
+    for (var i = 0; i < parts.length; i++) {
+      if (current == null || typeof current !== "object" || !own(current, parts[i])) { return undefined; }
+      current = current[parts[i]];
+    }
+    return current;
+  }
+  function readArray(scene, source, config) {
+    var key = String(source == null ? "" : source).trim();
+    if (!key && !model.sourceExplicit && Array.isArray(config.items)) { return config.items; }
+    if (key === "items") { return Array.isArray(config.items) ? config.items : []; }
+    if (key === "rows") { return Array.isArray(config.rows) ? config.rows : []; }
+    if (!model.sourceExplicit && Array.isArray(config.items)) { return config.items; }
+    if (!key) { key = "presets"; }
+    var found = readPath(scene, key);
+    if (!Array.isArray(found) && isObj(scene.values)) {
+      found = readPath(scene.values, key);
+      if (!Array.isArray(found) && own(scene.values, key)) { found = scene.values[key]; }
+    }
+    return Array.isArray(found) ? found : [];
+  }
+  function toRecord(item) {
+    if (isObj(item) && isObj(item.record)) { return item.record; }
+    if (isObj(item)) { return item; }
+    if (item == null) { return {}; }
+    return { value: item };
+  }
+  function cellText(value) {
+    if (value == null) { return "—"; }
+    if (typeof value === "boolean") { return value ? "да" : "нет"; }
+    if (typeof value === "object") {
+      try { return JSON.stringify(value); } catch (error) { return String(value); }
+    }
+    return String(value);
+  }
+  function columnsFor(config, rows) {
+    if (config.columns && config.columns.length) { return config.columns; }
+    if (!rows.length || !isObj(rows[0])) { return []; }
+    return Object.keys(rows[0]).slice(0, 12).map(function (key) { return { key: key, label: key }; });
+  }
+  function postAction(action, payload) {
+    if (!action) { return; }
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          source: "sia-widget",
+          type: "action",
+          action: String(action),
+          payload: payload && typeof payload === "object" ? payload : {}
+        }, "*");
+      }
+    } catch (error) { /* родитель недоступен */ }
+  }
+  function sendRowAction(actionConfig, record, index) {
+    if (!actionConfig || !actionConfig.action) { return; }
+    var payload = clone(actionConfig.payload || {});
+    if (isObj(record) && record.id != null) { payload.id = record.id; }
+    payload.row = record;
+    payload.index = index;
+    postAction(actionConfig.action, payload);
+  }
+  function bindRows(rows, offset, config) {
+    var body = document.getElementById("body");
+    if (!body) { return; }
+    var trs = body.querySelectorAll("tr.list-row");
+    for (var i = 0; i < trs.length; i++) {
+      (function (tr) {
+        var shownIndex = Number(tr.getAttribute("data-index"));
+        var sourceIndex = offset + shownIndex;
+        var record = rows[shownIndex];
+        if (!record) { return; }
+        tr.addEventListener("click", function (event) {
+          if (event.target && event.target.closest && event.target.closest("button")) { return; }
+          if (!config.rowAction) { return; }
+          sendRowAction({ action: config.rowAction, payload: {} }, record, sourceIndex);
+        });
+        tr.addEventListener("keydown", function (event) {
+          if (event.key !== "Enter" && event.key !== " ") { return; }
+          if (event.target && event.target.closest && event.target.closest("button")) { return; }
+          if (!config.rowAction) { return; }
+          event.preventDefault();
+          sendRowAction({ action: config.rowAction, payload: {} }, record, sourceIndex);
+        });
+        tr.querySelectorAll("[data-row-action]").forEach(function (button) {
+          button.addEventListener("click", function (event) {
+            event.stopPropagation();
+            var actionIndex = Number(button.getAttribute("data-row-action"));
+            var action = config.rowActions[actionIndex];
+            if (action) { sendRowAction(action, record, sourceIndex); }
+          });
+        });
+      })(trs[i]);
+    }
+  }
+  function render() {
+    var titleNode = document.getElementById("title");
+    var countNode = document.getElementById("count");
+    var toolbarNode = document.getElementById("toolbar");
+    var headNode = document.getElementById("head");
+    var bodyNode = document.getElementById("body");
+    var emptyNode = document.getElementById("empty");
+    var card = document.querySelector(".list-card");
+    if (!bodyNode) { return; }
 
-  function widget(d) {
-    if ((d.type || "") === "divider") return '<div class="div"></div>';
-    var cap = (((d.type || "") === "button") || ((d.type || "") === "estop")) ? "" : ('<div class="cap">' + esc(d.title || d.uid || "") + "</div>");
-    var wide = (d.wide === true) || (d.type === "list") || (d.type === "steps") || (d.type === "estop");
-    return '<div class="w' + (wide ? " wide" : "") + '">' + cap + inner(d) + "</div>";
+    var cfg = model.config || normalizeConfig(pickConfig(model.queryConfig));
+    var pending = model.mode === "pending";
+    var rawRows = [];
+    if (model.mode === "live" && model.scene) {
+      rawRows = readArray(model.scene, cfg.source, cfg);
+    } else if (model.mode === "edit") {
+      var rawEdit = model.editProps || {};
+      var legacyEdit = isLegacyActions(rawEdit.actions) && isLegacyRowActions(rawEdit.rowActions);
+      var demo = merge(DEMO, pickConfig(rawEdit));
+      if (legacyEdit) { demo.rows = clone(DEMO.rows); }
+      cfg = normalizeConfig(merge(cfg, pickConfig(demo)));
+      rawRows = Array.isArray(demo.rows) ? demo.rows : [];
+    }
+    var allRows = rawRows.map(toRecord);
+    var offset = 0;
+    var rows = allRows;
+    if (cfg.limit > 0 && rows.length > cfg.limit) { rows = rows.slice(0, cfg.limit); }
+    var columns = columnsFor(cfg, rows);
+    var sig = JSON.stringify([cfg.title, cfg.card, cfg.background, cfg.actions, cfg.rowActions,
+      cfg.rowAction, columns, pending, model.mode, offset, rows]);
+
+    if (sig !== model.lastSig) {
+      model.lastSig = sig;
+      if (titleNode) { titleNode.textContent = cfg.title || "Список"; }
+      if (countNode) { countNode.textContent = pending ? "" : String(rows.length); }
+      if (toolbarNode) {
+        toolbarNode.innerHTML = pending ? "" : cfg.actions.map(function (action, index) {
+          return '<button type="button" class="list-btn" data-toolbar-action="' + index + '">' +
+            esc(action.label) + "</button>";
+        }).join("");
+        toolbarNode.hidden = !toolbarNode.innerHTML;
+        toolbarNode.querySelectorAll("[data-toolbar-action]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            var action = cfg.actions[Number(button.getAttribute("data-toolbar-action"))];
+            if (action) { postAction(action.action, clone(action.payload || {})); }
+          });
+        });
+      }
+      var rowActionCount = pending ? 0 : cfg.rowActions.length;
+      if (headNode) {
+        headNode.innerHTML = "<tr>" + columns.map(function (column) {
+          return "<th>" + esc(column.label) + "</th>";
+        }).join("") + (rowActionCount ? '<th class="list-actions-head"></th>' : "") + "</tr>";
+      }
+      if (bodyNode) {
+        bodyNode.innerHTML = rows.map(function (record, index) {
+          var cells = columns.map(function (column) {
+            var value = record && own(record, column.key) ? record[column.key] : readPath(record, column.key);
+            return "<td>" + esc(cellText(value)) + "</td>";
+          }).join("");
+          var actions = cfg.rowActions.map(function (action, actionIndex) {
+            return '<button type="button" class="list-btn list-btn-mini" data-row-action="' + actionIndex +
+              '" title="' + esc(action.label) + '">' + esc(action.label) + "</button>";
+          }).join("");
+          var clickable = cfg.rowAction && record && record.id != null;
+          return '<tr class="list-row' + (clickable ? " is-clickable" : "") + '" data-index="' + index + '"' +
+            (clickable ? ' tabindex="0"' : "") + ">" + cells +
+            (rowActionCount ? '<td class="list-row-actions">' + actions + "</td>" : "") + "</tr>";
+        }).join("");
+      }
+      if (emptyNode) {
+        var emptyText = pending ? "—" : (!rows.length ? "Нет данных" : (!columns.length ? "Нет колонок" : ""));
+        emptyNode.hidden = !emptyText;
+        emptyNode.textContent = emptyText;
+      }
+      if (rows.length && columns.length) { bindRows(rows, offset, cfg); }
+    }
+    if (card) { card.classList.toggle("no-card", !cfg.card); }
+    document.body.classList.toggle("no-background", !cfg.background);
   }
-  function page(d) {
-    return '<div class="preview" style="padding:14px;background:transparent;overflow:visible"><div class="op" style="min-height:0"><div class="wgrid">' + widget(d) + "</div></div></div>";
+  function onMessage(event) {
+    var message = event.data;
+    if (!message || message.source !== "sia-scene" || message.type !== "values") { return; }
+    var props = isObj(message.values) ? message.values : {};
+    var live = looksLikeScene(props);
+    var configBase = merge(DEFAULTS, pickConfig(model.queryConfig));
+    model.sourceExplicit = own(model.queryConfig, "source") || own(props, "source");
+    if (live) {
+      var rawScene = isObj(props.scene) ? props.scene : props;
+      model.mode = "live";
+      model.scene = normalizeScene(rawScene);
+      model.config = normalizeConfig(merge(configBase, pickConfig(props)));
+      model.lastSig = "";
+    } else {
+      model.mode = "edit";
+      model.scene = null;
+      model.editProps = clone(props);
+      model.config = normalizeConfig(merge(configBase, pickConfig(props)));
+      model.lastSig = "";
+    }
+    render();
   }
-  function wrap(d) {
-    return '<!doctype html><meta charset=utf-8><link rel="stylesheet" href="panel.css"><body style="margin:0;background:transparent">' + page(d) + "</body>";
+  function start() {
+    model.queryConfig = parseQueryConfig(DEFAULTS);
+    model.config = normalizeConfig(merge(DEFAULTS, pickConfig(model.queryConfig)));
+    model.sourceExplicit = own(model.queryConfig, "source");
+    model.mode = model.embedded ? "pending" : "edit";
+    window.addEventListener("message", onMessage);
+    render();
+    if (model.embedded) {
+      try { window.parent.postMessage({ source: "sia-widget", type: "ready" }, "*"); } catch (error) { /* родитель недоступен */ }
+    }
   }
-  window.WBox = { inner: inner, widget: widget, page: page, wrap: wrap };
+  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", start); }
+  else { start(); }
 })();
-
-;(function(){function run(){var el=document.getElementById('wb');if(!el)return;fetch('widget.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(w){var d=(w&&w.demo)?w.demo:{type:'text',text:(w&&w.name)||''};el.innerHTML=WBox.page(d);}).catch(function(){});}if(document.readyState!=='loading')run();else document.addEventListener('DOMContentLoaded',run);})();

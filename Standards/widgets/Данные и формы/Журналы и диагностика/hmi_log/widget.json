@@ -4,9 +4,9 @@
   "category": "Данные и формы",
   "group": "Журналы и диагностика",
   "purpose": "Журнал событий: время, уровень и сообщение.",
-  "how": "Строки задаются данными: время, уровень (info/warn/error) и текст.",
+  "how": "Читает scene.log (новые события первыми) и показывает первые limit записей. В редакторе показывает demo, в live — только реальные события.",
   "hint": "Покажи последние события автоклава с временем и уровнем.",
-  "version": "1.0",
+  "version": "1.1.0",
   "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
   "display": [
     "text"
@@ -22,7 +22,7 @@
     {
       "tag": "log",
       "direction": "read",
-      "type": "text"
+      "type": "json"
     }
   ],
   "events": [],
@@ -51,6 +51,23 @@
       }
     ]
   },
+  "sizes": {
+    "tablet": {
+      "w": 6,
+      "h": 4
+    },
+    "phone": {
+      "w": 6,
+      "h": 5
+    }
+  },
+  "minSize": {
+    "w": 3,
+    "h": 2
+  },
+  "sizesVersion": 2,
+  "phoneRows": 5,
+  "status": "draft",
   "author": "Elena Me · https://vk.ru/siaplc",
   "company": "SiaGlobe · https://siaplc.ru"
 }

@@ -23,6 +23,7 @@ body.no-background {
   flex-direction: column;
   box-sizing: border-box;
   width: min(520px, 94vw);
+  max-height: 96vh;
   border-radius: 16px;
   border: 1px solid #243247;
   background: radial-gradient(circle at 50% 0%, #16202f, #0b1220 78%);
@@ -63,6 +64,7 @@ body.no-background {
   display: flex;
   flex-direction: column;
   padding: 2px 0;
+  overflow: auto;
 }
 
 .wifi-row {

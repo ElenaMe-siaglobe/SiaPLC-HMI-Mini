@@ -1,11 +1,46 @@
 {
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
   "id": "slider",
   "name": "Слайдер",
   "category": "Управление и ввод",
   "group": "Уставки и числовой ввод",
-  "purpose": "Ползунок для уставки.",
-  "how": "Значение от min до max.",
-  "hint": "Поставь слайдер уставки 0…100.",
+  "purpose": "Ползунок для числовой уставки с подписью, единицами и диапазоном.",
+  "how": "Читает значение из bind (fallback value), ограничивает min…max с шагом step и показывает его с единицей. При отпускании отправляет action setNumber (params.action) с payload {key: targetKey || bind, value}. Пока ползунок тянут, входящие значения не перебивают значение.",
+  "hint": "Поставь слайдер уставки: bind — переменная уставки (например setpoint), min/max/step — диапазон.",
+  "version": "1.1.0",
+  "display": [
+    "control"
+  ],
+  "params": {
+    "title": "Уставка",
+    "value": 22,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "unit": "°C",
+    "decimals": 0,
+    "bind": "setpoint",
+    "tag": "",
+    "targetKey": "",
+    "action": "setNumber",
+    "disabled": false
+  },
+  "bindings": [
+    {
+      "tag": "setpoint",
+      "direction": "readwrite",
+      "type": "number"
+    }
+  ],
+  "events": [
+    {
+      "type": "setNumber",
+      "payload": {
+        "key": "string",
+        "value": "number"
+      }
+    }
+  ],
   "files": [
     "widget.html",
     "widget.js",
@@ -14,15 +49,29 @@
   "demo": {
     "max": 100,
     "min": 0,
-    "tag": "set",
+    "step": 1,
+    "unit": "°C",
     "title": "Уставка",
-    "type": "slider",
-    "value": 60
+    "bind": "setpoint",
+    "value": 22,
+    "type": "slider"
   },
-  "display": [
-    "control"
-  ],
+  "sizes": {
+    "tablet": {
+      "w": 6,
+      "h": 2
+    },
+    "phone": {
+      "w": 6,
+      "h": 2
+    }
+  },
+  "minSize": {
+    "w": 3,
+    "h": 1
+  },
+  "sizesVersion": 2,
+  "phoneRows": 2,
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

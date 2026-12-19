@@ -5,7 +5,7 @@
 // что у пульта и у платы.
 import { getCurrentWidgets, panel } from "./state.js";
 import { frameMap } from "./canvas.js";
-import { isEditMode } from "./runtime.js";
+import { isEditMode, navigateWidgetAction, setLiveSceneProvider } from "./runtime.js";
 
 const CASE_ID = new URLSearchParams(window.location.search || "").get("case") || "";
 const CASE_QUERY = CASE_ID ? "?case=" + encodeURIComponent(CASE_ID) : "";
@@ -104,9 +104,31 @@ function formValues(w) {
   };
 }
 
+/** Согласованный снимок живых данных и параметров панели для виджета. */
+function sceneFor(w) {
+  const live = state || {};
+  return {
+    values: Object.assign({}, w.props || {}, live.values || {}),
+    log: live.log || [],
+    presets: live.presets || (ui && ui.presets && ui.presets.items) || [],
+    queue: live.queue || [],
+    settings: live.settings || {},
+    bench: live.bench || {},
+    ui: ui || {}
+  };
+}
+
+function withScene(payload, w) {
+  payload.scene = sceneFor(w);
+  return payload;
+}
+
+setLiveSceneProvider(sceneFor);
+
 /** Живые значения для обычного виджета по props.bind / props.can. */
 function liveProps(w) {
   const p = Object.assign({}, w.props || {});
+  p.scene = sceneFor(w);
   const bind = String(p.bind || "");
 
   if (w.type === "action_button") {
@@ -237,17 +259,20 @@ function apply() {
   const editing = isEditMode();
   getCurrentWidgets().forEach((w) => {
     if (w.type === "hmi_list") {
-      send(w, listValues(w));
+      const payload = listValues(w);
+      send(w, editing ? payload : withScene(payload, w));
       return;
     }
 
     if (w.type === "hmi_form") {
-      send(w, formValues(w));
+      const payload = formValues(w);
+      send(w, editing ? payload : withScene(payload, w));
       return;
     }
 
     if (w.type === "hmi_table") {
-      send(w, tableValues(w));
+      const payload = tableValues(w);
+      send(w, editing ? payload : withScene(payload, w));
       return;
     }
 
@@ -317,7 +342,16 @@ function sendCommand(message, widget) {
     payload.value = key && val(key) ? 0 : 1;
     action = "set";
   }
-  const body = { action, payload };
+  if (action === "navigate" && navigateWidgetAction(message, payload)) return;
+  // Старый контракт читает payload, плата и selectPreset — поля верхнего уровня.
+  // Дублируем payload наверху, не позволяя ему подменить action или вложенный payload.
+  const body = Object.assign({}, payload, {
+    action,
+    payload,
+    key: payload.key,
+    value: payload.value,
+    id: payload.id
+  });
   const url = COMMAND_URL;
   fetch(url, {
     method: "POST",
@@ -344,6 +378,14 @@ function sendCommand(message, widget) {
 window.addEventListener("message", (event) => {
   const message = event.data;
   if (!message || message.source !== "sia-widget") return;
+  if (message.type === "ready" && !isEditMode() && state) {
+    const widget = widgetBySource(event.source);
+    if (widget) {
+      lastSent.delete(widget.id);
+      apply();
+    }
+    return;
+  }
   if (message.type !== "action" || isEditMode()) return;
   sendCommand(message, widgetBySource(event.source));
 });

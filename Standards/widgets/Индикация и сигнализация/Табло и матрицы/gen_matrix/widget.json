@@ -1,21 +1,52 @@
 {
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
   "id": "gen_matrix",
   "name": "Матрица ячеек",
   "category": "Индикация и сигнализация",
   "group": "Табло и матрицы",
-  "purpose": "Сетка ячеек со случайной подсветкой.",
-  "how": "Ячейки зажигаются и гаснут.",
-  "hint": "Покажи матрицу ячеек.",
+  "purpose": "Матрица ячеек 8×8, показывающая реальное live-значение: массив битов или текст/число шрифтом 5×7.",
+  "how": "props.bind (или legacy props.tag) → scene.values[bind]. Массив bool → ячейки напрямую; число/строка → точечный текст (влезает — по центру, не влезает — детерминированная бегущая строка, scroll/speed). Случайных значений нет.",
+  "hint": "Покажи матрицу ячеек по значению из регистра.",
+  "version": "1.1.0",
+  "display": ["number", "chart", "text"],
+  "params": {
+    "title": "Матрица",
+    "bind": "",
+    "value": "",
+    "cols": 8,
+    "rows": 8,
+    "colorOn": "#7ee0a1",
+    "colorOff": "#18233d",
+    "scroll": true,
+    "speed": 180
+  },
+  "bindings": [
+    { "tag": "bind", "direction": "read", "type": "any" }
+  ],
+  "events": [],
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
-  "display": [
-    "number",
-    "chart"
-  ],
+  "demo": {
+    "title": "Матрица",
+    "bind": "",
+    "value": "",
+    "cols": 8,
+    "rows": 8,
+    "colorOn": "#7ee0a1",
+    "colorOff": "#18233d",
+    "scroll": true,
+    "speed": 180
+  },
+  "sizes": {
+    "tablet": { "w": 3, "h": 3 },
+    "phone": { "w": 3, "h": 3 }
+  },
+  "minSize": { "w": 2, "h": 2 },
+  "sizesVersion": 2,
+  "status": "draft",
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

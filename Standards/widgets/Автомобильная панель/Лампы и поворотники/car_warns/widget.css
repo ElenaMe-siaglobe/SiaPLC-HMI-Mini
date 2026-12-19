@@ -81,3 +81,9 @@
 .shift span{width:16px;height:8px;border-radius:3px;background:#1e293b;transition:.15s}
 .shift span.on{background:#22c55e;box-shadow:0 0 8px #22c55e}
 .shift span.red.on{background:#ef4444;box-shadow:0 0 8px #ef4444}
+
+/* HMI integration: набор ламп занимает слот и переносится по ширине. */
+html,body{width:100%;height:100%;overflow:hidden}
+#wb{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box}
+.warns{width:100%;gap:6px;align-content:center}
+.warns .wl{white-space:nowrap;transition:color .15s ease,border-color .15s ease,box-shadow .15s ease}

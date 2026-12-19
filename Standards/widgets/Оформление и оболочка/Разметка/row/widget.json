@@ -3,33 +3,80 @@
   "name": "Ряд",
   "category": "Оформление и оболочка",
   "group": "Разметка",
-  "purpose": "Несколько виджетов в одном блоке рядом.",
-  "how": "Кнопки/элементы стоят в ряд.",
-  "hint": "Поставь кнопки A1 и A2 рядом.",
+  "purpose": "HMI-контейнер: несколько дочерних элементов (подписи, значения, статусы, кнопки) в одном блоке рядом.",
+  "how": "Берёт props.items (или props.rows) — массив описаний {type, label/title, value, bind, unit, tone, action, targetKey, kind, decimals…}. Дочерние типы: text, text_card, value/info_value, status/status_lamp, button/action_button, divider; вложенные row/group и массивы — рекурсивно. Значение по bind берётся из scene.values[bind]; без него в live — тире. Кнопки шлют родителю {source:'sia-widget', type:'action', action, payload:{key}}. Дети рисуются нативно внутри iframe ряда, это не отдельные iframe.",
+  "hint": "Поставь рядом температуру (value, bind temperature), статус (status, bind pump) и кнопку Старт (button, action start).",
+  "version": "1.1.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "display": [
+    "layout"
+  ],
+  "params": {
+    "items": [
+      {
+        "type": "button",
+        "title": "A1",
+        "action": "a1"
+      },
+      {
+        "type": "button",
+        "title": "A2",
+        "action": "a2"
+      }
+    ],
+    "gap": 10,
+    "wrap": true,
+    "justify": "start"
+  },
+  "bindings": [],
+  "events": [
+    {
+      "name": "action",
+      "payload": {
+        "action": "string",
+        "key": "string"
+      }
+    }
+  ],
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
   "demo": {
+    "type": "row",
     "items": [
       {
-        "action": "a1",
+        "type": "button",
         "title": "A1",
-        "type": "button"
+        "action": "a1"
       },
       {
-        "action": "a2",
+        "type": "button",
         "title": "A2",
-        "type": "button"
+        "action": "a2"
       }
     ],
-    "type": "row"
+    "gap": 10,
+    "wrap": true,
+    "justify": "start"
   },
-  "display": [
-    "text"
-  ],
+  "sizes": {
+    "tablet": {
+      "w": 12,
+      "h": 2
+    },
+    "phone": {
+      "w": 6,
+      "h": 2
+    }
+  },
+  "minSize": {
+    "w": 4,
+    "h": 2
+  },
+  "sizesVersion": 2,
+  "status": "draft",
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

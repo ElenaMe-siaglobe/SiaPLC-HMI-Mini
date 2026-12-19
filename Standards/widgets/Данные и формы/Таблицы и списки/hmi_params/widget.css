@@ -23,6 +23,7 @@ body.no-background {
   flex-direction: column;
   box-sizing: border-box;
   width: min(560px, 94vw);
+  max-height: 96vh;
   border-radius: 16px;
   border: 1px solid var(--sia-border, transparent);
   background: var(--sia-card, #0b1220);
@@ -63,6 +64,7 @@ body.no-background {
 
 .params-scroll {
   overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .params-table {
@@ -112,3 +114,9 @@ body.no-background {
 .params-table td.status.warn { color: #f59e0b; }
 .params-table td.status.bad { color: #ef4444; }
 .params-table td.status.muted { color: #7f93b5; }
+
+.params-table td.params-empty {
+  padding: 14px;
+  text-align: center;
+  color: #6f86aa;
+}

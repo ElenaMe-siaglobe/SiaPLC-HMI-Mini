@@ -1,54 +1,50 @@
-/* MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT */
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
 html, body {
+  height: 100%;
   margin: 0;
-  min-height: 100%;
   background: transparent;
 }
 
 body {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
+  height: 100%;
+  padding: 4px;
   color: var(--sia-text, #e8f0ff);
   font-family: "Segoe UI", Arial, sans-serif;
+  overflow: hidden;
+  container-type: size;
 }
 
-body.no-background {
-  background: transparent;
-}
+body.no-background { background: transparent; }
 
 .status-card {
   display: flex;
   align-items: center;
   gap: 10px;
   box-sizing: border-box;
-  width: min(760px, 94vw);
-  min-height: 52px;
-  padding: 10px 16px;
+  width: 100%;
+  min-width: 0;
+  min-height: clamp(34px, 64cqh, 56px);
+  padding: 8px 14px;
   border-radius: 14px;
   background: var(--sia-card, #0b1220);
-  border: 1px solid var(--sia-border, transparent);
-  
+  border: 1px solid var(--sia-border, #1e2f4d);
 }
 
 .status-card.no-card {
-  width: auto;
   min-height: 0;
-  padding: 4px 0;
+  padding: 4px 4px;
   border: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
 }
 
-.status-card.align-center {
-  justify-content: center;
-}
-
-.status-card.align-right {
-  justify-content: flex-end;
-}
+.status-card.align-center { justify-content: center; }
+.status-card.align-right { justify-content: flex-end; }
 
 .status-dot {
   flex: 0 0 auto;
@@ -59,13 +55,11 @@ body.no-background {
   box-shadow: 0 0 0 4px rgba(100, 116, 139, 0.16);
 }
 
-.status-dot.hidden {
-  display: none;
-}
+.status-dot.hidden { display: none; }
 
 .status-text {
   min-width: 0;
-  font-size: 13.5px;
+  font-size: clamp(11px, 7.5cqi, 15px);
   line-height: 1.35;
   color: var(--sia-muted, #8fa3c8);
   white-space: nowrap;
@@ -77,6 +71,7 @@ body.no-background {
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
+  overflow-wrap: anywhere;
 }
 
 .status-text b {
@@ -99,33 +94,35 @@ body.no-background {
   box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.18);
 }
 
-.status-card.tone-ready .status-text b {
-  color: var(--sia-accent, #38bdf8);
-}
+.status-card.tone-ready .status-text b { color: var(--sia-accent, #38bdf8); }
 
 .status-card.tone-warn .status-dot {
   background: #f59e0b;
   box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18);
 }
 
-.status-card.tone-warn .status-text b {
-  color: var(--sia-warn, #d8a84e);
-}
+.status-card.tone-warn .status-text b { color: var(--sia-warn, #d8a84e); }
 
 .status-card.tone-ok .status-dot {
   background: #34d399;
   box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.18);
 }
 
-.status-card.tone-ok .status-text b {
-  color: var(--sia-good, #4ade80);
-}
+.status-card.tone-ok .status-text b { color: var(--sia-good, #4ade80); }
 
 .status-card.tone-bad .status-dot {
   background: #ef4444;
   box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.2);
 }
 
-.status-card.tone-bad .status-text b {
-  color: var(--sia-bad, #ff7b7b);
+.status-card.tone-bad .status-text b { color: var(--sia-bad, #ff7b7b); }
+
+.status-card.tone-bad { border-color: rgba(239, 68, 68, 0.42); }
+.status-card.tone-warn { border-color: rgba(245, 158, 11, 0.38); }
+.status-card.tone-ok { border-color: rgba(52, 211, 153, 0.32); }
+.status-card.tone-ready { border-color: rgba(56, 189, 248, 0.32); }
+
+@media (prefers-color-scheme: light) {
+  .status-card { background: #ffffff; border-color: #cbd5e1; }
+  .status-text b { color: #0f172a; }
 }

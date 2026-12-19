@@ -3,19 +3,61 @@
   "name": "Поворотники",
   "category": "Автомобильная панель",
   "group": "Лампы и поворотники",
-  "purpose": "Мигающие поворотники.",
-  "how": "Стрелки мигают по стороне.",
-  "hint": "Покажи мигающие поворотники.",
+  "purpose": "Левый и правый указатели поворота с честным миганием.",
+  "how": "Левая и правая стрелки управляются bool-сигналами leftSignal и rightSignal (или ключами params.leftBind/rightBind) из scene.values. Мигает только включённый сигнал; до первых данных обе стрелки погашены.",
+  "hint": "Покажи левый и правый указатели поворота.",
+  "version": "1.1.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "display": [
+    "indicator"
+  ],
+  "params": {
+    "leftSignal": false,
+    "rightSignal": false,
+    "leftBind": "leftSignal",
+    "rightBind": "rightSignal"
+  },
+  "bindings": [
+    {
+      "tag": "leftSignal",
+      "direction": "read",
+      "type": "boolean"
+    },
+    {
+      "tag": "rightSignal",
+      "direction": "read",
+      "type": "boolean"
+    }
+  ],
+  "events": [],
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
-  "display": [
-    "text",
-    "indicator"
-  ],
+  "demo": {
+    "leftSignal": false,
+    "rightSignal": false,
+    "leftBind": "leftSignal",
+    "rightBind": "rightSignal"
+  },
+  "sizes": {
+    "tablet": {
+      "w": 3,
+      "h": 2
+    },
+    "phone": {
+      "w": 3,
+      "h": 2
+    }
+  },
+  "minSize": {
+    "w": 2,
+    "h": 1
+  },
+  "sizesVersion": 2,
+  "phoneRows": 2,
+  "standard": "2.0",
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

@@ -3,18 +3,61 @@
   "name": "Терминал (лог)",
   "category": "Данные и формы",
   "group": "Журналы и диагностика",
-  "purpose": "Терминал событий с построчным логом.",
-  "how": "Строки журнала добавляются снизу.",
-  "hint": "Покажи терминал событий.",
+  "purpose": "Терминал событий с построчным журналом из scene.log.",
+  "how": "Читает scene.log (новые события первыми), берёт последние limit записей и выводит их в хронологическом порядке — новые снизу. Строки и события scene.log/scene.values не генерируются случайно.",
+  "hint": "Покажи терминал последних событий.",
+  "version": "1.1.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "display": [
+    "text"
+  ],
+  "params": {
+    "title": "Терминал",
+    "limit": 200,
+    "card": true,
+    "background": true
+  },
+  "bindings": [
+    {
+      "tag": "log",
+      "direction": "read",
+      "type": "json"
+    }
+  ],
+  "events": [],
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
-  "display": [
-    "text"
-  ],
+  "demo": {
+    "type": "gen_terminal",
+    "title": "Терминал",
+    "limit": 200,
+    "card": true,
+    "background": true,
+    "lines": [
+      "[OK] запуск системы",
+      "[OK] опрос датчиков"
+    ]
+  },
+  "sizes": {
+    "tablet": {
+      "w": 6,
+      "h": 4
+    },
+    "phone": {
+      "w": 6,
+      "h": 4
+    }
+  },
+  "minSize": {
+    "w": 3,
+    "h": 2
+  },
+  "sizesVersion": 2,
+  "phoneRows": 4,
+  "status": "draft",
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

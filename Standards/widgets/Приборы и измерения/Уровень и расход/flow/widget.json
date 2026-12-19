@@ -3,22 +3,56 @@
   "name": "Расход",
   "category": "Приборы и измерения",
   "group": "Уровень и расход",
-  "purpose": "Бегущая струя и значение расхода.",
-  "how": "Поток движется, рядом число.",
-  "hint": "Покажи расход м³/ч.",
+  "purpose": "Живое значение расхода с бегущей струёй при положительном расходе.",
+  "how": "Число из привязанного источника; анимация потока включается только при значении больше нуля; без данных — «—».",
+  "hint": "Покажи расход м³/ч и привяжи источник flow.",
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
-  "demo": {
-    "tag": "flow",
+  "version": "1.1.0",
+  "status": "draft",
+  "params": {
     "title": "Расход",
-    "type": "flow",
-    "unit": "м³/ч"
+    "unit": "м³/ч",
+    "decimals": 1
   },
+  "bindings": [
+    {
+      "tag": "flow",
+      "direction": "read",
+      "type": "number"
+    }
+  ],
+  "events": [],
+  "demo": {
+    "type": "flow",
+    "title": "Расход",
+    "value": 12.4,
+    "unit": "м³/ч",
+    "decimals": 1,
+    "tag": "flow"
+  },
+  "sizes": {
+    "tablet": {
+      "w": 5,
+      "h": 3
+    },
+    "phone": {
+      "w": 3,
+      "h": 3
+    }
+  },
+  "minSize": {
+    "w": 3,
+    "h": 3
+  },
+  "sizesVersion": 2,
+  "phoneRows": 3,
   "display": [
     "indicator",
+    "number",
     "text"
   ],
   "author": "Elena Me · https://vk.ru/siaplc",

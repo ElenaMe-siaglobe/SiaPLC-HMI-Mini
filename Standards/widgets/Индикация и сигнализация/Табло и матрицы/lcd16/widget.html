@@ -1,2 +1,21 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
 <!-- SIA GLOBE © 2026 · Сайт: http://siaplc.ru · Разработчик: Elena Me, SiaGlobe · Лицензия: Free · MANIFEST-FOOTER-FREE -->
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="widget.css"></head><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0e1424"><div id="wb" style="width:320px"></div><script src="widget.js"></script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LCD 16×2</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <div class="lcd-card" id="card" data-state="unknown" role="status" aria-live="polite">
+    <div class="lcd-title" id="title" hidden></div>
+    <div class="lcd-screen">
+      <div class="lcd-row" id="line1">—</div>
+      <div class="lcd-row" id="line2">—</div>
+    </div>
+  </div>
+  <script src="widget.js"></script>
+</body>
+</html>

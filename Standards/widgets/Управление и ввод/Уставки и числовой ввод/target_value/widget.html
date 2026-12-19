@@ -1,5 +1,5 @@
-<!-- SiaGlobe © 2026 · siaplc.ru
-Разработчик: Elena Me · Версия: {версия} · Лицензия: Free · MANIFEST-FOOTER-FREE -->
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-FREE -->
 <!doctype html>
 <html lang="ru">
 <head>
@@ -10,11 +10,12 @@
 </head>
 <body>
   <div class="target-card" id="wb">
-    <div class="target-label" id="label">Цель</div>
-    <div class="target-value">
-      <span class="target-number" id="value">121</span>
-      <span class="target-unit" id="unit">°C</span>
+    <div class="target-label" id="label">—</div>
+    <div class="target-value" id="row">
+      <span class="target-number" id="value">—</span>
+      <span class="target-unit" id="unit"></span>
     </div>
+    <input class="target-edit" id="edit" type="number" inputmode="decimal" step="any" hidden aria-label="Значение">
   </div>
   <script src="widget.js"></script>
 </body>

@@ -4,41 +4,27 @@
   "category": "Время, программы и этапы",
   "group": "Программы и прогресс",
   "purpose": "Название программы, процент выполнения и полоса прогресса.",
-  "how": "Слева текст программы, справа процент, под ними полоса. Полосу можно отключить.",
+  "how": "Читает programLabel и progress из scene.values; процент берётся по bind (по умолчанию progress), с резервом value/percent. Полосу можно отключить. В live без значения показывает «—».",
   "hint": "Покажи программу P3 и прогресс 0% с полосой.",
-  "version": "1.0",
+  "version": "1.1.0",
   "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
-  "display": [
-    "text",
-    "number",
-    "chart"
-  ],
+  "display": ["text", "number", "chart"],
   "params": {
     "label": "P3 · Стандарт 121/40",
     "value": 0,
     "decimals": 0,
     "showBar": true,
     "card": true,
-    "background": true
+    "background": true,
+    "bind": "progress",
+    "labelBind": "programLabel"
   },
   "bindings": [
-    {
-      "tag": "programLabel",
-      "direction": "read",
-      "type": "text"
-    },
-    {
-      "tag": "progress",
-      "direction": "read",
-      "type": "number"
-    }
+    {"tag": "programLabel", "direction": "read", "type": "text"},
+    {"tag": "progress", "direction": "read", "type": "number"}
   ],
   "events": [],
-  "files": [
-    "widget.html",
-    "widget.js",
-    "widget.css"
-  ],
+  "files": ["widget.html", "widget.js", "widget.css"],
   "demo": {
     "type": "program_progress",
     "label": "P3 · Стандарт 121/40",
@@ -46,8 +32,16 @@
     "decimals": 0,
     "showBar": true,
     "card": true,
-    "background": true
+    "background": true,
+    "bind": "progress",
+    "labelBind": "programLabel"
   },
+  "sizes": {
+    "tablet": {"w": 6, "h": 2},
+    "phone": {"w": 6, "h": 2}
+  },
+  "minSize": {"w": 3, "h": 1},
+  "sizesVersion": 2,
   "author": "Elena Me · https://vk.ru/siaplc",
   "company": "SiaGlobe · https://siaplc.ru"
 }

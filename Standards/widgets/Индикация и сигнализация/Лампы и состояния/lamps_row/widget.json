@@ -1,20 +1,44 @@
 {
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
   "id": "lamps_row",
   "name": "Ряд ламп (светофор)",
   "category": "Индикация и сигнализация",
   "group": "Лампы и состояния",
-  "purpose": "Ряд ламп красный/жёлтый/зелёный.",
-  "how": "Лампы загораются по одной по циклу светофора.",
+  "purpose": "Ряд ламп светофора: красный/жёлтый/зелёный по реальным битам live-значения.",
+  "how": "props.bind → scene.values[bind]; массив bool, строка «101» или число-маска (bit0 — красный, bit1 — жёлтый, bit2 — зелёный). Нет значения — все выключены.",
   "hint": "Покажи ряд ламп светофора.",
+  "version": "1.1.0",
+  "display": ["indicator"],
+  "params": {
+    "title": "Светофор",
+    "bind": "",
+    "value": 0,
+    "labels": "",
+    "colors": "#ef4444,#eab308,#22c55e"
+  },
+  "bindings": [
+    { "tag": "bind", "direction": "read", "type": "any" }
+  ],
+  "events": [],
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
-  "display": [
-    "indicator"
-  ],
+  "demo": {
+    "title": "Светофор",
+    "bind": "",
+    "value": 0,
+    "labels": "",
+    "colors": "#ef4444,#eab308,#22c55e"
+  },
+  "sizes": {
+    "tablet": { "w": 4, "h": 2 },
+    "phone": { "w": 4, "h": 2 }
+  },
+  "minSize": { "w": 2, "h": 1 },
+  "sizesVersion": 2,
+  "status": "draft",
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

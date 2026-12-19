@@ -81,3 +81,9 @@
 .shift span{width:16px;height:8px;border-radius:3px;background:#1e293b;transition:.15s}
 .shift span.on{background:#22c55e;box-shadow:0 0 8px #22c55e}
 .shift span.red.on{background:#ef4444;box-shadow:0 0 8px #ef4444}
+
+/* HMI integration: полоса ламп полностью использует ширину слота. */
+html,body{width:100%;height:100%;overflow:hidden}
+#wb{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+.shift{width:100%;height:100%;margin-bottom:0;align-items:center;gap:6px;padding:0 8px;box-sizing:border-box}
+.shift span{flex:1;max-width:18px;min-width:5px;height:10px}

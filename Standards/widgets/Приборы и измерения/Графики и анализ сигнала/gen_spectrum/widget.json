@@ -3,14 +3,71 @@
   "name": "Спектр",
   "category": "Приборы и измерения",
   "group": "Графики и анализ сигнала",
-  "purpose": "Спектр из столбиков (аудио/сигнал).",
-  "how": "Столбики пляшут по высоте.",
-  "hint": "Покажи спектр сигнала.",
+  "purpose": "Спектр амплитуд из живого массива чисел.",
+  "how": "Столбики высотой по массиву из bind/value/values, масштаб max или максимум массива; без данных — пустой график с «—».",
+  "hint": "Привяжи массив амплитуд и покажи спектр сигнала.",
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
+  "version": "1.1.0",
+  "status": "draft",
+  "params": {
+    "title": "Спектр",
+    "max": null
+  },
+  "bindings": [
+    {
+      "tag": "spectrum",
+      "direction": "read",
+      "type": "array"
+    }
+  ],
+  "events": [],
+  "demo": {
+    "type": "gen_spectrum",
+    "title": "Спектр",
+    "max": null,
+    "values": [
+      18,
+      32,
+      48,
+      66,
+      82,
+      94,
+      77,
+      60,
+      46,
+      38,
+      44,
+      58,
+      74,
+      88,
+      70,
+      54,
+      40,
+      30,
+      22,
+      16
+    ]
+  },
+  "sizes": {
+    "tablet": {
+      "w": 5,
+      "h": 3
+    },
+    "phone": {
+      "w": 3,
+      "h": 3
+    }
+  },
+  "minSize": {
+    "w": 3,
+    "h": 3
+  },
+  "sizesVersion": 2,
+  "phoneRows": 3,
   "display": [
     "number",
     "chart"

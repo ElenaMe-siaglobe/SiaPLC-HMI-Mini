@@ -1,2 +1,57 @@
-<!-- SIA GLOBE © 2026 · Сайт: http://siaplc.ru · Разработчик: Elena Me, SiaGlobe · Лицензия: Free · MANIFEST-FOOTER-FREE -->
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="widget.css"></head><body style="margin:0;background:transparent"><div id="wb"></div><script src="widget.js"></script></body></html>
+<!-- MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT -->
+<!-- SIA GLOBE © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me, SiaGlobe · Лицензия: MIT · MANIFEST-FOOTER-FREE -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Насос</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <div class="card" id="card" data-state="unknown">
+    <div class="head">
+      <span class="title" id="title">Насос P1</span>
+      <span class="state" id="state" role="status">НЕТ ДАННЫХ</span>
+    </div>
+    <div class="stage">
+      <svg class="mn" viewBox="0 0 220 90" role="img" aria-label="Мнемоника насоса">
+        <defs>
+          <radialGradient id="pglow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#39d0c2" stop-opacity=".24"/>
+            <stop offset="100%" stop-color="#39d0c2" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse class="glow" cx="88" cy="48" rx="56" ry="44" fill="url(#pglow)"/>
+        <rect class="pipe" x="0" y="40" width="62" height="16" rx="3"/>
+        <rect class="pipe" x="80" y="0" width="16" height="34" rx="3"/>
+        <rect class="flange" x="50" y="35" width="8" height="26" rx="2"/>
+        <rect class="flange" x="75" y="21" width="26" height="8" rx="2"/>
+        <line class="flow fin" x1="4" y1="48" x2="50" y2="48"/>
+        <line class="flow fout" x1="88" y1="27" x2="88" y2="4"/>
+        <circle class="casing" cx="88" cy="48" r="31"/>
+        <circle class="ring" cx="88" cy="48" r="23.5"/>
+        <g transform="translate(88 48)">
+          <g class="imp" aria-hidden="true">
+            <path d="M0 0 C5 -5 14 -10 19.5 -8 C17 -1 8 3 0 0 Z"/>
+            <path d="M0 0 C5 -5 14 -10 19.5 -8 C17 -1 8 3 0 0 Z" transform="rotate(60)"/>
+            <path d="M0 0 C5 -5 14 -10 19.5 -8 C17 -1 8 3 0 0 Z" transform="rotate(120)"/>
+            <path d="M0 0 C5 -5 14 -10 19.5 -8 C17 -1 8 3 0 0 Z" transform="rotate(180)"/>
+            <path d="M0 0 C5 -5 14 -10 19.5 -8 C17 -1 8 3 0 0 Z" transform="rotate(240)"/>
+            <path d="M0 0 C5 -5 14 -10 19.5 -8 C17 -1 8 3 0 0 Z" transform="rotate(300)"/>
+            <circle class="hub" r="6"/>
+          </g>
+        </g>
+        <circle class="bolt" cx="88" cy="21.5" r="1.6"/>
+        <circle class="bolt" cx="111.5" cy="34.5" r="1.6"/>
+        <circle class="bolt" cx="114.5" cy="57" r="1.6"/>
+        <circle class="bolt" cx="88" cy="74.5" r="1.6"/>
+        <circle class="bolt" cx="64.5" cy="61.5" r="1.6"/>
+        <circle class="bolt" cx="61.5" cy="39" r="1.6"/>
+      </svg>
+      <div class="readout" id="readout" hidden><span id="value"></span><span class="unit" id="unit"></span></div>
+    </div>
+  </div>
+  <script src="widget.js"></script>
+</body>
+</html>

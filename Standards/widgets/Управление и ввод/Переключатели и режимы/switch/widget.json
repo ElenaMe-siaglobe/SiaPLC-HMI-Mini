@@ -1,25 +1,74 @@
 {
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
   "id": "switch",
   "name": "Переключатель",
   "category": "Управление и ввод",
   "group": "Переключатели и режимы",
-  "purpose": "Выключатель вкл/выкл.",
-  "how": "Тумблер по биту тега.",
-  "hint": "Поставь переключатель насоса.",
+  "purpose": "Выключатель ВКЛ/ВЫКЛ по булеву ключу.",
+  "how": "Читает значение ключа targetKey || bind || tag и показывает ВКЛ/ВЫКЛ. Клик отправляет action toggle (по умолчанию) с payload {key, value: 0|1}; live.js превращает toggle в set с вычисленным value. action = set отправляет вычисленное значение как есть. В редакторе показывает value из параметров.",
+  "hint": "Поставь переключатель насоса: bind — имя булевой переменной (например heater).",
+  "version": "1.1.0",
+  "display": [
+    "control"
+  ],
+  "params": {
+    "title": "Нагреватель",
+    "bind": "heater",
+    "tag": "",
+    "targetKey": "",
+    "action": "toggle",
+    "value": false,
+    "disabled": false,
+    "textOn": "ВКЛ",
+    "textOff": "ВЫКЛ"
+  },
+  "bindings": [
+    {
+      "tag": "heater",
+      "direction": "readwrite",
+      "type": "bool"
+    }
+  ],
+  "events": [
+    {
+      "type": "toggle",
+      "payload": {
+        "key": "string",
+        "value": "number"
+      }
+    }
+  ],
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
   "demo": {
-    "tag": "pump",
-    "title": "Насос",
+    "tag": "heater",
+    "title": "Нагреватель",
+    "bind": "heater",
+    "value": false,
+    "action": "toggle",
+    "textOn": "ВКЛ",
+    "textOff": "ВЫКЛ",
     "type": "switch"
   },
-  "display": [
-    "control"
-  ],
+  "sizes": {
+    "tablet": {
+      "w": 4,
+      "h": 2
+    },
+    "phone": {
+      "w": 3,
+      "h": 2
+    }
+  },
+  "minSize": {
+    "w": 2,
+    "h": 2
+  },
+  "sizesVersion": 2,
+  "phoneRows": 2,
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

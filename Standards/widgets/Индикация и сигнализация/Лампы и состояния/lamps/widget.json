@@ -1,25 +1,48 @@
 {
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
   "id": "lamps",
   "name": "Лампы (набор)",
   "category": "Индикация и сигнализация",
   "group": "Лампы и состояния",
-  "purpose": "Плашка индикации включённого состояния.",
-  "how": "Короткая метка «вкл».",
-  "hint": "Покажи лампы.",
+  "purpose": "Набор ламп: показывает несколько битов из одного live-значения (массив, битовая строка или числовая маска).",
+  "how": "props.bind → scene.values[bind]; массив bool → лампы; строка «1010…» → биты; число → битовая маска (bit0 — первая лампа). Нет значения — «—».",
+  "hint": "Покажи набор ламп по битам регистра.",
+  "version": "1.1.0",
+  "display": ["indicator"],
+  "params": {
+    "title": "Лампы",
+    "bind": "",
+    "value": 0,
+    "count": 4,
+    "labels": "",
+    "colorOn": "#34d399",
+    "colorOff": "#334155"
+  },
+  "bindings": [
+    { "tag": "bind", "direction": "read", "type": "any" }
+  ],
+  "events": [],
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
   "demo": {
-    "tag": "pump",
     "title": "Лампы",
-    "type": "lamps"
+    "bind": "",
+    "value": 0,
+    "count": 4,
+    "labels": "",
+    "colorOn": "#34d399",
+    "colorOff": "#334155"
   },
-  "display": [
-    "indicator"
-  ],
+  "sizes": {
+    "tablet": { "w": 4, "h": 2 },
+    "phone": { "w": 4, "h": 2 }
+  },
+  "minSize": { "w": 2, "h": 1 },
+  "sizesVersion": 2,
+  "status": "draft",
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

@@ -3,18 +3,69 @@
   "name": "Энергоядро (реактор)",
   "category": "Эффекты и эксперименты",
   "group": "Визуальные эффекты",
-  "purpose": "Ядро-реактор со свечением и числом.",
-  "how": "Шар пульсирует, кольцо вращается.",
-  "hint": "Покажи энергоядро.",
+  "purpose": "Декоративное энергоядро: свечение и масштаб шара следуют живому значению, без случайных чисел.",
+  "how": "value берётся из bind → scene.values[bind] (по умолчанию power); в live при заданном bind отсутствие ключа даёт «—» (без подстановки демо-числа), при пустом bind или в edit-демо используется параметр value. В диапазоне min…max значение задаёт свечение и масштаб ядра; intensity (0…1) — яркость, speed — скорость вращения колец и пульсации, active=false — пауза и приглушение. title/unit/decimals — подпись и формат числа. Вращение и пульсация декоративны.",
+  "hint": "Покажи энергоядро: привяжи bind к мощности (power) или управляй параметрами value, intensity, speed, active.",
+  "version": "1.1.0",
+  "status": "draft",
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
+  "params": {
+    "title": "Мощность",
+    "value": 60,
+    "min": 0,
+    "max": 100,
+    "unit": "%",
+    "decimals": 0,
+    "active": true,
+    "intensity": 0.6,
+    "speed": 1,
+    "bind": "power"
+  },
+  "bindings": [
+    {
+      "tag": "power",
+      "direction": "read",
+      "type": "number"
+    }
+  ],
+  "events": [],
+  "demo": {
+    "type": "gen_core",
+    "title": "Мощность",
+    "value": 60,
+    "min": 0,
+    "max": 100,
+    "unit": "%",
+    "decimals": 0,
+    "active": true,
+    "intensity": 0.6,
+    "speed": 1,
+    "bind": "power"
+  },
   "display": [
     "number",
     "chart"
   ],
+  "sizes": {
+    "tablet": {
+      "w": 4,
+      "h": 2
+    },
+    "phone": {
+      "w": 3,
+      "h": 2
+    }
+  },
+  "minSize": {
+    "w": 2,
+    "h": 2
+  },
+  "sizesVersion": 2,
+  "phoneRows": 2,
   "author": "Elena Me · https://vk.ru/siaplc",
   "company": "SiaGlobe · https://siaplc.ru",
   "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"

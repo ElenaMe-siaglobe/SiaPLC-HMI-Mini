@@ -1,20 +1,81 @@
 {
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
   "id": "gen_segments",
   "name": "Сегментный переключатель",
   "category": "Управление и ввод",
   "group": "Переключатели и режимы",
-  "purpose": "Переключатель режимов из сегментов.",
-  "how": "Активный сегмент подсвечен.",
-  "hint": "Поставь переключатель режимов Авто/Ручной/Стоп.",
+  "purpose": "Переключатель режимов из сегментов (Авто/Ручной/Стоп и т.п.).",
+  "how": "Строит сегменты из params.items. Активный сегмент читается из bind (номер, подпись или bool); клик отправляет action mode с payload {key, value: index, index, label}. Клавиши ←/→ переключают сегменты.",
+  "hint": "Поставь переключатель режимов Авто/Ручной/Стоп; bind — имя переменной режима, action = mode.",
+  "version": "1.1.0",
+  "display": [
+    "control"
+  ],
+  "params": {
+    "title": "Режим",
+    "items": [
+      "Авто",
+      "Ручной",
+      "Стоп"
+    ],
+    "value": 0,
+    "bind": "mode",
+    "targetKey": "",
+    "action": "mode",
+    "disabled": false
+  },
+  "bindings": [
+    {
+      "tag": "mode",
+      "direction": "readwrite",
+      "type": "number"
+    }
+  ],
+  "events": [
+    {
+      "type": "mode",
+      "payload": {
+        "key": "string",
+        "value": "number",
+        "index": "number",
+        "label": "string"
+      }
+    }
+  ],
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
-  "display": [
-    "control"
-  ],
+  "demo": {
+    "type": "segments",
+    "title": "Режим",
+    "items": [
+      "Авто",
+      "Ручной",
+      "Стоп"
+    ],
+    "value": 0,
+    "bind": "mode",
+    "action": "mode",
+    "disabled": false
+  },
+  "sizes": {
+    "tablet": {
+      "w": 8,
+      "h": 2
+    },
+    "phone": {
+      "w": 6,
+      "h": 2
+    }
+  },
+  "minSize": {
+    "w": 3,
+    "h": 2
+  },
+  "sizesVersion": 2,
+  "phoneRows": 2,
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

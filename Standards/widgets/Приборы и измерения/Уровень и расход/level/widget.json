@@ -3,22 +3,57 @@
   "name": "Датчик уровня",
   "category": "Приборы и измерения",
   "group": "Уровень и расход",
-  "purpose": "Вертикальный бак с заполнением.",
-  "how": "Столбик уровня и число.",
-  "hint": "Покажи датчик уровня бака.",
+  "purpose": "Вертикальный бак с заполнением по живому уровню.",
+  "how": "Заполнение движется по min…max, рядом фактическое число; без данных — «—».",
+  "hint": "Покажи датчик уровня бака 0…100 % и привяжи источник level.",
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
-  "demo": {
-    "max": 100,
-    "min": 0,
-    "tag": "level",
+  "version": "1.1.0",
+  "status": "draft",
+  "params": {
     "title": "Бак",
-    "type": "level",
-    "unit": "%"
+    "unit": "%",
+    "min": 0,
+    "max": 100,
+    "decimals": 0
   },
+  "bindings": [
+    {
+      "tag": "level",
+      "direction": "read",
+      "type": "number"
+    }
+  ],
+  "events": [],
+  "demo": {
+    "type": "level",
+    "title": "Бак",
+    "value": 62,
+    "unit": "%",
+    "min": 0,
+    "max": 100,
+    "decimals": 0,
+    "tag": "level"
+  },
+  "sizes": {
+    "tablet": {
+      "w": 4,
+      "h": 4
+    },
+    "phone": {
+      "w": 3,
+      "h": 4
+    }
+  },
+  "minSize": {
+    "w": 3,
+    "h": 3
+  },
+  "sizesVersion": 2,
+  "phoneRows": 4,
   "display": [
     "number"
   ],

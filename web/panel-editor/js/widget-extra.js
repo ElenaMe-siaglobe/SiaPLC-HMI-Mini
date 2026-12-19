@@ -7,94 +7,431 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Лампы переключения",
     "dir": "widgets/car_shift",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 200,
+      "h": 92
     },
-    "defaultProps": {},
-    "schema": []
+    "defaultProps": {
+      "value": 0,
+      "bind": "rpm",
+      "mode": "",
+      "modeBind": "driveMode",
+      "lamps": 8,
+      "redLamps": 2,
+      "rpmStart": 2500,
+      "rpmEnd": 7000,
+      "rpmScale": 1,
+      "quietModes": "off,eco,comfort,normal,park,reverse,neutral,p,r,n"
+    },
+    "schema": [
+      {
+        "key": "value",
+        "label": "Значение",
+        "type": "number"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "mode",
+        "label": "mode",
+        "type": "text"
+      },
+      {
+        "key": "modeBind",
+        "label": "modeBind",
+        "type": "text"
+      },
+      {
+        "key": "lamps",
+        "label": "lamps",
+        "type": "number"
+      },
+      {
+        "key": "redLamps",
+        "label": "redLamps",
+        "type": "number"
+      },
+      {
+        "key": "rpmStart",
+        "label": "rpmStart",
+        "type": "number"
+      },
+      {
+        "key": "rpmEnd",
+        "label": "rpmEnd",
+        "type": "number"
+      },
+      {
+        "key": "rpmScale",
+        "label": "rpmScale",
+        "type": "number"
+      },
+      {
+        "key": "quietModes",
+        "label": "quietModes",
+        "type": "text"
+      }
+    ]
   },
   "car_signals": {
     "name": "Поворотники",
     "dir": "widgets/car_signals",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 150,
+      "h": 92
     },
-    "defaultProps": {},
-    "schema": []
+    "defaultProps": {
+      "leftSignal": false,
+      "rightSignal": false,
+      "leftBind": "leftSignal",
+      "rightBind": "rightSignal"
+    },
+    "schema": [
+      {
+        "key": "leftSignal",
+        "label": "leftSignal",
+        "type": "boolean"
+      },
+      {
+        "key": "rightSignal",
+        "label": "rightSignal",
+        "type": "boolean"
+      },
+      {
+        "key": "leftBind",
+        "label": "leftBind",
+        "type": "text"
+      },
+      {
+        "key": "rightBind",
+        "label": "rightBind",
+        "type": "text"
+      }
+    ]
   },
   "car_warns": {
     "name": "Контрольные лампы",
     "dir": "widgets/car_warns",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 200,
+      "h": 92
     },
-    "defaultProps": {},
-    "schema": []
+    "defaultProps": {
+      "labels": [
+        "ABS",
+        "OIL",
+        "BAT",
+        "TEMP",
+        "DOOR",
+        "ESP"
+      ],
+      "warnAbs": false,
+      "warnOil": false,
+      "warnBat": false,
+      "warnTemp": false,
+      "warnDoor": false,
+      "warnEsp": false,
+      "absBind": "warnAbs",
+      "oilBind": "warnOil",
+      "batBind": "warnBat",
+      "tempBind": "warnTemp",
+      "doorBind": "warnDoor",
+      "espBind": "warnEsp"
+    },
+    "schema": [
+      {
+        "key": "warnAbs",
+        "label": "warnAbs",
+        "type": "boolean"
+      },
+      {
+        "key": "warnOil",
+        "label": "warnOil",
+        "type": "boolean"
+      },
+      {
+        "key": "warnBat",
+        "label": "warnBat",
+        "type": "boolean"
+      },
+      {
+        "key": "warnTemp",
+        "label": "warnTemp",
+        "type": "boolean"
+      },
+      {
+        "key": "warnDoor",
+        "label": "warnDoor",
+        "type": "boolean"
+      },
+      {
+        "key": "warnEsp",
+        "label": "warnEsp",
+        "type": "boolean"
+      },
+      {
+        "key": "absBind",
+        "label": "absBind",
+        "type": "text"
+      },
+      {
+        "key": "oilBind",
+        "label": "oilBind",
+        "type": "text"
+      },
+      {
+        "key": "batBind",
+        "label": "batBind",
+        "type": "text"
+      },
+      {
+        "key": "tempBind",
+        "label": "tempBind",
+        "type": "text"
+      },
+      {
+        "key": "doorBind",
+        "label": "doorBind",
+        "type": "text"
+      },
+      {
+        "key": "espBind",
+        "label": "espBind",
+        "type": "text"
+      }
+    ]
   },
   "car_media": {
     "name": "Медиацентр",
     "dir": "widgets/car_media",
     "defaultSize": {
-      "w": 260,
-      "h": 140
-    },
-    "defaultProps": {},
-    "schema": []
-  },
-  "car_bigspd": {
-    "name": "Крупная цифровая скорость",
-    "dir": "widgets/car_bigspd",
-    "defaultSize": {
-      "w": 260,
-      "h": 140
-    },
-    "defaultProps": {},
-    "schema": []
-  },
-  "car_gear": {
-    "name": "Передача P R N D",
-    "dir": "widgets/car_gear",
-    "defaultSize": {
-      "w": 260,
-      "h": 140
-    },
-    "defaultProps": {},
-    "schema": []
-  },
-  "car_rpm": {
-    "name": "Тахометр (стрелочный)",
-    "dir": "widgets/car_rpm",
-    "defaultSize": {
-      "w": 260,
-      "h": 140
-    },
-    "defaultProps": {},
-    "schema": []
-  },
-  "car_sensor": {
-    "name": "Датчик-полоса (топливо/охлажд./АКБ)",
-    "dir": "widgets/car_sensor",
-    "defaultSize": {
-      "w": 200,
-      "h": 92
+      "w": 250,
+      "h": 138
     },
     "defaultProps": {
-      "title": "ОХЛАЖД.",
-      "unit": "°C",
-      "min": 0,
-      "max": 120,
-      "warnHigh": 102,
-      "alarmHigh": 114,
-      "decimals": 0,
-      "surface": "card",
-      "accent": "auto"
+      "title": "МЕДИАЦЕНТР",
+      "bind": "track",
+      "playBind": "play",
+      "volumeBind": "volume",
+      "artistBind": "artist",
+      "track": "—",
+      "artist": "",
+      "play": false,
+      "volume": 0,
+      "volumeMax": 100,
+      "volumeUnit": "%",
+      "volumeDigits": 0,
+      "bars": 12,
+      "prevKey": "mediaPrev",
+      "nextKey": "mediaNext",
+      "playKey": "play",
+      "disabled": false
     },
     "schema": [
       {
         "key": "title",
         "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "playBind",
+        "label": "playBind",
+        "type": "text"
+      },
+      {
+        "key": "volumeBind",
+        "label": "volumeBind",
+        "type": "text"
+      },
+      {
+        "key": "artistBind",
+        "label": "artistBind",
+        "type": "text"
+      },
+      {
+        "key": "track",
+        "label": "track",
+        "type": "text"
+      },
+      {
+        "key": "artist",
+        "label": "artist",
+        "type": "text"
+      },
+      {
+        "key": "play",
+        "label": "play",
+        "type": "boolean"
+      },
+      {
+        "key": "volume",
+        "label": "volume",
+        "type": "number"
+      },
+      {
+        "key": "volumeMax",
+        "label": "volumeMax",
+        "type": "number"
+      },
+      {
+        "key": "volumeUnit",
+        "label": "volumeUnit",
+        "type": "text"
+      },
+      {
+        "key": "volumeDigits",
+        "label": "volumeDigits",
+        "type": "number"
+      },
+      {
+        "key": "bars",
+        "label": "bars",
+        "type": "number"
+      },
+      {
+        "key": "prevKey",
+        "label": "prevKey",
+        "type": "text"
+      },
+      {
+        "key": "nextKey",
+        "label": "nextKey",
+        "type": "text"
+      },
+      {
+        "key": "playKey",
+        "label": "playKey",
+        "type": "text"
+      },
+      {
+        "key": "disabled",
+        "label": "disabled",
+        "type": "boolean"
+      }
+    ]
+  },
+  "car_bigspd": {
+    "name": "Крупная цифровая скорость",
+    "dir": "widgets/car_bigspd",
+    "defaultSize": {
+      "w": 200,
+      "h": 92
+    },
+    "defaultProps": {
+      "title": "",
+      "value": 0,
+      "bind": "speed",
+      "unit": "км/ч",
+      "decimals": 0
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "value",
+        "label": "Значение",
+        "type": "number"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "unit",
+        "label": "Единица",
+        "type": "text"
+      },
+      {
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
+      }
+    ]
+  },
+  "car_gear": {
+    "name": "Передача P R N D",
+    "dir": "widgets/car_gear",
+    "defaultSize": {
+      "w": 200,
+      "h": 92
+    },
+    "defaultProps": {
+      "value": "",
+      "bind": "gear",
+      "labels": [
+        "P",
+        "R",
+        "N",
+        "D"
+      ]
+    },
+    "schema": [
+      {
+        "key": "value",
+        "label": "Значение",
+        "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      }
+    ]
+  },
+  "car_rpm": {
+    "name": "Тахометр (стрелочный)",
+    "dir": "widgets/car_rpm",
+    "defaultSize": {
+      "w": 200,
+      "h": 184
+    },
+    "defaultProps": {
+      "title": "ТАХОМЕТР",
+      "label": "ТАХОМЕТР · об/мин ×1000",
+      "value": 0,
+      "bind": "rpm",
+      "unit": "об/мин",
+      "min": 0,
+      "max": 8000,
+      "decimals": 0,
+      "major": 8,
+      "tickDivisor": 1000,
+      "redFrom": 6500,
+      "numbers": true
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "label",
+        "label": "Подпись",
+        "type": "text"
+      },
+      {
+        "key": "value",
+        "label": "Значение",
+        "type": "number"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
         "type": "text"
       },
       {
@@ -113,13 +450,259 @@ export const WIDGET_TYPES_EXTRA = {
         "type": "number"
       },
       {
-        "key": "warnHigh",
-        "label": "Порог предупреждения",
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
+      },
+      {
+        "key": "major",
+        "label": "major",
         "type": "number"
       },
       {
-        "key": "alarmHigh",
-        "label": "Порог аварии",
+        "key": "tickDivisor",
+        "label": "tickDivisor",
+        "type": "number"
+      },
+      {
+        "key": "redFrom",
+        "label": "redFrom",
+        "type": "number"
+      },
+      {
+        "key": "numbers",
+        "label": "numbers",
+        "type": "boolean"
+      }
+    ]
+  },
+  "car_sensor": {
+    "name": "Датчик-полоса (топливо/охлажд./АКБ)",
+    "dir": "widgets/car_sensor",
+    "defaultSize": {
+      "w": 200,
+      "h": 138
+    },
+    "defaultProps": {
+      "header": "ДАТЧИКИ АВТО",
+      "fuelTitle": "ТОПЛИВО",
+      "fuelBind": "fuel",
+      "fuelUnit": "%",
+      "fuelMin": 0,
+      "fuelMax": 100,
+      "fuelDecimals": 0,
+      "fuelWarnLow": 15,
+      "fuelAlarmLow": 8,
+      "fuelWarnHigh": null,
+      "fuelAlarmHigh": null,
+      "coolantTitle": "ОХЛАЖД.",
+      "coolantBind": "coolant",
+      "coolantUnit": "°C",
+      "coolantMin": 0,
+      "coolantMax": 120,
+      "coolantDecimals": 0,
+      "coolantWarnLow": null,
+      "coolantAlarmLow": null,
+      "coolantWarnHigh": 102,
+      "coolantAlarmHigh": 114,
+      "batteryTitle": "АКБ",
+      "batteryBind": "battery",
+      "batteryUnit": "В",
+      "batteryMin": 10,
+      "batteryMax": 16,
+      "batteryDecimals": 1,
+      "batteryWarnLow": 12,
+      "batteryAlarmLow": 11.5,
+      "batteryWarnHigh": null,
+      "batteryAlarmHigh": null
+    },
+    "schema": [
+      {
+        "key": "header",
+        "label": "header",
+        "type": "text"
+      },
+      {
+        "key": "fuelTitle",
+        "label": "fuelTitle",
+        "type": "text"
+      },
+      {
+        "key": "fuelBind",
+        "label": "fuelBind",
+        "type": "text"
+      },
+      {
+        "key": "fuelUnit",
+        "label": "fuelUnit",
+        "type": "text"
+      },
+      {
+        "key": "fuelMin",
+        "label": "fuelMin",
+        "type": "number"
+      },
+      {
+        "key": "fuelMax",
+        "label": "fuelMax",
+        "type": "number"
+      },
+      {
+        "key": "fuelDecimals",
+        "label": "fuelDecimals",
+        "type": "number"
+      },
+      {
+        "key": "fuelWarnLow",
+        "label": "fuelWarnLow",
+        "type": "number"
+      },
+      {
+        "key": "fuelAlarmLow",
+        "label": "fuelAlarmLow",
+        "type": "number"
+      },
+      {
+        "key": "coolantTitle",
+        "label": "coolantTitle",
+        "type": "text"
+      },
+      {
+        "key": "coolantBind",
+        "label": "coolantBind",
+        "type": "text"
+      },
+      {
+        "key": "coolantUnit",
+        "label": "coolantUnit",
+        "type": "text"
+      },
+      {
+        "key": "coolantMin",
+        "label": "coolantMin",
+        "type": "number"
+      },
+      {
+        "key": "coolantMax",
+        "label": "coolantMax",
+        "type": "number"
+      },
+      {
+        "key": "coolantDecimals",
+        "label": "coolantDecimals",
+        "type": "number"
+      },
+      {
+        "key": "coolantWarnHigh",
+        "label": "coolantWarnHigh",
+        "type": "number"
+      },
+      {
+        "key": "coolantAlarmHigh",
+        "label": "coolantAlarmHigh",
+        "type": "number"
+      },
+      {
+        "key": "batteryTitle",
+        "label": "batteryTitle",
+        "type": "text"
+      },
+      {
+        "key": "batteryBind",
+        "label": "batteryBind",
+        "type": "text"
+      },
+      {
+        "key": "batteryUnit",
+        "label": "batteryUnit",
+        "type": "text"
+      },
+      {
+        "key": "batteryMin",
+        "label": "batteryMin",
+        "type": "number"
+      },
+      {
+        "key": "batteryMax",
+        "label": "batteryMax",
+        "type": "number"
+      },
+      {
+        "key": "batteryDecimals",
+        "label": "batteryDecimals",
+        "type": "number"
+      },
+      {
+        "key": "batteryWarnLow",
+        "label": "batteryWarnLow",
+        "type": "number"
+      },
+      {
+        "key": "batteryAlarmLow",
+        "label": "batteryAlarmLow",
+        "type": "number",
+        "step": 0.1
+      }
+    ]
+  },
+  "car_speed": {
+    "name": "Спидометр (стрелочный)",
+    "dir": "widgets/car_speed",
+    "defaultSize": {
+      "w": 200,
+      "h": 184
+    },
+    "defaultProps": {
+      "title": "СПИДОМЕТР",
+      "label": "СПИДОМЕТР · км/ч",
+      "value": 0,
+      "bind": "speed",
+      "unit": "км/ч",
+      "min": 0,
+      "max": 220,
+      "decimals": 0,
+      "major": 11,
+      "tickDivisor": 1,
+      "redFrom": null,
+      "numbers": true
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "label",
+        "label": "Подпись",
+        "type": "text"
+      },
+      {
+        "key": "value",
+        "label": "Значение",
+        "type": "number"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "unit",
+        "label": "Единица",
+        "type": "text"
+      },
+      {
+        "key": "min",
+        "label": "Минимум",
+        "type": "number"
+      },
+      {
+        "key": "max",
+        "label": "Максимум",
         "type": "number"
       },
       {
@@ -131,38 +714,37 @@ export const WIDGET_TYPES_EXTRA = {
         "step": 1
       },
       {
-        "key": "surface",
-        "label": "Фон",
-        "type": "text"
+        "key": "major",
+        "label": "major",
+        "type": "number"
       },
       {
-        "key": "accent",
-        "label": "Акцент",
-        "type": "text"
+        "key": "tickDivisor",
+        "label": "tickDivisor",
+        "type": "number"
+      },
+      {
+        "key": "numbers",
+        "label": "numbers",
+        "type": "boolean"
       }
     ]
-  },
-  "car_speed": {
-    "name": "Спидометр (стрелочный)",
-    "dir": "widgets/car_speed",
-    "defaultSize": {
-      "w": 260,
-      "h": 140
-    },
-    "defaultProps": {},
-    "schema": []
   },
   "program_list": {
     "name": "Программы (пресеты)",
     "dir": "widgets/program_list",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 300,
+      "h": 230
     },
     "defaultProps": {
       "title": "Программы",
       "note": "10 программ",
       "active": "p3",
+      "source": "auto",
+      "bind": "activePreset",
+      "action": "selectPreset",
+      "targetKey": "programNo",
       "card": true,
       "background": true
     },
@@ -183,6 +765,26 @@ export const WIDGET_TYPES_EXTRA = {
         "type": "text"
       },
       {
+        "key": "source",
+        "label": "source",
+        "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "action",
+        "label": "action",
+        "type": "text"
+      },
+      {
+        "key": "targetKey",
+        "label": "targetKey",
+        "type": "text"
+      },
+      {
         "key": "card",
         "label": "card",
         "type": "boolean"
@@ -198,8 +800,8 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Программа (прогресс)",
     "dir": "widgets/program_progress",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 300,
+      "h": 92
     },
     "defaultProps": {
       "label": "P3 · Стандарт 121/40",
@@ -207,7 +809,9 @@ export const WIDGET_TYPES_EXTRA = {
       "decimals": 0,
       "showBar": true,
       "card": true,
-      "background": true
+      "background": true,
+      "bind": "progress",
+      "labelBind": "programLabel"
     },
     "schema": [
       {
@@ -242,6 +846,16 @@ export const WIDGET_TYPES_EXTRA = {
         "key": "background",
         "label": "background",
         "type": "boolean"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "labelBind",
+        "label": "labelBind",
+        "type": "text"
       }
     ]
   },
@@ -263,7 +877,8 @@ export const WIDGET_TYPES_EXTRA = {
       "alarmHigh": null,
       "surface": "card",
       "accent": "auto",
-      "hint": "ожидание"
+      "hint": "ожидание",
+      "bind": "progress"
     },
     "schema": [
       {
@@ -313,6 +928,11 @@ export const WIDGET_TYPES_EXTRA = {
         "key": "hint",
         "label": "hint",
         "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
       }
     ]
   },
@@ -320,12 +940,15 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Цифровые часы",
     "dir": "widgets/clock",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 200,
+      "h": 92
     },
     "defaultProps": {
       "format": "HH:MM:SS",
-      "title": "Время"
+      "title": "Время",
+      "bind": "time",
+      "card": true,
+      "background": true
     },
     "schema": [
       {
@@ -337,6 +960,21 @@ export const WIDGET_TYPES_EXTRA = {
         "key": "title",
         "label": "Заголовок",
         "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "card",
+        "label": "card",
+        "type": "boolean"
+      },
+      {
+        "key": "background",
+        "label": "background",
+        "type": "boolean"
       }
     ]
   },
@@ -344,12 +982,18 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "7 сег Часы секунды большие",
     "dir": "widgets/segclock",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 200,
+      "h": 92
     },
     "defaultProps": {
       "format": "HH:MM:SS",
-      "title": "Часы (секунды большие)"
+      "seconds": "auto",
+      "blink": true,
+      "color": "#ffd166",
+      "title": "Часы (секунды большие)",
+      "bind": "time",
+      "card": true,
+      "background": true
     },
     "schema": [
       {
@@ -358,9 +1002,39 @@ export const WIDGET_TYPES_EXTRA = {
         "type": "text"
       },
       {
+        "key": "seconds",
+        "label": "seconds",
+        "type": "text"
+      },
+      {
+        "key": "blink",
+        "label": "blink",
+        "type": "boolean"
+      },
+      {
+        "key": "color",
+        "label": "Цвет",
+        "type": "text"
+      },
+      {
         "key": "title",
         "label": "Заголовок",
         "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "card",
+        "label": "card",
+        "type": "boolean"
+      },
+      {
+        "key": "background",
+        "label": "background",
+        "type": "boolean"
       }
     ]
   },
@@ -368,8 +1042,8 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "7 сег Часы (полные)",
     "dir": "widgets/segclock_full",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 400,
+      "h": 230
     },
     "defaultProps": {
       "title": "Часы 7-сег (полные)",
@@ -379,7 +1053,10 @@ export const WIDGET_TYPES_EXTRA = {
       "blink": true,
       "theme": "amber",
       "show_date": true,
-      "show_stats": true
+      "show_stats": true,
+      "bind": "time",
+      "card": true,
+      "background": true
     },
     "schema": [
       {
@@ -421,6 +1098,21 @@ export const WIDGET_TYPES_EXTRA = {
         "key": "show_stats",
         "label": "show_stats",
         "type": "boolean"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "card",
+        "label": "card",
+        "type": "boolean"
+      },
+      {
+        "key": "background",
+        "label": "background",
+        "type": "boolean"
       }
     ]
   },
@@ -428,8 +1120,8 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Этапы процесса",
     "dir": "widgets/stage_timeline",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 400,
+      "h": 92
     },
     "defaultProps": {
       "stages": "Ожидание|Продувка|Нагрев|Стерилизация|Готово",
@@ -438,7 +1130,8 @@ export const WIDGET_TYPES_EXTRA = {
       "fault": false,
       "wrap": false,
       "card": true,
-      "background": true
+      "background": true,
+      "bind": "stage"
     },
     "schema": [
       {
@@ -475,6 +1168,11 @@ export const WIDGET_TYPES_EXTRA = {
         "key": "background",
         "label": "background",
         "type": "boolean"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
       }
     ]
   },
@@ -482,47 +1180,59 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Шаги программы",
     "dir": "widgets/steps",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 300,
+      "h": 184
     },
     "defaultProps": {
+      "title": "Шаги программы",
       "current": 2,
-      "rows": [
-        {
-          "desc": "Нажмите «ПУСК»",
-          "name": "Ожидание"
-        },
-        {
-          "desc": "До температуры",
-          "name": "Нагрев"
-        },
-        {
-          "desc": "Держим температуру",
-          "name": "Выдержка"
-        },
-        {
-          "desc": "Остывание",
-          "name": "Завершение"
-        }
-      ],
-      "tag": "step",
-      "title": "Шаги программы"
+      "bind": "stage",
+      "source": "auto",
+      "action": "",
+      "targetKey": "stepNo",
+      "card": true,
+      "background": true
     },
     "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
       {
         "key": "current",
         "label": "current",
         "type": "number"
       },
       {
-        "key": "tag",
-        "label": "tag",
+        "key": "bind",
+        "label": "bind",
         "type": "text"
       },
       {
-        "key": "title",
-        "label": "Заголовок",
+        "key": "source",
+        "label": "source",
         "type": "text"
+      },
+      {
+        "key": "action",
+        "label": "action",
+        "type": "text"
+      },
+      {
+        "key": "targetKey",
+        "label": "targetKey",
+        "type": "text"
+      },
+      {
+        "key": "card",
+        "label": "card",
+        "type": "boolean"
+      },
+      {
+        "key": "background",
+        "label": "background",
+        "type": "boolean"
       }
     ]
   },
@@ -530,18 +1240,44 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Терминал (лог)",
     "dir": "widgets/gen_terminal",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 300,
+      "h": 184
     },
-    "defaultProps": {},
-    "schema": []
+    "defaultProps": {
+      "title": "Терминал",
+      "limit": 200,
+      "card": true,
+      "background": true
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "limit",
+        "label": "limit",
+        "type": "number"
+      },
+      {
+        "key": "card",
+        "label": "card",
+        "type": "boolean"
+      },
+      {
+        "key": "background",
+        "label": "background",
+        "type": "boolean"
+      }
+    ]
   },
   "hmi_log": {
     "name": "Журнал (события)",
     "dir": "widgets/hmi_log",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 300,
+      "h": 184
     },
     "defaultProps": {
       "title": "Журнал",
@@ -582,14 +1318,15 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "WiFi (состояние)",
     "dir": "widgets/hmi_wifi",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 200,
+      "h": 184
     },
     "defaultProps": {
       "title": "WiFi",
-      "note": "STA · DHCP",
+      "note": "",
       "card": true,
-      "background": true
+      "background": true,
+      "sensitive": true
     },
     "schema": [
       {
@@ -611,6 +1348,11 @@ export const WIDGET_TYPES_EXTRA = {
         "key": "background",
         "label": "background",
         "type": "boolean"
+      },
+      {
+        "key": "sensitive",
+        "label": "Скрывать в режиме скриншота",
+        "type": "boolean"
       }
     ]
   },
@@ -618,8 +1360,8 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Параметры (таблица)",
     "dir": "widgets/hmi_params",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 350,
+      "h": 230
     },
     "defaultProps": {
       "title": "Параметры",
@@ -654,61 +1396,67 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Список",
     "dir": "widgets/list",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 350,
+      "h": 230
     },
     "defaultProps": {
-      "actions": [
-        {
-          "action": "add",
-          "label": "➕"
-        }
-      ],
+      "title": "Программы",
+      "source": "presets",
       "columns": [
         {
           "key": "name",
           "label": "Название"
         },
         {
-          "key": "on",
-          "label": "Вкл"
+          "key": "temperatureText",
+          "label": "Температура"
         },
         {
-          "key": "hi",
-          "label": "Верх"
+          "key": "durationText",
+          "label": "Время"
         },
         {
-          "key": "tmr",
-          "label": "Таймер"
+          "key": "active",
+          "label": "Выбрана"
         }
       ],
-      "rowActions": [
-        {
-          "action": "edit",
-          "label": "✎"
-        },
-        {
-          "action": "del",
-          "label": "🗑"
-        }
-      ],
-      "rows": [
-        {
-          "record": {
-            "hi": "30,5",
-            "name": "Стандартная",
-            "on": "да",
-            "tmr": "0:03:00"
-          }
-        }
-      ],
-      "title": "Программы"
+      "actions": [],
+      "rowActions": [],
+      "rowAction": "selectPreset",
+      "limit": 0,
+      "card": true,
+      "background": true
     },
     "schema": [
       {
         "key": "title",
         "label": "Заголовок",
         "type": "text"
+      },
+      {
+        "key": "source",
+        "label": "source",
+        "type": "text"
+      },
+      {
+        "key": "rowAction",
+        "label": "rowAction",
+        "type": "text"
+      },
+      {
+        "key": "limit",
+        "label": "limit",
+        "type": "number"
+      },
+      {
+        "key": "card",
+        "label": "card",
+        "type": "boolean"
+      },
+      {
+        "key": "background",
+        "label": "background",
+        "type": "boolean"
       }
     ]
   },
@@ -716,59 +1464,108 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Форма",
     "dir": "widgets/form",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 350,
+      "h": 276
     },
     "defaultProps": {
+      "title": "Форма",
+      "note": "",
+      "source": "settings",
       "fields": [
         {
-          "label": "Название",
-          "name": "name",
-          "type": "text",
-          "value": "Стандартная"
+          "name": "filter.alpha",
+          "label": "Фильтр α",
+          "type": "number",
+          "value": "0.25",
+          "min": 0.01,
+          "max": 1,
+          "step": 0.01
         },
         {
-          "label": "Включена",
-          "name": "on",
-          "type": "bool",
-          "value": true
-        },
-        {
+          "name": "hysteresis.lowerOffsetC",
+          "label": "Гистерезис: нижний, °C",
+          "type": "number",
+          "value": "1",
           "half": true,
-          "label": "Верхний гистерезис (°C)",
-          "name": "hi",
-          "type": "number",
-          "value": "30,5"
+          "min": 0,
+          "max": 50,
+          "step": 0.5
         },
         {
+          "name": "hysteresis.upperOffsetC",
+          "label": "Гистерезис: верхний, °C",
+          "type": "number",
+          "value": "1",
           "half": true,
-          "label": "Нижний гистерезис (°C)",
-          "name": "lo",
-          "type": "number",
-          "value": "29,5"
+          "min": 0,
+          "max": 50,
+          "step": 0.5
         },
         {
-          "label": "Минуты таймера",
-          "name": "tm",
+          "name": "purge.targetC",
+          "label": "Продувка до, °C",
           "type": "number",
-          "value": 3
+          "value": "100",
+          "half": true,
+          "min": 0,
+          "max": 140,
+          "step": 1
+        },
+        {
+          "name": "purge.holdSeconds",
+          "label": "Выдержка продувки, с",
+          "type": "number",
+          "value": "30",
+          "half": true,
+          "min": 0,
+          "max": 3600,
+          "step": 1
+        },
+        {
+          "name": "safety.maxTemperatureC",
+          "label": "Максимум температуры, °C",
+          "type": "number",
+          "value": "140",
+          "min": 0,
+          "max": 200,
+          "step": 1
         }
       ],
       "submit": {
-        "action": "save",
+        "label": "Сохранить",
+        "action": "settings.save",
         "cancel": {
-          "action": "cancel",
           "label": "Отмена"
-        },
-        "label": "💾 Сохранить"
+        }
       },
-      "title": "Программа"
+      "card": true,
+      "background": true
     },
     "schema": [
       {
         "key": "title",
         "label": "Заголовок",
         "type": "text"
+      },
+      {
+        "key": "note",
+        "label": "note",
+        "type": "text"
+      },
+      {
+        "key": "source",
+        "label": "source",
+        "type": "text"
+      },
+      {
+        "key": "card",
+        "label": "card",
+        "type": "boolean"
+      },
+      {
+        "key": "background",
+        "label": "background",
+        "type": "boolean"
       }
     ]
   },
@@ -776,14 +1573,121 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Настройки (поля)",
     "dir": "widgets/hmi_settings",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 350,
+      "h": 276
     },
     "defaultProps": {
       "title": "Настройки",
       "note": "сохраняются в HMI",
       "card": true,
-      "background": true
+      "background": true,
+      "groups": [
+        {
+          "title": "Регулирование",
+          "fields": [
+            {
+              "id": "filter.alpha",
+              "label": "Фильтр α",
+              "unit": "",
+              "value": 0.25,
+              "type": "number",
+              "min": 0.01,
+              "max": 1,
+              "step": 0.01
+            },
+            {
+              "id": "hysteresis.lowerOffsetC",
+              "label": "Гистерезис: нижний",
+              "unit": "°C",
+              "value": 1,
+              "type": "number",
+              "min": 0,
+              "max": 50,
+              "step": 0.5
+            },
+            {
+              "id": "hysteresis.upperOffsetC",
+              "label": "Гистерезис: верхний",
+              "unit": "°C",
+              "value": 1,
+              "type": "number",
+              "min": 0,
+              "max": 50,
+              "step": 0.5
+            },
+            {
+              "id": "relay.pulseOnMs",
+              "label": "Импульс: включение",
+              "unit": "мс",
+              "value": 400,
+              "type": "number",
+              "min": 100,
+              "max": 10000,
+              "step": 100
+            },
+            {
+              "id": "relay.pulseOffMs",
+              "label": "Импульс: пауза",
+              "unit": "мс",
+              "value": 600,
+              "type": "number",
+              "min": 100,
+              "max": 10000,
+              "step": 100
+            },
+            {
+              "id": "calibration.offsetC",
+              "label": "Калибровка",
+              "unit": "°C",
+              "value": 0,
+              "type": "number",
+              "min": -10,
+              "max": 10,
+              "step": 0.1
+            }
+          ]
+        },
+        {
+          "title": "Продувка",
+          "fields": [
+            {
+              "id": "purge.targetC",
+              "label": "Продувка до",
+              "unit": "°C",
+              "value": 100,
+              "type": "number",
+              "min": 0,
+              "max": 140,
+              "step": 1
+            },
+            {
+              "id": "purge.holdSeconds",
+              "label": "Выдержка продувки",
+              "unit": "с",
+              "value": 30,
+              "type": "number",
+              "min": 0,
+              "max": 3600,
+              "step": 1
+            }
+          ]
+        },
+        {
+          "title": "Безопасность",
+          "fields": [
+            {
+              "id": "safety.maxTemperatureC",
+              "label": "Максимум температуры",
+              "unit": "°C",
+              "value": 140,
+              "type": "number",
+              "min": 0,
+              "max": 200,
+              "step": 1
+            }
+          ]
+        }
+      ]
     },
     "schema": [
       {
@@ -812,22 +1716,40 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Авария (звонок)",
     "dir": "widgets/alarm",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 150,
+      "h": 92
     },
     "defaultProps": {
-      "tag": "alarm",
-      "title": "Авария"
+      "title": "Авария",
+      "bind": "",
+      "active": false,
+      "ackKey": "",
+      "color": "#ef4444"
     },
     "schema": [
       {
-        "key": "tag",
-        "label": "tag",
+        "key": "title",
+        "label": "Заголовок",
         "type": "text"
       },
       {
-        "key": "title",
-        "label": "Заголовок",
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "active",
+        "label": "active",
+        "type": "boolean"
+      },
+      {
+        "key": "ackKey",
+        "label": "ackKey",
+        "type": "text"
+      },
+      {
+        "key": "color",
+        "label": "Цвет",
         "type": "text"
       }
     ]
@@ -836,22 +1758,34 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Сирена",
     "dir": "widgets/siren",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 150,
+      "h": 92
     },
     "defaultProps": {
-      "tag": "siren",
-      "title": "Сирена"
+      "title": "Сирена",
+      "bind": "",
+      "active": false,
+      "color": "#f59e0b"
     },
     "schema": [
       {
-        "key": "tag",
-        "label": "tag",
+        "key": "title",
+        "label": "Заголовок",
         "type": "text"
       },
       {
-        "key": "title",
-        "label": "Заголовок",
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "active",
+        "label": "active",
+        "type": "boolean"
+      },
+      {
+        "key": "color",
+        "label": "Цвет",
         "type": "text"
       }
     ]
@@ -860,32 +1794,88 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Ряд светодиодов",
     "dir": "widgets/gen_ledrow",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 300,
+      "h": 92
     },
-    "defaultProps": {},
-    "schema": []
+    "defaultProps": {
+      "title": "Индикация",
+      "bind": "",
+      "value": 0,
+      "count": 8,
+      "colorOn": "#7ee0a1",
+      "colorOff": "#22304f"
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "value",
+        "label": "Значение",
+        "type": "number"
+      },
+      {
+        "key": "count",
+        "label": "count",
+        "type": "number"
+      },
+      {
+        "key": "colorOn",
+        "label": "colorOn",
+        "type": "text"
+      },
+      {
+        "key": "colorOff",
+        "label": "colorOff",
+        "type": "text"
+      }
+    ]
   },
   "lamp": {
     "name": "Лампа",
     "dir": "widgets/lamp",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 100,
+      "h": 92
     },
     "defaultProps": {
-      "tag": "pump",
-      "title": "Насос"
+      "title": "Лампа",
+      "bind": "",
+      "value": false,
+      "colorOn": "#34d399",
+      "colorOff": "#334155"
     },
     "schema": [
       {
-        "key": "tag",
-        "label": "tag",
+        "key": "title",
+        "label": "Заголовок",
         "type": "text"
       },
       {
-        "key": "title",
-        "label": "Заголовок",
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "value",
+        "label": "Значение",
+        "type": "boolean"
+      },
+      {
+        "key": "colorOn",
+        "label": "colorOn",
+        "type": "text"
+      },
+      {
+        "key": "colorOff",
+        "label": "colorOff",
         "type": "text"
       }
     ]
@@ -894,22 +1884,52 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Лампы (набор)",
     "dir": "widgets/lamps",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 200,
+      "h": 92
     },
     "defaultProps": {
-      "tag": "pump",
-      "title": "Лампы"
+      "title": "Лампы",
+      "bind": "",
+      "value": 0,
+      "count": 4,
+      "labels": "",
+      "colorOn": "#34d399",
+      "colorOff": "#334155"
     },
     "schema": [
       {
-        "key": "tag",
-        "label": "tag",
+        "key": "title",
+        "label": "Заголовок",
         "type": "text"
       },
       {
-        "key": "title",
-        "label": "Заголовок",
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "value",
+        "label": "Значение",
+        "type": "number"
+      },
+      {
+        "key": "count",
+        "label": "count",
+        "type": "number"
+      },
+      {
+        "key": "labels",
+        "label": "labels",
+        "type": "text"
+      },
+      {
+        "key": "colorOn",
+        "label": "colorOn",
+        "type": "text"
+      },
+      {
+        "key": "colorOff",
+        "label": "colorOff",
         "type": "text"
       }
     ]
@@ -918,22 +1938,15 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Ряд ламп (светофор)",
     "dir": "widgets/lamps_row",
     "defaultSize": {
-      "w": 260,
-      "h": 140
-    },
-    "defaultProps": {},
-    "schema": []
-  },
-  "status": {
-    "name": "Состояние (статус)",
-    "dir": "widgets/status",
-    "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 200,
+      "h": 92
     },
     "defaultProps": {
-      "title": "Состояние",
-      "value": "РАБОТА"
+      "title": "Светофор",
+      "bind": "",
+      "value": 0,
+      "labels": "",
+      "colors": "#ef4444,#eab308,#22c55e"
     },
     "schema": [
       {
@@ -942,8 +1955,59 @@ export const WIDGET_TYPES_EXTRA = {
         "type": "text"
       },
       {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
         "key": "value",
         "label": "Значение",
+        "type": "number"
+      },
+      {
+        "key": "labels",
+        "label": "labels",
+        "type": "text"
+      },
+      {
+        "key": "colors",
+        "label": "colors",
+        "type": "text"
+      }
+    ]
+  },
+  "status": {
+    "name": "Состояние (статус)",
+    "dir": "widgets/status",
+    "defaultSize": {
+      "w": 200,
+      "h": 92
+    },
+    "defaultProps": {
+      "title": "Состояние",
+      "bind": "",
+      "value": "",
+      "tone": "auto"
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "value",
+        "label": "Значение",
+        "type": "text"
+      },
+      {
+        "key": "tone",
+        "label": "tone",
         "type": "text"
       }
     ]
@@ -952,17 +2016,19 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Строка состояния",
     "dir": "widgets/status_line",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 400,
+      "h": 92
     },
     "defaultProps": {
-      "text": "Готов к пуску · Стандарт 121/40 · 121 °C · 40 мин",
+      "text": "",
       "tone": "auto",
       "dot": true,
       "align": "left",
       "wrap": false,
       "card": true,
-      "background": true
+      "background": true,
+      "bind": "",
+      "bindTone": ""
     },
     "schema": [
       {
@@ -999,6 +2065,16 @@ export const WIDGET_TYPES_EXTRA = {
         "key": "background",
         "label": "background",
         "type": "boolean"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "bindTone",
+        "label": "bindTone",
+        "type": "text"
       }
     ]
   },
@@ -1006,65 +2082,239 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Матрица ячеек",
     "dir": "widgets/gen_matrix",
     "defaultSize": {
-      "w": 260,
-      "h": 140
-    },
-    "defaultProps": {},
-    "schema": []
-  },
-  "gen_seg7": {
-    "name": "Цифровое табло 7-сег",
-    "dir": "widgets/gen_seg7",
-    "defaultSize": {
-      "w": 260,
-      "h": 140
-    },
-    "defaultProps": {},
-    "schema": []
-  },
-  "lcd16": {
-    "name": "LCD 16×2",
-    "dir": "widgets/lcd16",
-    "defaultSize": {
-      "w": 260,
-      "h": 140
-    },
-    "defaultProps": {},
-    "schema": []
-  },
-  "segdigits": {
-    "name": "7 сег Счётчик шт",
-    "dir": "widgets/segdigits",
-    "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 150,
+      "h": 138
     },
     "defaultProps": {
-      "digits": 4,
-      "tag": "count",
-      "title": "Счётчик",
-      "unit": "шт"
+      "title": "Матрица",
+      "bind": "",
+      "value": "",
+      "cols": 8,
+      "rows": 8,
+      "colorOn": "#7ee0a1",
+      "colorOff": "#18233d",
+      "scroll": true,
+      "speed": 180
     },
     "schema": [
-      {
-        "key": "digits",
-        "label": "digits",
-        "type": "number"
-      },
-      {
-        "key": "tag",
-        "label": "tag",
-        "type": "text"
-      },
       {
         "key": "title",
         "label": "Заголовок",
         "type": "text"
       },
       {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "value",
+        "label": "Значение",
+        "type": "text"
+      },
+      {
+        "key": "cols",
+        "label": "cols",
+        "type": "number"
+      },
+      {
+        "key": "rows",
+        "label": "rows",
+        "type": "number"
+      },
+      {
+        "key": "colorOn",
+        "label": "colorOn",
+        "type": "text"
+      },
+      {
+        "key": "colorOff",
+        "label": "colorOff",
+        "type": "text"
+      },
+      {
+        "key": "scroll",
+        "label": "scroll",
+        "type": "boolean"
+      },
+      {
+        "key": "speed",
+        "label": "speed",
+        "type": "number"
+      }
+    ]
+  },
+  "gen_seg7": {
+    "name": "Цифровое табло 7-сег",
+    "dir": "widgets/gen_seg7",
+    "defaultSize": {
+      "w": 200,
+      "h": 92
+    },
+    "defaultProps": {
+      "title": "Счётчик",
+      "bind": "",
+      "value": "",
+      "digits": 4,
+      "unit": "",
+      "color": "#ff8b5a",
+      "decimals": 0,
+      "pad": true
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "value",
+        "label": "Значение",
+        "type": "text"
+      },
+      {
+        "key": "digits",
+        "label": "digits",
+        "type": "number"
+      },
+      {
         "key": "unit",
         "label": "Единица",
         "type": "text"
+      },
+      {
+        "key": "color",
+        "label": "Цвет",
+        "type": "text"
+      },
+      {
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
+      },
+      {
+        "key": "pad",
+        "label": "pad",
+        "type": "boolean"
+      }
+    ]
+  },
+  "lcd16": {
+    "name": "LCD 16×2",
+    "dir": "widgets/lcd16",
+    "defaultSize": {
+      "w": 200,
+      "h": 92
+    },
+    "defaultProps": {
+      "title": "",
+      "bind": "",
+      "bind2": "",
+      "line1": "",
+      "line2": "",
+      "text": "",
+      "color": "#7ee0a1"
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "bind2",
+        "label": "bind2",
+        "type": "text"
+      },
+      {
+        "key": "line1",
+        "label": "line1",
+        "type": "text"
+      },
+      {
+        "key": "line2",
+        "label": "line2",
+        "type": "text"
+      },
+      {
+        "key": "text",
+        "label": "Текст",
+        "type": "text"
+      },
+      {
+        "key": "color",
+        "label": "Цвет",
+        "type": "text"
+      }
+    ]
+  },
+  "segdigits": {
+    "name": "7 сег Счётчик шт",
+    "dir": "widgets/segdigits",
+    "defaultSize": {
+      "w": 200,
+      "h": 92
+    },
+    "defaultProps": {
+      "title": "Счётчик",
+      "bind": "",
+      "value": "",
+      "digits": 4,
+      "unit": "шт",
+      "color": "#ffd166",
+      "decimals": 0
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "value",
+        "label": "Значение",
+        "type": "text"
+      },
+      {
+        "key": "digits",
+        "label": "digits",
+        "type": "number"
+      },
+      {
+        "key": "unit",
+        "label": "Единица",
+        "type": "text"
+      },
+      {
+        "key": "color",
+        "label": "Цвет",
+        "type": "text"
+      },
+      {
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
       }
     ]
   },
@@ -1072,23 +2322,38 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Нагреватель (ТЭН/реле)",
     "dir": "widgets/heater",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 200,
+      "h": 92
     },
     "defaultProps": {
-      "tag": "heat",
-      "title": "ТЭН"
+      "title": "ТЭН",
+      "bind": "heater",
+      "unit": "",
+      "decimals": 0
     },
     "schema": [
-      {
-        "key": "tag",
-        "label": "tag",
-        "type": "text"
-      },
       {
         "key": "title",
         "label": "Заголовок",
         "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "unit",
+        "label": "Единица",
+        "type": "text"
+      },
+      {
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
       }
     ]
   },
@@ -1096,23 +2361,45 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Двигатель",
     "dir": "widgets/motor",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 200,
+      "h": 92
     },
     "defaultProps": {
-      "tag": "motor",
-      "title": "Двигатель M1"
+      "title": "Двигатель M1",
+      "bind": "motor",
+      "unit": "",
+      "decimals": 0,
+      "spinSec": 2.4
     },
     "schema": [
-      {
-        "key": "tag",
-        "label": "tag",
-        "type": "text"
-      },
       {
         "key": "title",
         "label": "Заголовок",
         "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "unit",
+        "label": "Единица",
+        "type": "text"
+      },
+      {
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
+      },
+      {
+        "key": "spinSec",
+        "label": "spinSec",
+        "type": "number",
+        "step": 0.1
       }
     ]
   },
@@ -1120,23 +2407,45 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Насос",
     "dir": "widgets/pump",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 200,
+      "h": 92
     },
     "defaultProps": {
-      "tag": "pump",
-      "title": "Насос P1"
+      "title": "Насос P1",
+      "bind": "pump",
+      "unit": "",
+      "decimals": 0,
+      "spinSec": 1.8
     },
     "schema": [
-      {
-        "key": "tag",
-        "label": "tag",
-        "type": "text"
-      },
       {
         "key": "title",
         "label": "Заголовок",
         "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "unit",
+        "label": "Единица",
+        "type": "text"
+      },
+      {
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
+      },
+      {
+        "key": "spinSec",
+        "label": "spinSec",
+        "type": "number",
+        "step": 0.1
       }
     ]
   },
@@ -1144,23 +2453,50 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Клапан",
     "dir": "widgets/valve",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 200,
+      "h": 92
     },
     "defaultProps": {
-      "tag": "valve",
-      "title": "Клапан V1"
+      "title": "Клапан V1",
+      "bind": "valve",
+      "unit": "%",
+      "decimals": 0,
+      "min": 0,
+      "max": 100
     },
     "schema": [
-      {
-        "key": "tag",
-        "label": "tag",
-        "type": "text"
-      },
       {
         "key": "title",
         "label": "Заголовок",
         "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "unit",
+        "label": "Единица",
+        "type": "text"
+      },
+      {
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
+      },
+      {
+        "key": "min",
+        "label": "Минимум",
+        "type": "number"
+      },
+      {
+        "key": "max",
+        "label": "Максимум",
+        "type": "number"
       }
     ]
   },
@@ -1228,49 +2564,118 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Черта (разделитель)",
     "dir": "widgets/divider",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 600,
+      "h": 46
     },
-    "defaultProps": {},
-    "schema": []
+    "defaultProps": {
+      "thickness": 2,
+      "color": "#2b3d61",
+      "width": "100%",
+      "align": "center"
+    },
+    "schema": [
+      {
+        "key": "thickness",
+        "label": "thickness",
+        "type": "number"
+      },
+      {
+        "key": "color",
+        "label": "Цвет",
+        "type": "text"
+      },
+      {
+        "key": "width",
+        "label": "width",
+        "type": "text"
+      },
+      {
+        "key": "align",
+        "label": "align",
+        "type": "text"
+      }
+    ]
   },
   "row": {
     "name": "Ряд",
     "dir": "widgets/row",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 600,
+      "h": 92
     },
     "defaultProps": {
       "items": [
         {
-          "action": "a1",
+          "type": "button",
           "title": "A1",
-          "type": "button"
+          "action": "a1"
         },
         {
-          "action": "a2",
+          "type": "button",
           "title": "A2",
-          "type": "button"
+          "action": "a2"
         }
-      ]
+      ],
+      "gap": 10,
+      "wrap": true,
+      "justify": "start"
     },
-    "schema": []
+    "schema": [
+      {
+        "key": "gap",
+        "label": "gap",
+        "type": "number"
+      },
+      {
+        "key": "wrap",
+        "label": "wrap",
+        "type": "boolean"
+      },
+      {
+        "key": "justify",
+        "label": "justify",
+        "type": "text"
+      }
+    ]
   },
   "text": {
     "name": "Текст / заголовок",
     "dir": "widgets/text",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 300,
+      "h": 46
     },
     "defaultProps": {
-      "text": "Линия №1"
+      "text": "Линия №1",
+      "bind": "",
+      "size": "md",
+      "tone": "normal",
+      "align": "left"
     },
     "schema": [
       {
         "key": "text",
         "label": "Текст",
+        "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "size",
+        "label": "size",
+        "type": "text"
+      },
+      {
+        "key": "tone",
+        "label": "tone",
+        "type": "text"
+      },
+      {
+        "key": "align",
+        "label": "align",
         "type": "text"
       }
     ]
@@ -1279,14 +2684,16 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Текст (плашка)",
     "dir": "widgets/text_card",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 150,
+      "h": 92
     },
     "defaultProps": {
       "text": "Ожидание",
       "orientation": "vertical",
       "card": true,
-      "background": true
+      "background": true,
+      "tone": "normal",
+      "bind": ""
     },
     "schema": [
       {
@@ -1308,6 +2715,16 @@ export const WIDGET_TYPES_EXTRA = {
         "key": "background",
         "label": "background",
         "type": "boolean"
+      },
+      {
+        "key": "tone",
+        "label": "tone",
+        "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
       }
     ]
   },
@@ -1315,34 +2732,49 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Столбчатая диаграмма",
     "dir": "widgets/bars",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 300,
+      "h": 138
     },
     "defaultProps": {
-      "items": [
-        {
-          "color": "#22c55e",
-          "label": "Работа",
-          "value": 6
-        },
-        {
-          "color": "#f59e0b",
-          "label": "Простой",
-          "value": 2
-        },
-        {
-          "color": "#ef4444",
-          "label": "Авария",
-          "value": 1
-        }
+      "title": "Смена",
+      "labels": [
+        "Работа",
+        "Простой",
+        "Авария"
       ],
-      "title": "Смена"
+      "colors": [
+        "#22c55e",
+        "#f59e0b",
+        "#ef4444"
+      ],
+      "unit": "",
+      "min": 0,
+      "max": null,
+      "decimals": 0
     },
     "schema": [
       {
         "key": "title",
         "label": "Заголовок",
         "type": "text"
+      },
+      {
+        "key": "unit",
+        "label": "Единица",
+        "type": "text"
+      },
+      {
+        "key": "min",
+        "label": "Минимум",
+        "type": "number"
+      },
+      {
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
       }
     ]
   },
@@ -1350,50 +2782,26 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Столбики (чарт)",
     "dir": "widgets/gen_chart",
     "defaultSize": {
-      "w": 260,
-      "h": 140
-    },
-    "defaultProps": {},
-    "schema": []
-  },
-  "gen_scope": {
-    "name": "Осциллограф",
-    "dir": "widgets/gen_scope",
-    "defaultSize": {
-      "w": 260,
-      "h": 140
-    },
-    "defaultProps": {},
-    "schema": []
-  },
-  "gen_spectrum": {
-    "name": "Спектр",
-    "dir": "widgets/gen_spectrum",
-    "defaultSize": {
-      "w": 260,
-      "h": 140
-    },
-    "defaultProps": {},
-    "schema": []
-  },
-  "trend": {
-    "name": "График (тренд)",
-    "dir": "widgets/trend",
-    "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 250,
+      "h": 138
     },
     "defaultProps": {
-      "max": 100,
+      "title": "Нагрузка",
+      "unit": "",
       "min": 0,
-      "tag": "temp",
-      "title": "Тренд температуры"
+      "max": null,
+      "decimals": 0
     },
     "schema": [
       {
-        "key": "max",
-        "label": "Максимум",
-        "type": "number"
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "unit",
+        "label": "Единица",
+        "type": "text"
       },
       {
         "key": "min",
@@ -1401,14 +2809,96 @@ export const WIDGET_TYPES_EXTRA = {
         "type": "number"
       },
       {
-        "key": "tag",
-        "label": "tag",
-        "type": "text"
-      },
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
+      }
+    ]
+  },
+  "gen_scope": {
+    "name": "Осциллограф",
+    "dir": "widgets/gen_scope",
+    "defaultSize": {
+      "w": 250,
+      "h": 138
+    },
+    "defaultProps": {
+      "title": "Сигнал",
+      "min": null,
+      "max": null
+    },
+    "schema": [
       {
         "key": "title",
         "label": "Заголовок",
         "type": "text"
+      }
+    ]
+  },
+  "gen_spectrum": {
+    "name": "Спектр",
+    "dir": "widgets/gen_spectrum",
+    "defaultSize": {
+      "w": 250,
+      "h": 138
+    },
+    "defaultProps": {
+      "title": "Спектр",
+      "max": null
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      }
+    ]
+  },
+  "trend": {
+    "name": "График (тренд)",
+    "dir": "widgets/trend",
+    "defaultSize": {
+      "w": 250,
+      "h": 138
+    },
+    "defaultProps": {
+      "title": "Тренд температуры",
+      "unit": "°C",
+      "min": 0,
+      "max": 100,
+      "decimals": 1
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "unit",
+        "label": "Единица",
+        "type": "text"
+      },
+      {
+        "key": "min",
+        "label": "Минимум",
+        "type": "number"
+      },
+      {
+        "key": "max",
+        "label": "Максимум",
+        "type": "number"
+      },
+      {
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
       }
     ]
   },
@@ -1416,32 +2906,17 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Датчик давления (манометр)",
     "dir": "widgets/pressure",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 250,
+      "h": 138
     },
     "defaultProps": {
-      "max": 10,
-      "min": 0,
-      "tag": "press",
       "title": "Давление",
-      "unit": "бар"
+      "unit": "бар",
+      "min": 0,
+      "max": 10,
+      "decimals": 1
     },
     "schema": [
-      {
-        "key": "max",
-        "label": "Максимум",
-        "type": "number"
-      },
-      {
-        "key": "min",
-        "label": "Минимум",
-        "type": "number"
-      },
-      {
-        "key": "tag",
-        "label": "tag",
-        "type": "text"
-      },
       {
         "key": "title",
         "label": "Заголовок",
@@ -1451,6 +2926,24 @@ export const WIDGET_TYPES_EXTRA = {
         "key": "unit",
         "label": "Единица",
         "type": "text"
+      },
+      {
+        "key": "min",
+        "label": "Минимум",
+        "type": "number"
+      },
+      {
+        "key": "max",
+        "label": "Максимум",
+        "type": "number"
+      },
+      {
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
       }
     ]
   },
@@ -1458,23 +2951,89 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Манометр (вакуум двойная шкала)",
     "dir": "widgets/pressure_dual",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 300,
+      "h": 368
     },
-    "defaultProps": {},
-    "schema": []
+    "defaultProps": {
+      "title": "ВАКУУМ / ДАВЛЕНИЕ",
+      "model": "VG-250",
+      "unit": "бар",
+      "unit2": "МПа",
+      "min": -1,
+      "max": 9,
+      "warnHigh": 7.5,
+      "decimals": 1,
+      "face": "SIA · VG-250",
+      "label": "−1 … 9 бар · внутренняя шкала МПа"
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "model",
+        "label": "model",
+        "type": "text"
+      },
+      {
+        "key": "unit",
+        "label": "Единица",
+        "type": "text"
+      },
+      {
+        "key": "unit2",
+        "label": "Дополнительная единица",
+        "type": "text"
+      },
+      {
+        "key": "min",
+        "label": "Минимум",
+        "type": "number"
+      },
+      {
+        "key": "max",
+        "label": "Максимум",
+        "type": "number"
+      },
+      {
+        "key": "warnHigh",
+        "label": "Порог предупреждения",
+        "type": "number",
+        "step": 0.1
+      },
+      {
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
+      },
+      {
+        "key": "face",
+        "label": "face",
+        "type": "text"
+      },
+      {
+        "key": "label",
+        "label": "Подпись",
+        "type": "text"
+      }
+    ]
   },
   "value": {
     "name": "Значение",
     "dir": "widgets/value",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 200,
+      "h": 92
     },
     "defaultProps": {
       "title": "Влажность",
       "unit": "%",
-      "value": 55
+      "decimals": 0
     },
     "schema": [
       {
@@ -1488,9 +3047,12 @@ export const WIDGET_TYPES_EXTRA = {
         "type": "text"
       },
       {
-        "key": "value",
-        "label": "Значение",
-        "type": "number"
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
       }
     ]
   },
@@ -1498,15 +3060,29 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Датчик температуры (термометр)",
     "dir": "widgets/temperature",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 250,
+      "h": 138
     },
     "defaultProps": {
+      "title": "Температура",
+      "unit": "°C",
       "min": 0,
       "max": 140,
-      "unit": "°C"
+      "decimals": 1,
+      "warnHigh": 125,
+      "alarmHigh": 140
     },
     "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "unit",
+        "label": "Единица",
+        "type": "text"
+      },
       {
         "key": "min",
         "label": "Минимум",
@@ -1518,9 +3094,22 @@ export const WIDGET_TYPES_EXTRA = {
         "type": "number"
       },
       {
-        "key": "unit",
-        "label": "Единица",
-        "type": "text"
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
+      },
+      {
+        "key": "warnHigh",
+        "label": "Порог предупреждения",
+        "type": "number"
+      },
+      {
+        "key": "alarmHigh",
+        "label": "Порог аварии",
+        "type": "number"
       }
     ]
   },
@@ -1528,20 +3117,15 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Расход",
     "dir": "widgets/flow",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 250,
+      "h": 138
     },
     "defaultProps": {
-      "tag": "flow",
       "title": "Расход",
-      "unit": "м³/ч"
+      "unit": "м³/ч",
+      "decimals": 1
     },
     "schema": [
-      {
-        "key": "tag",
-        "label": "tag",
-        "type": "text"
-      },
       {
         "key": "title",
         "label": "Заголовок",
@@ -1551,6 +3135,14 @@ export const WIDGET_TYPES_EXTRA = {
         "key": "unit",
         "label": "Единица",
         "type": "text"
+      },
+      {
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
       }
     ]
   },
@@ -1558,32 +3150,17 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Датчик уровня",
     "dir": "widgets/level",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 200,
+      "h": 184
     },
     "defaultProps": {
-      "max": 100,
-      "min": 0,
-      "tag": "level",
       "title": "Бак",
-      "unit": "%"
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "decimals": 0
     },
     "schema": [
-      {
-        "key": "max",
-        "label": "Максимум",
-        "type": "number"
-      },
-      {
-        "key": "min",
-        "label": "Минимум",
-        "type": "number"
-      },
-      {
-        "key": "tag",
-        "label": "tag",
-        "type": "text"
-      },
       {
         "key": "title",
         "label": "Заголовок",
@@ -1593,6 +3170,24 @@ export const WIDGET_TYPES_EXTRA = {
         "key": "unit",
         "label": "Единица",
         "type": "text"
+      },
+      {
+        "key": "min",
+        "label": "Минимум",
+        "type": "number"
+      },
+      {
+        "key": "max",
+        "label": "Максимум",
+        "type": "number"
+      },
+      {
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
       }
     ]
   },
@@ -1659,45 +3254,19 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Прибор стрелочный",
     "dir": "widgets/gauge_needle",
     "defaultSize": {
-      "w": 600,
-      "h": 92
+      "w": 300,
+      "h": 230
     },
     "defaultProps": {
-      "alarm": 9,
-      "max": 10,
-      "min": 0,
-      "style": "needle",
-      "tag": "press",
       "title": "Давление",
       "unit": "бар",
-      "warn": 7
+      "min": 0,
+      "max": 10,
+      "warn": 7,
+      "alarm": 9,
+      "decimals": 1
     },
     "schema": [
-      {
-        "key": "alarm",
-        "label": "alarm",
-        "type": "number"
-      },
-      {
-        "key": "max",
-        "label": "Максимум",
-        "type": "number"
-      },
-      {
-        "key": "min",
-        "label": "Минимум",
-        "type": "number"
-      },
-      {
-        "key": "style",
-        "label": "style",
-        "type": "text"
-      },
-      {
-        "key": "tag",
-        "label": "tag",
-        "type": "text"
-      },
       {
         "key": "title",
         "label": "Заголовок",
@@ -1709,9 +3278,32 @@ export const WIDGET_TYPES_EXTRA = {
         "type": "text"
       },
       {
+        "key": "min",
+        "label": "Минимум",
+        "type": "number"
+      },
+      {
+        "key": "max",
+        "label": "Максимум",
+        "type": "number"
+      },
+      {
         "key": "warn",
         "label": "warn",
         "type": "number"
+      },
+      {
+        "key": "alarm",
+        "label": "alarm",
+        "type": "number"
+      },
+      {
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
       }
     ]
   },
@@ -1719,13 +3311,18 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Кнопка",
     "dir": "widgets/button",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 200,
+      "h": 92
     },
     "defaultProps": {
       "title": "▶ ПУСК",
-      "action": "start",
-      "target": ""
+      "action": "pulse",
+      "targetKey": "",
+      "bind": "",
+      "target": "",
+      "kind": "primary",
+      "disabled": false,
+      "confirm": false
     },
     "schema": [
       {
@@ -1739,9 +3336,34 @@ export const WIDGET_TYPES_EXTRA = {
         "type": "text"
       },
       {
+        "key": "targetKey",
+        "label": "targetKey",
+        "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
         "key": "target",
         "label": "Цель",
         "type": "text"
+      },
+      {
+        "key": "kind",
+        "label": "kind",
+        "type": "text"
+      },
+      {
+        "key": "disabled",
+        "label": "disabled",
+        "type": "boolean"
+      },
+      {
+        "key": "confirm",
+        "label": "confirm",
+        "type": "boolean"
       }
     ]
   },
@@ -1749,16 +3371,19 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Аварийный стоп",
     "dir": "widgets/estop",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 400,
+      "h": 138
     },
     "defaultProps": {
-      "tags": [
-        "pump",
-        "heat"
-      ],
       "title": "⚠ АВАРИЙНЫЙ СТОП",
-      "wide": true
+      "action": "stop",
+      "targetKey": "",
+      "bind": "",
+      "tags": [],
+      "confirm": true,
+      "confirmMs": 4000,
+      "disabled": false,
+      "hint": ""
     },
     "schema": [
       {
@@ -1767,9 +3392,39 @@ export const WIDGET_TYPES_EXTRA = {
         "type": "text"
       },
       {
-        "key": "wide",
-        "label": "wide",
+        "key": "action",
+        "label": "action",
+        "type": "text"
+      },
+      {
+        "key": "targetKey",
+        "label": "targetKey",
+        "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "confirm",
+        "label": "confirm",
         "type": "boolean"
+      },
+      {
+        "key": "confirmMs",
+        "label": "confirmMs",
+        "type": "number"
+      },
+      {
+        "key": "disabled",
+        "label": "disabled",
+        "type": "boolean"
+      },
+      {
+        "key": "hint",
+        "label": "hint",
+        "type": "text"
       }
     ]
   },
@@ -1777,25 +3432,69 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Кнопки команд",
     "dir": "widgets/gen_buttons",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 400,
+      "h": 138
     },
-    "defaultProps": {},
-    "schema": []
+    "defaultProps": {
+      "title": "Команды",
+      "items": [
+        "ПУСК",
+        "СТОП",
+        "СБРОС"
+      ],
+      "action": "pulse",
+      "bind": "",
+      "columns": 3,
+      "confirm": false,
+      "disabled": false
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "action",
+        "label": "action",
+        "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "columns",
+        "label": "columns",
+        "type": "number"
+      },
+      {
+        "key": "confirm",
+        "label": "confirm",
+        "type": "boolean"
+      },
+      {
+        "key": "disabled",
+        "label": "disabled",
+        "type": "boolean"
+      }
+    ]
   },
   "menu_tabs": {
     "name": "Меню",
     "dir": "widgets/menu_tabs",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 500,
+      "h": 92
     },
     "defaultProps": {
-      "items": "Состояние|Программы|Настройки|WiFi|Журнал",
+      "items": "status:Состояние|programs:Программы|settings:Настройки|wifi:WiFi|events:Журнал",
       "current": "0",
       "compact": false,
       "card": false,
-      "background": true
+      "background": true,
+      "bind": "view"
     },
     "schema": [
       {
@@ -1822,6 +3521,11 @@ export const WIDGET_TYPES_EXTRA = {
         "key": "background",
         "label": "background",
         "type": "boolean"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
       }
     ]
   },
@@ -1829,42 +3533,169 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Переключатель День/Ночь (двойной)",
     "dir": "widgets/gen_daynight",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 300,
+      "h": 92
     },
-    "defaultProps": {},
-    "schema": []
+    "defaultProps": {
+      "title": "День / Ночь",
+      "items": [
+        "ДЕНЬ",
+        "НОЧЬ"
+      ],
+      "value": 0,
+      "bind": "dayNight",
+      "targetKey": "",
+      "action": "mode",
+      "disabled": false
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "value",
+        "label": "Значение",
+        "type": "number"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "targetKey",
+        "label": "targetKey",
+        "type": "text"
+      },
+      {
+        "key": "action",
+        "label": "action",
+        "type": "text"
+      },
+      {
+        "key": "disabled",
+        "label": "disabled",
+        "type": "boolean"
+      }
+    ]
   },
   "gen_segments": {
     "name": "Сегментный переключатель",
     "dir": "widgets/gen_segments",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 400,
+      "h": 92
     },
-    "defaultProps": {},
-    "schema": []
+    "defaultProps": {
+      "title": "Режим",
+      "items": [
+        "Авто",
+        "Ручной",
+        "Стоп"
+      ],
+      "value": 0,
+      "bind": "mode",
+      "targetKey": "",
+      "action": "mode",
+      "disabled": false
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "value",
+        "label": "Значение",
+        "type": "number"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "targetKey",
+        "label": "targetKey",
+        "type": "text"
+      },
+      {
+        "key": "action",
+        "label": "action",
+        "type": "text"
+      },
+      {
+        "key": "disabled",
+        "label": "disabled",
+        "type": "boolean"
+      }
+    ]
   },
   "switch": {
     "name": "Переключатель",
     "dir": "widgets/switch",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 200,
+      "h": 92
     },
     "defaultProps": {
-      "tag": "pump",
-      "title": "Насос"
+      "title": "Нагреватель",
+      "bind": "heater",
+      "tag": "",
+      "targetKey": "",
+      "action": "toggle",
+      "value": false,
+      "disabled": false,
+      "textOn": "ВКЛ",
+      "textOff": "ВЫКЛ"
     },
     "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
       {
         "key": "tag",
         "label": "tag",
         "type": "text"
       },
       {
-        "key": "title",
-        "label": "Заголовок",
+        "key": "targetKey",
+        "label": "targetKey",
+        "type": "text"
+      },
+      {
+        "key": "action",
+        "label": "action",
+        "type": "text"
+      },
+      {
+        "key": "value",
+        "label": "Значение",
+        "type": "boolean"
+      },
+      {
+        "key": "disabled",
+        "label": "disabled",
+        "type": "boolean"
+      },
+      {
+        "key": "textOn",
+        "label": "textOn",
+        "type": "text"
+      },
+      {
+        "key": "textOff",
+        "label": "textOff",
         "type": "text"
       }
     ]
@@ -1873,124 +3704,54 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Термостат",
     "dir": "widgets/gen_thermostat",
     "defaultSize": {
-      "w": 260,
-      "h": 140
-    },
-    "defaultProps": {},
-    "schema": []
-  },
-  "gen_joystick": {
-    "name": "Джойстик",
-    "dir": "widgets/gen_joystick",
-    "defaultSize": {
-      "w": 260,
-      "h": 140
-    },
-    "defaultProps": {},
-    "schema": []
-  },
-  "gen_knob": {
-    "name": "Круглая ручка (регулятор)",
-    "dir": "widgets/gen_knob",
-    "defaultSize": {
-      "w": 260,
-      "h": 140
-    },
-    "defaultProps": {},
-    "schema": []
-  },
-  "gen_stepper": {
-    "name": "Счётчик (±)",
-    "dir": "widgets/gen_stepper",
-    "defaultSize": {
-      "w": 260,
-      "h": 140
-    },
-    "defaultProps": {},
-    "schema": []
-  },
-  "input": {
-    "name": "Поле ввода",
-    "dir": "widgets/input",
-    "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 200,
+      "h": 230
     },
     "defaultProps": {
-      "name": "name",
-      "title": "Имя",
-      "value": "Значение"
-    },
-    "schema": [
-      {
-        "key": "name",
-        "label": "name",
-        "type": "text"
-      },
-      {
-        "key": "title",
-        "label": "Заголовок",
-        "type": "text"
-      },
-      {
-        "key": "value",
-        "label": "Значение",
-        "type": "text"
-      }
-    ]
-  },
-  "select": {
-    "name": "Выпадающий список",
-    "dir": "widgets/select",
-    "defaultSize": {
-      "w": 260,
-      "h": 140
-    },
-    "defaultProps": {
-      "name": "mode",
-      "options": [
-        "Авто",
-        "Ручной"
-      ],
-      "title": "Режим",
-      "value": "Авто"
-    },
-    "schema": [
-      {
-        "key": "name",
-        "label": "name",
-        "type": "text"
-      },
-      {
-        "key": "title",
-        "label": "Заголовок",
-        "type": "text"
-      },
-      {
-        "key": "value",
-        "label": "Значение",
-        "type": "text"
-      }
-    ]
-  },
-  "slider": {
-    "name": "Слайдер",
-    "dir": "widgets/slider",
-    "defaultSize": {
-      "w": 260,
-      "h": 140
-    },
-    "defaultProps": {
-      "max": 100,
+      "title": "Термостат",
+      "bind": "temperature",
+      "setBind": "setpoint",
+      "targetKey": "",
+      "cur": 24.5,
+      "set": 22,
       "min": 0,
-      "tag": "set",
-      "title": "Уставка",
-      "value": 60
+      "max": 100,
+      "step": 1,
+      "decimals": 1,
+      "unit": "°C",
+      "action": "setNumber",
+      "disabled": false
     },
     "schema": [
       {
-        "key": "max",
-        "label": "Максимум",
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "setBind",
+        "label": "setBind",
+        "type": "text"
+      },
+      {
+        "key": "targetKey",
+        "label": "targetKey",
+        "type": "text"
+      },
+      {
+        "key": "cur",
+        "label": "cur",
+        "type": "number",
+        "step": 0.1
+      },
+      {
+        "key": "set",
+        "label": "set",
         "type": "number"
       },
       {
@@ -1999,10 +3760,124 @@ export const WIDGET_TYPES_EXTRA = {
         "type": "number"
       },
       {
-        "key": "tag",
-        "label": "tag",
+        "key": "max",
+        "label": "Максимум",
+        "type": "number"
+      },
+      {
+        "key": "step",
+        "label": "Шаг",
+        "type": "number"
+      },
+      {
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
+      },
+      {
+        "key": "unit",
+        "label": "Единица",
         "type": "text"
       },
+      {
+        "key": "action",
+        "label": "action",
+        "type": "text"
+      },
+      {
+        "key": "disabled",
+        "label": "disabled",
+        "type": "boolean"
+      }
+    ]
+  },
+  "gen_joystick": {
+    "name": "Джойстик",
+    "dir": "widgets/gen_joystick",
+    "defaultSize": {
+      "w": 200,
+      "h": 230
+    },
+    "defaultProps": {
+      "title": "Стик",
+      "bindX": "joy_x",
+      "bindY": "joy_y",
+      "x": 0,
+      "y": 0,
+      "decimals": 2,
+      "action": "setNumber",
+      "disabled": false
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "bindX",
+        "label": "bindX",
+        "type": "text"
+      },
+      {
+        "key": "bindY",
+        "label": "bindY",
+        "type": "text"
+      },
+      {
+        "key": "x",
+        "label": "x",
+        "type": "number"
+      },
+      {
+        "key": "y",
+        "label": "y",
+        "type": "number"
+      },
+      {
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
+      },
+      {
+        "key": "action",
+        "label": "action",
+        "type": "text"
+      },
+      {
+        "key": "disabled",
+        "label": "disabled",
+        "type": "boolean"
+      }
+    ]
+  },
+  "gen_knob": {
+    "name": "Круглая ручка (регулятор)",
+    "dir": "widgets/gen_knob",
+    "defaultSize": {
+      "w": 200,
+      "h": 184
+    },
+    "defaultProps": {
+      "title": "Уставка",
+      "value": 22,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "decimals": 0,
+      "unit": "°C",
+      "bind": "setpoint",
+      "targetKey": "",
+      "action": "setNumber",
+      "disabled": false
+    },
+    "schema": [
       {
         "key": "title",
         "label": "Заголовок",
@@ -2012,6 +3887,346 @@ export const WIDGET_TYPES_EXTRA = {
         "key": "value",
         "label": "Значение",
         "type": "number"
+      },
+      {
+        "key": "min",
+        "label": "Минимум",
+        "type": "number"
+      },
+      {
+        "key": "max",
+        "label": "Максимум",
+        "type": "number"
+      },
+      {
+        "key": "step",
+        "label": "Шаг",
+        "type": "number"
+      },
+      {
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
+      },
+      {
+        "key": "unit",
+        "label": "Единица",
+        "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "targetKey",
+        "label": "targetKey",
+        "type": "text"
+      },
+      {
+        "key": "action",
+        "label": "action",
+        "type": "text"
+      },
+      {
+        "key": "disabled",
+        "label": "disabled",
+        "type": "boolean"
+      }
+    ]
+  },
+  "gen_stepper": {
+    "name": "Счётчик (±)",
+    "dir": "widgets/gen_stepper",
+    "defaultSize": {
+      "w": 250,
+      "h": 92
+    },
+    "defaultProps": {
+      "title": "Уставка",
+      "value": 22,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "decimals": 0,
+      "unit": "°C",
+      "bind": "setpoint",
+      "targetKey": "",
+      "action": "setNumber",
+      "disabled": false
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "value",
+        "label": "Значение",
+        "type": "number"
+      },
+      {
+        "key": "min",
+        "label": "Минимум",
+        "type": "number"
+      },
+      {
+        "key": "max",
+        "label": "Максимум",
+        "type": "number"
+      },
+      {
+        "key": "step",
+        "label": "Шаг",
+        "type": "number"
+      },
+      {
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
+      },
+      {
+        "key": "unit",
+        "label": "Единица",
+        "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "targetKey",
+        "label": "targetKey",
+        "type": "text"
+      },
+      {
+        "key": "action",
+        "label": "action",
+        "type": "text"
+      },
+      {
+        "key": "disabled",
+        "label": "disabled",
+        "type": "boolean"
+      }
+    ]
+  },
+  "input": {
+    "name": "Поле ввода",
+    "dir": "widgets/input",
+    "defaultSize": {
+      "w": 300,
+      "h": 92
+    },
+    "defaultProps": {
+      "title": "Имя",
+      "name": "name",
+      "bind": "name",
+      "targetKey": "",
+      "value": "",
+      "placeholder": "",
+      "inputType": "text",
+      "action": "set",
+      "disabled": false
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "name",
+        "label": "name",
+        "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "targetKey",
+        "label": "targetKey",
+        "type": "text"
+      },
+      {
+        "key": "value",
+        "label": "Значение",
+        "type": "text"
+      },
+      {
+        "key": "placeholder",
+        "label": "placeholder",
+        "type": "text"
+      },
+      {
+        "key": "inputType",
+        "label": "inputType",
+        "type": "text"
+      },
+      {
+        "key": "action",
+        "label": "action",
+        "type": "text"
+      },
+      {
+        "key": "disabled",
+        "label": "disabled",
+        "type": "boolean"
+      }
+    ]
+  },
+  "select": {
+    "name": "Выпадающий список",
+    "dir": "widgets/select",
+    "defaultSize": {
+      "w": 300,
+      "h": 92
+    },
+    "defaultProps": {
+      "title": "Режим",
+      "name": "mode",
+      "bind": "mode",
+      "targetKey": "",
+      "options": [
+        "Авто",
+        "Ручной"
+      ],
+      "value": "Авто",
+      "action": "mode",
+      "disabled": false
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "name",
+        "label": "name",
+        "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "targetKey",
+        "label": "targetKey",
+        "type": "text"
+      },
+      {
+        "key": "value",
+        "label": "Значение",
+        "type": "text"
+      },
+      {
+        "key": "action",
+        "label": "action",
+        "type": "text"
+      },
+      {
+        "key": "disabled",
+        "label": "disabled",
+        "type": "boolean"
+      }
+    ]
+  },
+  "slider": {
+    "name": "Слайдер",
+    "dir": "widgets/slider",
+    "defaultSize": {
+      "w": 300,
+      "h": 92
+    },
+    "defaultProps": {
+      "title": "Уставка",
+      "value": 22,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "°C",
+      "decimals": 0,
+      "bind": "setpoint",
+      "tag": "",
+      "targetKey": "",
+      "action": "setNumber",
+      "disabled": false
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "value",
+        "label": "Значение",
+        "type": "number"
+      },
+      {
+        "key": "min",
+        "label": "Минимум",
+        "type": "number"
+      },
+      {
+        "key": "max",
+        "label": "Максимум",
+        "type": "number"
+      },
+      {
+        "key": "step",
+        "label": "Шаг",
+        "type": "number"
+      },
+      {
+        "key": "unit",
+        "label": "Единица",
+        "type": "text"
+      },
+      {
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "tag",
+        "label": "tag",
+        "type": "text"
+      },
+      {
+        "key": "targetKey",
+        "label": "targetKey",
+        "type": "text"
+      },
+      {
+        "key": "action",
+        "label": "action",
+        "type": "text"
+      },
+      {
+        "key": "disabled",
+        "label": "disabled",
+        "type": "boolean"
       }
     ]
   },
@@ -2024,7 +4239,7 @@ export const WIDGET_TYPES_EXTRA = {
     },
     "defaultProps": {
       "label": "Цель",
-      "value": 121,
+      "value": 22,
       "unit": "°C",
       "decimals": 0,
       "card": true,
@@ -2035,7 +4250,11 @@ export const WIDGET_TYPES_EXTRA = {
       "warnHigh": null,
       "alarmHigh": null,
       "surface": "card",
-      "accent": "auto"
+      "accent": "auto",
+      "bind": "setpoint",
+      "targetKey": "",
+      "editable": false,
+      "action": "setNumber"
     },
     "schema": [
       {
@@ -2095,6 +4314,26 @@ export const WIDGET_TYPES_EXTRA = {
         "key": "accent",
         "label": "Акцент",
         "type": "text"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      },
+      {
+        "key": "targetKey",
+        "label": "targetKey",
+        "type": "text"
+      },
+      {
+        "key": "editable",
+        "label": "editable",
+        "type": "boolean"
+      },
+      {
+        "key": "action",
+        "label": "action",
+        "type": "text"
       }
     ]
   },
@@ -2102,30 +4341,229 @@ export const WIDGET_TYPES_EXTRA = {
     "name": "Энергоядро (реактор)",
     "dir": "widgets/gen_core",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 200,
+      "h": 92
     },
-    "defaultProps": {},
-    "schema": []
+    "defaultProps": {
+      "title": "Мощность",
+      "value": 60,
+      "min": 0,
+      "max": 100,
+      "unit": "%",
+      "decimals": 0,
+      "active": true,
+      "intensity": 0.6,
+      "speed": 1,
+      "bind": "power"
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "value",
+        "label": "Значение",
+        "type": "number"
+      },
+      {
+        "key": "min",
+        "label": "Минимум",
+        "type": "number"
+      },
+      {
+        "key": "max",
+        "label": "Максимум",
+        "type": "number"
+      },
+      {
+        "key": "unit",
+        "label": "Единица",
+        "type": "text"
+      },
+      {
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
+      },
+      {
+        "key": "active",
+        "label": "active",
+        "type": "boolean"
+      },
+      {
+        "key": "intensity",
+        "label": "intensity",
+        "type": "number",
+        "step": 0.1
+      },
+      {
+        "key": "speed",
+        "label": "speed",
+        "type": "number"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      }
+    ]
   },
   "gen_hud": {
     "name": "HUD (вектор)",
     "dir": "widgets/gen_hud",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 200,
+      "h": 92
     },
-    "defaultProps": {},
-    "schema": []
+    "defaultProps": {
+      "title": "Перегрузка",
+      "value": 1.8,
+      "min": 0,
+      "max": 5,
+      "unit": "G",
+      "decimals": 1,
+      "active": true,
+      "intensity": 0.7,
+      "speed": 1,
+      "bind": ""
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "value",
+        "label": "Значение",
+        "type": "number",
+        "step": 0.1
+      },
+      {
+        "key": "min",
+        "label": "Минимум",
+        "type": "number"
+      },
+      {
+        "key": "max",
+        "label": "Максимум",
+        "type": "number"
+      },
+      {
+        "key": "unit",
+        "label": "Единица",
+        "type": "text"
+      },
+      {
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
+      },
+      {
+        "key": "active",
+        "label": "active",
+        "type": "boolean"
+      },
+      {
+        "key": "intensity",
+        "label": "intensity",
+        "type": "number",
+        "step": 0.1
+      },
+      {
+        "key": "speed",
+        "label": "speed",
+        "type": "number"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      }
+    ]
   },
   "gen_radar": {
     "name": "Радар (сканер)",
     "dir": "widgets/gen_radar",
     "defaultSize": {
-      "w": 260,
-      "h": 140
+      "w": 200,
+      "h": 92
     },
-    "defaultProps": {},
-    "schema": []
+    "defaultProps": {
+      "title": "Радар",
+      "value": 2,
+      "min": 0,
+      "max": 6,
+      "unit": "",
+      "decimals": 0,
+      "active": true,
+      "intensity": 0.7,
+      "speed": 1,
+      "bind": ""
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "value",
+        "label": "Значение",
+        "type": "number"
+      },
+      {
+        "key": "min",
+        "label": "Минимум",
+        "type": "number"
+      },
+      {
+        "key": "max",
+        "label": "Максимум",
+        "type": "number"
+      },
+      {
+        "key": "unit",
+        "label": "Единица",
+        "type": "text"
+      },
+      {
+        "key": "decimals",
+        "label": "Знаков после запятой",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
+      },
+      {
+        "key": "active",
+        "label": "active",
+        "type": "boolean"
+      },
+      {
+        "key": "intensity",
+        "label": "intensity",
+        "type": "number",
+        "step": 0.1
+      },
+      {
+        "key": "speed",
+        "label": "speed",
+        "type": "number"
+      },
+      {
+        "key": "bind",
+        "label": "bind",
+        "type": "text"
+      }
+    ]
   }
 };

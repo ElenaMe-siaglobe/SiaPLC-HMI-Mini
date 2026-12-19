@@ -48,10 +48,6 @@
 .m-row{display:flex;gap:10px;justify-content:center}
 .mbtn{font-size:16px;padding:5px 15px;border-radius:10px;border:1px solid #334155;background:#111827;color:#e5e7eb;cursor:pointer}
 .mbtn:hover{border-color:var(--acc);color:var(--acc)}
-.m-map{height:52px;border-radius:10px;border:1px solid #1e293b;position:relative;overflow:hidden;
-  background-image:repeating-linear-gradient(90deg,#152036 0 1px,transparent 1px 22px),repeating-linear-gradient(0deg,#152036 0 1px,transparent 1px 22px);background-color:#0b1220}
-.m-map::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc);animation:mapmove 7s linear infinite}
-@keyframes mapmove{0%{left:15%;top:60%}25%{left:45%;top:28%}50%{left:76%;top:64%}75%{left:52%;top:38%}100%{left:15%;top:60%}}
 
 /* передача */
 .gear{display:flex;gap:8px;justify-content:center}
@@ -81,3 +77,28 @@
 .shift span{width:16px;height:8px;border-radius:3px;background:#1e293b;transition:.15s}
 .shift span.on{background:#22c55e;box-shadow:0 0 8px #22c55e}
 .shift span.red.on{background:#ef4444;box-shadow:0 0 8px #ef4444}
+
+/* HMI integration: компактный медиацентр без фиктивного движения по карте. */
+html,body{width:100%;height:100%;overflow:hidden}
+#wb{width:100vw;height:100vh}
+.media{width:100%;height:100%;box-sizing:border-box;min-height:0;gap:4px;padding:8px 12px;overflow:hidden;justify-content:center}
+.m-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:var(--mono);flex:0 0 auto}
+.m-kicker{font-size:10px;font-weight:800;letter-spacing:1.3px;color:#64748b}
+.m-status{font-size:10px;font-weight:700;letter-spacing:.5px;color:#94a3b8;white-space:nowrap}
+.m-status[data-state="playing"]{color:#22d3ee}
+.m-track{font-size:14px;line-height:1.2;flex:0 0 auto;min-height:0}
+.m-artist{font-family:var(--mono);font-size:10px;line-height:1.15;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 0 auto}
+.m-artist[hidden]{display:none}
+.m-eq{flex:1 1 18px;min-height:6px;height:auto;gap:3px;overflow:hidden}
+.m-eq span{flex:1;height:100%;min-height:0;background:#1e293b;border-radius:2px;transition:background .2s ease,box-shadow .2s ease}
+.m-eq span.on{background:linear-gradient(180deg,var(--acc),#0ea5e9);box-shadow:0 0 8px rgba(34,211,238,.35)}
+.m-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto}
+.m-controls{display:flex;align-items:center;gap:6px}
+.mbtn{font-size:14px;line-height:1.1;padding:4px 10px;border-radius:9px;border:1px solid #334155;background:#111827;color:#e5e7eb;cursor:pointer}
+.mbtn:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}
+.mbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mbtn:disabled{opacity:.45;cursor:not-allowed}
+.m-volume{font-family:var(--mono);font-size:11px;color:#94a3b8;white-space:nowrap}
+.m-feedback{flex:0 0 auto;font-family:var(--mono);font-size:9px;line-height:1.15;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:10px}
+.m-feedback:empty{display:none}
+@media(max-height:112px){.m-artist{display:none}.m-feedback{font-size:8px}.mbtn{padding:3px 8px}}

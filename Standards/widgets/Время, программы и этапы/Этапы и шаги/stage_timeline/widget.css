@@ -38,6 +38,22 @@ body.no-background {
   box-shadow: none;
 }
 
+.stages-card.no-background {
+  background: transparent;
+}
+
+.stages-card.is-waiting .stages {
+  justify-content: center;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.stage-empty {
+  font-size: 13px;
+  font-weight: 600;
+  color: #6f86aa;
+}
+
 .stages {
   display: flex;
   flex: 1 1 auto;

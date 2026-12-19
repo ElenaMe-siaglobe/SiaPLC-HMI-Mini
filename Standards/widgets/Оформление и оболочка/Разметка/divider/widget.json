@@ -3,21 +3,50 @@
   "name": "Черта (разделитель)",
   "category": "Оформление и оболочка",
   "group": "Разметка",
-  "purpose": "Горизонтальная черта во всю ширину.",
-  "how": "Разделяет блоки.",
-  "hint": "Отдели блоки чертой.",
+  "purpose": "Горизонтальная черта-разделитель; толщина, цвет и ширина берутся из props.",
+  "how": "Рисуется сразу, live-значения не нужны. thickness — толщина в px (0…64), color — цвет линии, width — ширина (число → px, или CSS-величина «60%»/«120px»), align — left/center/right при ширине меньше 100%.",
+  "hint": "Отдели блоки чертой; при желании задай толщину, цвет и ширину.",
+  "version": "1.1.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "display": [
+    "layout"
+  ],
+  "params": {
+    "thickness": 2,
+    "color": "#2b3d61",
+    "width": "100%",
+    "align": "center"
+  },
+  "bindings": [],
+  "events": [],
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
   "demo": {
-    "type": "divider"
+    "type": "divider",
+    "thickness": 2,
+    "color": "#2b3d61",
+    "width": "100%",
+    "align": "center"
   },
-  "display": [
-    "layout"
-  ],
+  "sizes": {
+    "tablet": {
+      "w": 12,
+      "h": 1
+    },
+    "phone": {
+      "w": 6,
+      "h": 1
+    }
+  },
+  "minSize": {
+    "w": 2,
+    "h": 1
+  },
+  "sizesVersion": 2,
+  "status": "draft",
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

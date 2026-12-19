@@ -3,22 +3,55 @@
   "name": "Значение",
   "category": "Приборы и измерения",
   "group": "Значения и табло",
-  "purpose": "Крупное значение с подписью (влажность, день недели, дата).",
-  "how": "Число или текст по тегу; можно во всю ширину.",
-  "hint": "Покажи значение с подписью.",
+  "purpose": "Крупное живое значение с подписью: число или текст из привязанного источника.",
+  "how": "Число форматируется по decimals; текст выводится как есть; без данных показывается «—».",
+  "hint": "Покажи значение с подписью и выбери источник данных.",
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
-  "demo": {
+  "version": "1.1.0",
+  "status": "draft",
+  "params": {
     "title": "Влажность",
-    "type": "value",
     "unit": "%",
-    "value": 55
+    "decimals": 0
   },
+  "bindings": [
+    {
+      "tag": "humidity",
+      "direction": "read",
+      "type": "any"
+    }
+  ],
+  "events": [],
+  "demo": {
+    "type": "value",
+    "title": "Влажность",
+    "value": 55,
+    "unit": "%",
+    "decimals": 0
+  },
+  "sizes": {
+    "tablet": {
+      "w": 4,
+      "h": 2
+    },
+    "phone": {
+      "w": 3,
+      "h": 2
+    }
+  },
+  "minSize": {
+    "w": 2,
+    "h": 2
+  },
+  "sizesVersion": 2,
+  "phoneRows": 2,
   "display": [
-    "number"
+    "number",
+    "text"
   ],
   "author": "Elena Me · https://vk.ru/siaplc",
   "company": "SiaGlobe · https://siaplc.ru",

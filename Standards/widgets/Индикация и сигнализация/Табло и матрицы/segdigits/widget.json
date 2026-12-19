@@ -1,28 +1,48 @@
 {
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
   "id": "segdigits",
   "name": "7 сег Счётчик шт",
   "category": "Индикация и сигнализация",
   "group": "Табло и матрицы",
-  "purpose": "Число на табло из регистра (счётчик, метры).",
-  "how": "Цифры фиксированной длины, недостающие — пустые.",
+  "purpose": "Число на семисегментном табло фиксированной длины из live-значения (счётчик, метры, шт).",
+  "how": "props.bind (или legacy props.tag) → scene.values[bind] → число; digits — разрядов, недостающие старшие — пустые; unit — единица. Нет значения — прочерки.",
   "hint": "Покажи семисегментный счётчик на 4 разряда, единица — шт.",
+  "version": "1.1.0",
+  "display": ["number", "seg7"],
+  "params": {
+    "title": "Счётчик",
+    "bind": "",
+    "value": "",
+    "digits": 4,
+    "unit": "шт",
+    "color": "#ffd166",
+    "decimals": 0
+  },
+  "bindings": [
+    { "tag": "bind", "direction": "read", "type": "number" }
+  ],
+  "events": [],
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
   "demo": {
-    "digits": 4,
-    "tag": "count",
     "title": "Счётчик",
-    "type": "segdigits",
-    "unit": "шт"
+    "bind": "",
+    "value": "",
+    "digits": 4,
+    "unit": "шт",
+    "color": "#ffd166",
+    "decimals": 0
   },
-  "display": [
-    "number",
-    "seg7"
-  ],
+  "sizes": {
+    "tablet": { "w": 4, "h": 2 },
+    "phone": { "w": 4, "h": 2 }
+  },
+  "minSize": { "w": 2, "h": 1 },
+  "sizesVersion": 2,
+  "status": "draft",
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

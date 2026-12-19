@@ -1,2 +1,27 @@
 <!-- SIA GLOBE © 2026 · Сайт: http://siaplc.ru · Разработчик: Elena Me, SiaGlobe · Лицензия: Free · MANIFEST-FOOTER-FREE -->
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="widget.css"></head><body style="margin:0;background:transparent"><div id="wb"></div><script src="widget.js"></script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Форма</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <div class="form-card" id="wb">
+    <div class="form-head">
+      <span class="form-title" id="title">Форма</span>
+      <span class="form-note" id="note"></span>
+    </div>
+    <div class="form-body" id="fields"></div>
+    <div class="form-foot">
+      <span class="form-status" id="status"></span>
+      <div class="form-actions">
+        <button type="button" class="form-btn form-btn-ghost" id="cancel" hidden>Отмена</button>
+        <button type="button" class="form-btn form-btn-primary" id="submit" disabled>Сохранить</button>
+      </div>
+    </div>
+  </div>
+  <script src="widget.js"></script>
+</body>
+</html>

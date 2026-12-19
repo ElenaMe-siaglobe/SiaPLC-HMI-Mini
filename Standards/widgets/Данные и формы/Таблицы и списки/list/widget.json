@@ -3,66 +3,123 @@
   "name": "Список",
   "category": "Данные и формы",
   "group": "Таблицы и списки",
-  "purpose": "Список с колонками, кнопками и правкой строк.",
-  "how": "Колонки, строки-записи, действия.",
-  "hint": "Сделай список программ с кнопками добавления и правки.",
-  "files": [
-    "widget.html",
-    "widget.js",
-    "widget.css"
+  "purpose": "Универсальный список из массива: колонки, действия над строками и выбор строки.",
+  "how": "Берёт массив из scene по source (presets, queue, log, values.<key>) или props.items. Колонки задаются key/label; rowAction по умолчанию selectPreset, дополнительные actions/rowActions отправляют type:action с action и payload. В live старые демо-строки не показываются.",
+  "hint": "Покажи список программ или очередь из массива scene.",
+  "version": "1.1.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "display": [
+    "text",
+    "list"
   ],
-  "demo": {
-    "actions": [
-      {
-        "action": "add",
-        "label": "➕"
-      }
-    ],
+  "params": {
+    "title": "Программы",
+    "source": "presets",
     "columns": [
       {
         "key": "name",
         "label": "Название"
       },
       {
-        "key": "on",
-        "label": "Вкл"
+        "key": "temperatureText",
+        "label": "Температура"
       },
       {
-        "key": "hi",
-        "label": "Верх"
+        "key": "durationText",
+        "label": "Время"
       },
       {
-        "key": "tmr",
-        "label": "Таймер"
+        "key": "active",
+        "label": "Выбрана"
       }
     ],
-    "rowActions": [
+    "actions": [],
+    "rowActions": [],
+    "rowAction": "selectPreset",
+    "limit": 0,
+    "card": true,
+    "background": true
+  },
+  "bindings": [
+    {
+      "tag": "items",
+      "direction": "read",
+      "type": "json"
+    }
+  ],
+  "events": [
+    {
+      "type": "selectPreset",
+      "payload": {
+        "id": "text"
+      }
+    }
+  ],
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "type": "list",
+    "title": "Программы",
+    "source": "presets",
+    "columns": [
       {
-        "action": "edit",
-        "label": "✎"
+        "key": "name",
+        "label": "Название"
       },
       {
-        "action": "del",
-        "label": "🗑"
+        "key": "temperatureText",
+        "label": "Температура"
+      },
+      {
+        "key": "durationText",
+        "label": "Время"
+      },
+      {
+        "key": "active",
+        "label": "Выбрана"
       }
     ],
+    "actions": [],
+    "rowActions": [],
+    "rowAction": "selectPreset",
+    "limit": 0,
+    "card": true,
+    "background": true,
     "rows": [
       {
-        "record": {
-          "hi": "30,5",
-          "name": "Стандартная",
-          "on": "да",
-          "tmr": "0:03:00"
-        }
+        "name": "Стандартная",
+        "temperatureText": "121 °C",
+        "durationText": "20 мин",
+        "active": true
+      },
+      {
+        "name": "Щадящая",
+        "temperatureText": "105 °C",
+        "durationText": "30 мин",
+        "active": false
       }
-    ],
-    "title": "Программы",
-    "type": "list"
+    ]
   },
-  "display": [
-    "text"
-  ],
+  "sizes": {
+    "tablet": {
+      "w": 7,
+      "h": 5
+    },
+    "phone": {
+      "w": 6,
+      "h": 5
+    }
+  },
+  "minSize": {
+    "w": 3,
+    "h": 2
+  },
+  "sizesVersion": 2,
+  "phoneRows": 5,
+  "status": "draft",
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

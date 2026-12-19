@@ -1,2 +1,43 @@
-<!-- SIA GLOBE © 2026 · Сайт: http://siaplc.ru · Разработчик: Elena Me, SiaGlobe · Лицензия: Free · MANIFEST-FOOTER-FREE -->
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="widget.css"></head><body style="margin:0;background:transparent"><div id="wb"></div><script src="widget.js"></script></body></html>
+<!-- MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT -->
+<!-- SIA GLOBE © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me, SiaGlobe · Лицензия: MIT · MANIFEST-FOOTER-FREE -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Клапан</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <div class="card" id="card" data-state="unknown">
+    <div class="head">
+      <span class="title" id="title">Клапан V1</span>
+      <span class="state" id="state" role="status">НЕТ ДАННЫХ</span>
+    </div>
+    <div class="stage">
+      <svg class="mn" viewBox="0 0 220 90" role="img" aria-label="Мнемоника клапана">
+        <rect class="pipe" x="4" y="43" width="212" height="20" rx="6"/>
+        <rect class="pipe-in" x="8" y="48" width="204" height="10" rx="4"/>
+        <line class="flow" x1="8" y1="53" x2="212" y2="53"/>
+        <line class="flange" x1="70" y1="35" x2="70" y2="71"/>
+        <line class="flange" x1="146" y1="35" x2="146" y2="71"/>
+        <rect class="stem" x="104" y="19" width="8" height="20" rx="3"/>
+        <path class="body" d="M74 30 L108 53 L74 76 Z"/>
+        <path class="body" d="M142 30 L108 53 L142 76 Z"/>
+        <circle class="hub" cx="108" cy="53" r="6.5"/>
+        <g transform="translate(108 17)">
+          <g class="wheel" id="wheel" aria-hidden="true">
+            <circle class="ring" r="12"/>
+            <line class="spoke" x1="-11" y1="0" x2="11" y2="0"/>
+            <line class="spoke" x1="0" y1="-11" x2="0" y2="11"/>
+            <circle class="knob" cx="9" cy="0" r="2.8"/>
+            <circle class="waxle" r="3"/>
+          </g>
+        </g>
+      </svg>
+      <div class="readout" id="readout" hidden><span id="value"></span><span class="unit" id="unit"></span></div>
+    </div>
+  </div>
+  <script src="widget.js"></script>
+</body>
+</html>

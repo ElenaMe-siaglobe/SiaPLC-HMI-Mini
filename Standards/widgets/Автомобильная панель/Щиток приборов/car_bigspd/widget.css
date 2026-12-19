@@ -81,3 +81,12 @@
 .shift span{width:16px;height:8px;border-radius:3px;background:#1e293b;transition:.15s}
 .shift span.on{background:#22c55e;box-shadow:0 0 8px #22c55e}
 .shift span.red.on{background:#ef4444;box-shadow:0 0 8px #ef4444}
+
+/* HMI integration: крупная цифра по центру любого слота. */
+html,body{width:100%;height:100%;overflow:hidden}
+#wb{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+.bigspd{display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:100%;padding:4px 10px;box-sizing:border-box}
+.bigspd .t{font-size:11px;letter-spacing:1.3px;color:#64748b;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bigspd .t[hidden]{display:none}
+.bigspd .n{font-size:clamp(34px,36vh,72px);line-height:.95;font-variant-numeric:tabular-nums}
+.bigspd .u{margin-top:3px}

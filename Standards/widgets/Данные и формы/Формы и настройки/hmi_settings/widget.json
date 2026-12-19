@@ -4,9 +4,9 @@
   "category": "Данные и формы",
   "group": "Формы и настройки",
   "purpose": "Поля настроек процесса с кнопкой «Сохранить».",
-  "how": "Группы полей с числами; значения приходят из HMI, сохранение уходит командой settings.save.",
+  "how": "Группы полей приходят из scene.ui.settings.groups (или params.groups), значения — из scene.settings. Сохранение отправляет action settings.save с payload {values}. В live демо-значения не показываются до первого пакета scene.",
   "hint": "Покажи настройки: гистерезис, продувка, реле, защита.",
-  "version": "1.0",
+  "version": "1.1.0",
   "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
   "display": [
     "text",
@@ -16,18 +16,125 @@
     "title": "Настройки",
     "note": "сохраняются в HMI",
     "card": true,
-    "background": true
+    "background": true,
+    "groups": [
+      {
+        "title": "Регулирование",
+        "fields": [
+          {
+            "id": "filter.alpha",
+            "label": "Фильтр α",
+            "unit": "",
+            "value": 0.25,
+            "type": "number",
+            "min": 0.01,
+            "max": 1,
+            "step": 0.01
+          },
+          {
+            "id": "hysteresis.lowerOffsetC",
+            "label": "Гистерезис: нижний",
+            "unit": "°C",
+            "value": 1,
+            "type": "number",
+            "min": 0,
+            "max": 50,
+            "step": 0.5
+          },
+          {
+            "id": "hysteresis.upperOffsetC",
+            "label": "Гистерезис: верхний",
+            "unit": "°C",
+            "value": 1,
+            "type": "number",
+            "min": 0,
+            "max": 50,
+            "step": 0.5
+          },
+          {
+            "id": "relay.pulseOnMs",
+            "label": "Импульс: включение",
+            "unit": "мс",
+            "value": 400,
+            "type": "number",
+            "min": 100,
+            "max": 10000,
+            "step": 100
+          },
+          {
+            "id": "relay.pulseOffMs",
+            "label": "Импульс: пауза",
+            "unit": "мс",
+            "value": 600,
+            "type": "number",
+            "min": 100,
+            "max": 10000,
+            "step": 100
+          },
+          {
+            "id": "calibration.offsetC",
+            "label": "Калибровка",
+            "unit": "°C",
+            "value": 0,
+            "type": "number",
+            "min": -10,
+            "max": 10,
+            "step": 0.1
+          }
+        ]
+      },
+      {
+        "title": "Продувка",
+        "fields": [
+          {
+            "id": "purge.targetC",
+            "label": "Продувка до",
+            "unit": "°C",
+            "value": 100,
+            "type": "number",
+            "min": 0,
+            "max": 140,
+            "step": 1
+          },
+          {
+            "id": "purge.holdSeconds",
+            "label": "Выдержка продувки",
+            "unit": "с",
+            "value": 30,
+            "type": "number",
+            "min": 0,
+            "max": 3600,
+            "step": 1
+          }
+        ]
+      },
+      {
+        "title": "Безопасность",
+        "fields": [
+          {
+            "id": "safety.maxTemperatureC",
+            "label": "Максимум температуры",
+            "unit": "°C",
+            "value": 140,
+            "type": "number",
+            "min": 0,
+            "max": 200,
+            "step": 1
+          }
+        ]
+      }
+    ]
   },
   "bindings": [
     {
       "tag": "settings",
-      "direction": "read",
-      "type": "text"
+      "direction": "readwrite",
+      "type": "json"
     }
   ],
   "events": [
     {
-      "name": "save",
+      "type": "settings.save",
       "payload": {
         "values": "object"
       }
@@ -52,37 +159,61 @@
             "id": "filter.alpha",
             "label": "Фильтр α",
             "unit": "",
-            "value": 0.25
+            "value": 0.25,
+            "type": "number",
+            "min": 0.01,
+            "max": 1,
+            "step": 0.01
           },
           {
             "id": "hysteresis.lowerOffsetC",
             "label": "Гистерезис: нижний",
             "unit": "°C",
-            "value": 1
+            "value": 1,
+            "type": "number",
+            "min": 0,
+            "max": 50,
+            "step": 0.5
           },
           {
             "id": "hysteresis.upperOffsetC",
             "label": "Гистерезис: верхний",
             "unit": "°C",
-            "value": 1
+            "value": 1,
+            "type": "number",
+            "min": 0,
+            "max": 50,
+            "step": 0.5
           },
           {
             "id": "relay.pulseOnMs",
             "label": "Импульс: включение",
             "unit": "мс",
-            "value": 400
+            "value": 400,
+            "type": "number",
+            "min": 100,
+            "max": 10000,
+            "step": 100
           },
           {
             "id": "relay.pulseOffMs",
             "label": "Импульс: пауза",
             "unit": "мс",
-            "value": 600
+            "value": 600,
+            "type": "number",
+            "min": 100,
+            "max": 10000,
+            "step": 100
           },
           {
             "id": "calibration.offsetC",
             "label": "Калибровка",
             "unit": "°C",
-            "value": 0
+            "value": 0,
+            "type": "number",
+            "min": -10,
+            "max": 10,
+            "step": 0.1
           }
         ]
       },
@@ -93,13 +224,21 @@
             "id": "purge.targetC",
             "label": "Продувка до",
             "unit": "°C",
-            "value": 100
+            "value": 100,
+            "type": "number",
+            "min": 0,
+            "max": 140,
+            "step": 1
           },
           {
             "id": "purge.holdSeconds",
             "label": "Выдержка продувки",
             "unit": "с",
-            "value": 30
+            "value": 30,
+            "type": "number",
+            "min": 0,
+            "max": 3600,
+            "step": 1
           }
         ]
       },
@@ -110,12 +249,33 @@
             "id": "safety.maxTemperatureC",
             "label": "Максимум температуры",
             "unit": "°C",
-            "value": 140
+            "value": 140,
+            "type": "number",
+            "min": 0,
+            "max": 200,
+            "step": 1
           }
         ]
       }
     ]
   },
+  "sizes": {
+    "tablet": {
+      "w": 7,
+      "h": 6
+    },
+    "phone": {
+      "w": 6,
+      "h": 6
+    }
+  },
+  "minSize": {
+    "w": 3,
+    "h": 3
+  },
+  "sizesVersion": 2,
+  "phoneRows": 6,
+  "status": "draft",
   "author": "Elena Me · https://vk.ru/siaplc",
   "company": "SiaGlobe · https://siaplc.ru"
 }

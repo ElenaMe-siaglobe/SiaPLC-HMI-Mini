@@ -2,11 +2,16 @@
 /* Манометр (вакуум двойная шкала) — прибор −1…9 бар: внешняя шкала бар,
    внутренняя МПа, синяя зона вакуума, красная зона аварии, винты безеля. */
 :root{--mono:'Consolas','Courier New',monospace}
-.pgw{width:min(320px,92vw);margin:0 auto;padding:16px 14px 12px;border-radius:22px;text-align:center;
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{width:100%;height:100%;margin:0}
+body{min-height:100%;display:flex;align-items:center;justify-content:center;background:#0e1424;color:#e2e8f0;overflow:hidden}
+#wb{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:4px;min-width:0;min-height:0}
+.pgw{width:min(320px,100%);max-width:100%;margin:0 auto;padding:16px 14px 12px;border-radius:22px;text-align:center;
   background:radial-gradient(circle at 50% 8%,#1b2537,#0b1220 74%);border:1px solid #243247;box-shadow:0 12px 30px rgba(0,0,0,.45)}
-.mhead{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:2px;color:#93a3c0;margin-bottom:8px}
-.mhead .mmod{color:#5b6b8c;font-weight:700;letter-spacing:1px}
-.vdial{width:100%;max-width:236px;display:block;margin:0 auto}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:2px;color:#93a3c0;margin-bottom:8px}
+.mhead .mmod{color:#5b6b8c;font-weight:700;letter-spacing:1px;white-space:nowrap}
+.vdial{width:100%;max-width:min(236px,58vh);display:block;margin:0 auto}
 .vbezel{fill:url(#vgBez);stroke:#070b12;stroke-width:2}
 .vface{fill:url(#vgFace);stroke:#3b4a63;stroke-width:1.5}
 .vzone{fill:none;stroke-width:5}
@@ -23,7 +28,7 @@
 .vzonetxt.b{fill:#7dd3fc}.vzonetxt.r{fill:#fca5a5}
 .vscrew{fill:#5a677d;stroke:#0c1220;stroke-width:1}
 .vslot{stroke:#1b2334;stroke-width:1.2;stroke-linecap:round}
-.vneedle{fill:#f97316}
+.vneedle{fill:#f97316;transition:opacity .15s ease}
 .vneedle polygon{filter:drop-shadow(0 0 2px rgba(0,0,0,.6))}
 .vhub{fill:url(#vgHub);stroke:#0d1320;stroke-width:1.5}
 .vglare{fill:url(#vgGlare);opacity:.4;pointer-events:none}
@@ -31,8 +36,18 @@
 .vval .dv{font-size:28px;font-weight:900;color:#e2e8f0}
 .vval .u{font-size:13px;color:#94a3b8;margin-left:5px;font-weight:700}
 .vsub{font-family:var(--mono);font-size:12px;color:#8ea3c8;font-weight:700;margin-top:1px}
-.vchips{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.vchips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 .vchip{font-family:var(--mono);font-size:10px;font-weight:800;letter-spacing:.5px;padding:2px 8px;border-radius:6px;border:1px solid}
 .vchip.vac{color:#7dd3fc;border-color:#155e75;background:#0a2530}
 .vchip.alm{color:#fca5a5;border-color:#7f1d1d;background:#2a0d0d}
-.dlab{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:#64748b;margin-top:8px}
+.dlab{font-family:var(--mono);font-size:11px;letter-spacing:.5px;color:#64748b;margin-top:8px;overflow-wrap:anywhere}
+.pgw.is-missing .vneedle{opacity:0}
+.pgw.is-missing .dv{color:#94a3b8!important}
+@media (max-height:340px){
+  .pgw{padding:8px 12px 6px}
+  .mhead{margin-bottom:4px}
+  .vval .dv{font-size:24px}
+  .vchips{margin-top:4px}
+  .dlab{margin-top:4px}
+}
+@media (prefers-reduced-motion:reduce){.vneedle{transition:none}}

@@ -1,2 +1,18 @@
 <!-- SIA GLOBE © 2026 · Сайт: http://siaplc.ru · Разработчик: Elena Me, SiaGlobe · Лицензия: Free · MANIFEST-FOOTER-FREE -->
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="widget.css"></head><body style="margin:0;background:transparent"><div id="wb"></div><script src="widget.js"></script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>График (тренд)</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <div class="trend-card" id="wb" role="group">
+    <div class="widget-title" id="title"></div>
+    <div class="trend-stage" id="stage"><svg class="trend-svg" viewBox="0 0 100 100" preserveAspectRatio="none" role="img"><polyline id="line" points="" fill="none" stroke="#22c55e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></div>
+    <div class="trend-empty" id="empty" hidden>—</div>
+  </div>
+  <script src="widget.js"></script>
+</body>
+</html>

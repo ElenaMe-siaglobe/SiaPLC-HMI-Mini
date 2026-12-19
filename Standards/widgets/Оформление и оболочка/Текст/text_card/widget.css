@@ -1,4 +1,4 @@
-/* MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT */
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
 html, body {
   margin: 0;
   min-height: 100%;
@@ -6,39 +6,55 @@ html, body {
 }
 
 body {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
+  padding: 6px;
   color: var(--sia-text, #e8f0ff);
   font-family: "Segoe UI", Arial, sans-serif;
+  overflow: hidden;
 }
 
-body.no-background {
-  background: transparent;
-}
+body.no-background { background: transparent; }
 
 .text-card {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-sizing: border-box;
-  width: min(210px, 92vw);
+  text-align: center;
   padding: 18px;
   border-radius: 22px;
   background: var(--sia-card, #0b1220);
-  border: 1px solid var(--sia-border, transparent);
-  
-  text-align: center;
+  border: 1px solid var(--sia-border, #2b3d61);
+  color: var(--sia-text, #e8f0ff);
 }
 
-.text-card.horizontal {
-  width: min(320px, 92vw);
-  padding: 16px 20px;
-}
+.text-card.vertical { width: min(210px, 92vw); max-width: 100%; }
+.text-card.horizontal { width: min(320px, 92vw); max-width: 100%; padding: 16px 20px; border-radius: 18px; }
+
+/* До первого sia-scene:values плашка пустая и невидимая — демо не светится. */
+.text-card[data-state="pending"] { visibility: hidden; }
+
+.text-card[data-tone="muted"] { border-color: rgba(143, 163, 200, 0.35); }
+.text-card[data-tone="muted"] .text-value { color: #8fa3c8; }
+.text-card[data-tone="accent"] { border-color: rgba(56, 189, 248, 0.5); }
+.text-card[data-tone="accent"] .text-value { color: #38bdf8; }
+.text-card[data-tone="ok"] { border-color: rgba(52, 211, 153, 0.5); }
+.text-card[data-tone="ok"] .text-value { color: #34d399; }
+.text-card[data-tone="warn"] { border-color: rgba(251, 191, 36, 0.5); }
+.text-card[data-tone="warn"] .text-value { color: #fbbf24; }
+.text-card[data-tone="bad"] { border-color: rgba(251, 113, 133, 0.55); }
+.text-card[data-tone="bad"] .text-value { color: #fb7185; }
+
+/* background=false — плашка без заливки; card=false — без плашки вообще (просто текст). */
+body.no-background .text-card { background: transparent; }
 
 .text-card.no-card {
   width: auto;
+  max-width: 100%;
   min-height: 0;
   padding: 0;
   border: 0;
@@ -56,3 +72,5 @@ body.no-background {
   color: var(--sia-text, #e8f0ff);
   overflow-wrap: anywhere;
 }
+
+.text-card[data-state="empty"] .text-value::before { content: "—"; opacity: 0.4; }

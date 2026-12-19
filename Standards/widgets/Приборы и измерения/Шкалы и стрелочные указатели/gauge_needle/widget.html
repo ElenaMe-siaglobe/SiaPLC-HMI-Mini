@@ -1,2 +1,26 @@
 <!-- SIA GLOBE © 2026 · Сайт: http://siaplc.ru · Разработчик: Elena Me, SiaGlobe · Лицензия: Free · MANIFEST-FOOTER-FREE -->
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="widget.css"></head><body style="margin:0;background:transparent"><div id="wb"></div><script src="widget.js"></script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Прибор стрелочный</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <div class="needle-card" id="wb" role="group">
+    <div class="widget-title" id="title"></div>
+    <div class="needle-stage">
+      <svg class="needle-svg" viewBox="0 0 200 132" role="img" aria-label="Шкала прибора">
+        <defs><linearGradient id="needleScale" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#22c55e"/><stop offset="60%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ef4444"/></linearGradient></defs>
+        <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#2b3d61" stroke-width="13" stroke-linecap="round"/>
+        <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="url(#needleScale)" stroke-width="11" stroke-linecap="round"/>
+        <line class="needle-arm" id="needle" x1="100" y1="100" x2="100" y2="38" stroke="#eaf0ff" stroke-width="3" stroke-linecap="round" transform="rotate(-90 100 100)"/>
+        <circle cx="100" cy="100" r="6" fill="#eaf0ff"/>
+      </svg>
+    </div>
+    <div class="needle-reading"><span class="needle-value" id="value">—</span><span class="needle-unit" id="unit"></span></div>
+  </div>
+  <script src="widget.js"></script>
+</body>
+</html>

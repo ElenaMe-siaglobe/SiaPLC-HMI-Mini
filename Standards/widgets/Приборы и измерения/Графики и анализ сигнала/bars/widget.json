@@ -3,15 +3,58 @@
   "name": "Столбчатая диаграмма",
   "category": "Приборы и измерения",
   "group": "Графики и анализ сигнала",
-  "purpose": "Сравнение величин столбиками (смена, статистика).",
-  "how": "Столбики с подписями и значениями.",
-  "hint": "Покажи диаграмму за смену: работа, простой, авария.",
+  "purpose": "Сравнение величин столбиками: живой массив чисел или настроенные items.",
+  "how": "Столбики с подписями и значениями; live-массив берётся из bind/value/values, цвета и подписи — из labels/colors/items; без данных — «—».",
+  "hint": "Покажи диаграмму за смену: работа, простой, авария — или привяжи массив значений.",
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
+  "version": "1.1.0",
+  "status": "draft",
+  "params": {
+    "title": "Смена",
+    "labels": [
+      "Работа",
+      "Простой",
+      "Авария"
+    ],
+    "colors": [
+      "#22c55e",
+      "#f59e0b",
+      "#ef4444"
+    ],
+    "unit": "",
+    "min": 0,
+    "max": null,
+    "decimals": 0
+  },
+  "bindings": [
+    {
+      "tag": "bars",
+      "direction": "read",
+      "type": "array"
+    }
+  ],
+  "events": [],
   "demo": {
+    "type": "bars",
+    "title": "Смена",
+    "labels": [
+      "Работа",
+      "Простой",
+      "Авария"
+    ],
+    "colors": [
+      "#22c55e",
+      "#f59e0b",
+      "#ef4444"
+    ],
+    "unit": "",
+    "min": 0,
+    "max": null,
+    "decimals": 0,
     "items": [
       {
         "color": "#22c55e",
@@ -29,9 +72,24 @@
         "value": 1
       }
     ],
-    "title": "Смена",
-    "type": "bars"
+    "tag": "bars"
   },
+  "sizes": {
+    "tablet": {
+      "w": 6,
+      "h": 3
+    },
+    "phone": {
+      "w": 3,
+      "h": 3
+    }
+  },
+  "minSize": {
+    "w": 3,
+    "h": 3
+  },
+  "sizesVersion": 2,
+  "phoneRows": 3,
   "display": [
     "number",
     "chart"

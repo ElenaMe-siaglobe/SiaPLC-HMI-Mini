@@ -9,13 +9,13 @@
   <link rel="stylesheet" href="widget.css">
 </head>
 <body>
-  <div class="progress-card">
+  <div class="progress-card is-waiting" id="wb" aria-busy="true">
     <div class="progress-top">
       <span class="progress-title" id="title">Программа</span>
-      <span class="progress-val" id="val">0%</span>
+      <span class="progress-val" id="val">—</span>
     </div>
-    <div class="progress-hint" id="hint">ожидание</div>
-    <div class="progress-track"><div class="progress-fill" id="fill"></div></div>
+    <div class="progress-hint" id="hint">—</div>
+    <div class="progress-track" role="progressbar" aria-label="Прогресс" aria-valuemin="0" aria-valuemax="100" style="visibility:hidden"><div class="progress-fill" id="fill"></div></div>
   </div>
   <script src="widget.js"></script>
 </body>

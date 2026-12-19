@@ -4,24 +4,43 @@
   "category": "Время, программы и этапы",
   "group": "Часы",
   "purpose": "Часы на 7-сегментном табло; секунды — крупным блоком, без точек слева.",
-  "how": "Показывают HH:MM и секунды сегментами. Слева от секунд точек нет — вместо них отступ; секунды в общем ряду, того же размера.",
+  "how": "В live показывают HH:MM и секунды сегментами из scene.values[bind] (time/deviceTime); секунды в общем ряду, того же размера. В редакторе и demo — локальные часы, без случайных чисел; в live без времени — «—».",
   "hint": "Покажи 7-сегментные часы с крупными секундами.",
-  "files": [
-    "widget.html",
-    "widget.js",
-    "widget.css"
-  ],
-  "demo": {
+  "version": "1.1.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "display": ["number", "seg7", "text"],
+  "params": {
     "format": "HH:MM:SS",
+    "seconds": "auto",
+    "blink": true,
+    "color": "#ffd166",
     "title": "Часы (секунды большие)",
-    "type": "segclock"
+    "bind": "time",
+    "card": true,
+    "background": true
   },
-  "display": [
-    "number",
-    "seg7",
-    "text"
+  "bindings": [
+    {"tag": "time", "direction": "read", "type": "text"}
   ],
+  "events": [],
+  "files": ["widget.html", "widget.js", "widget.css"],
+  "demo": {
+    "type": "segclock",
+    "format": "HH:MM:SS",
+    "seconds": "auto",
+    "blink": true,
+    "color": "#ffd166",
+    "title": "Часы (секунды большие)",
+    "bind": "time",
+    "card": true,
+    "background": true
+  },
+  "sizes": {
+    "tablet": {"w": 4, "h": 2},
+    "phone": {"w": 4, "h": 2}
+  },
+  "minSize": {"w": 2, "h": 1},
+  "sizesVersion": 2,
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

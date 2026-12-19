@@ -1,2 +1,44 @@
-<!-- SIA GLOBE © 2026 · Сайт: http://siaplc.ru · Разработчик: Elena Me, SiaGlobe · Лицензия: Free · MANIFEST-FOOTER-FREE -->
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="widget.css"></head><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0e1424"><div class="op" style="width:320px"><div class="wgrid" id="wb"></div></div><script src="widget.js"></script></body></html>
+<!-- MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT -->
+<!-- SIA GLOBE © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me, SiaGlobe · Лицензия: MIT · MANIFEST-FOOTER-FREE -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Радар (сканер)</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <div class="op" id="wb">
+    <div class="w" id="card" data-state="unknown">
+      <div class="cap">
+        <span class="cap-title" id="title">Радар</span>
+        <span class="fx" title="Декоративный эффект: число берётся из привязки или параметра value">эффект</span>
+      </div>
+      <div class="stage">
+        <div class="radar" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <circle class="rr" cx="60" cy="60" r="54"/>
+            <circle class="rr rr2" cx="60" cy="60" r="36"/>
+            <circle class="rr rr3" cx="60" cy="60" r="18"/>
+            <line class="rx" x1="6" y1="60" x2="114" y2="60"/>
+            <line class="rx" x1="60" y1="6" x2="60" y2="114"/>
+            <g id="blips">
+              <circle class="blip" data-i="0" cx="82" cy="40" r="3.2"/>
+              <circle class="blip" data-i="1" cx="42" cy="78" r="3.2"/>
+              <circle class="blip" data-i="2" cx="72" cy="74" r="2.6"/>
+              <circle class="blip" data-i="3" cx="48" cy="34" r="2.6"/>
+              <circle class="blip" data-i="4" cx="88" cy="68" r="2.2"/>
+              <circle class="blip" data-i="5" cx="34" cy="56" r="2.2"/>
+            </g>
+          </svg>
+          <div class="sweep"></div>
+          <div class="ping"></div>
+        </div>
+        <div class="readout"><span class="val" id="value">—</span><span class="unit" id="unit"></span></div>
+      </div>
+    </div>
+  </div>
+  <script src="widget.js"></script>
+</body>
+</html>

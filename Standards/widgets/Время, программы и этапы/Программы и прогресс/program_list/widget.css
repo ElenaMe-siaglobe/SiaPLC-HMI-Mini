@@ -1,8 +1,10 @@
 /* MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT */
 html, body {
   margin: 0;
+  height: 100%;
   min-height: 100%;
-  background: #0e1424;
+  background: transparent;
+  overflow: hidden;
 }
 
 body {
@@ -14,15 +16,15 @@ body {
   font-family: "Segoe UI", Arial, sans-serif;
 }
 
-body.no-background {
-  background: transparent;
-}
+body.no-background,
+body.no-background html { background: transparent; }
 
 .programs-card {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  width: min(620px, 94vw);
+  width: min(620px, 100vw);
+  max-height: 100vh;
   border-radius: 16px;
   border: 1px solid #243247;
   background: radial-gradient(circle at 50% 0%, #16202f, #0b1220 78%);
@@ -31,14 +33,21 @@ body.no-background {
 }
 
 .programs-card.no-card {
-  width: auto;
+  width: 100%;
+  max-height: 100vh;
   border: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
 }
 
+.programs-card.no-background {
+  background: transparent;
+  box-shadow: none;
+}
+
 .programs-head {
+  flex: 0 0 auto;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -47,59 +56,75 @@ body.no-background {
   border-bottom: 1px solid #1a2740;
 }
 
+.programs-card.no-card .programs-head { padding-left: 0; padding-right: 0; }
+
 .programs-title {
+  min-width: 0;
   font-size: 13px;
   font-weight: 700;
   color: #e6eefc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .programs-note {
+  flex: 0 0 auto;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: #6f86aa;
+  white-space: nowrap;
 }
 
 .programs-list {
+  flex: 1 1 auto;
+  min-height: 0;
   list-style: none;
   margin: 0;
   padding: 4px 0;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
+
+.program-item { margin: 0; padding: 0; }
 
 .program-row {
   display: grid;
   grid-template-columns: 30px minmax(0, 1fr) auto;
   gap: 10px;
   align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
   padding: 7px 14px;
+  border: 0;
   border-bottom: 1px solid #16223a;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
-.program-row:last-child {
-  border-bottom: 0;
-}
-
-.program-row:hover {
-  background: rgba(56, 189, 248, 0.07);
-}
-
+.program-item:last-child .program-row { border-bottom: 0; }
+.program-row:hover { background: rgba(56, 189, 248, 0.07); }
+.program-row:focus-visible { outline: 2px solid #38bdf8; outline-offset: -2px; }
 .program-row.active {
   background: rgba(52, 211, 153, 0.1);
   box-shadow: inset 3px 0 0 #34d399;
 }
 
 .program-no {
-  font-family: "Consolas", "Courier New", ui-monospace, monospace;
+  font-family: Consolas, "Courier New", ui-monospace, monospace;
   font-size: 11px;
   font-weight: 800;
   color: #6f86aa;
   text-align: center;
 }
 
-.program-row.active .program-no {
-  color: #34d399;
-}
+.program-row.active .program-no { color: #34d399; }
 
 .program-name {
   min-width: 0;
@@ -117,6 +142,18 @@ body.no-background {
   white-space: nowrap;
 }
 
-.program-row.active .program-meta {
-  color: #86efac;
+.program-row.active .program-meta { color: #86efac; }
+
+.program-empty {
+  padding: 18px 14px;
+  color: #6f86aa;
+  font-size: 12px;
+  text-align: center;
+}
+
+.programs-card.is-waiting .programs-head { opacity: 0.75; }
+
+@media (max-width: 260px) {
+  .program-row { grid-template-columns: 24px minmax(0, 1fr); gap: 8px; }
+  .program-meta { grid-column: 2; white-space: normal; font-size: 10px; }
 }

@@ -3,42 +3,56 @@
   "name": "Шаги программы",
   "category": "Время, программы и этапы",
   "group": "Этапы и шаги",
-  "purpose": "Таблица шагов процесса с текущим шагом.",
-  "how": "Текущий шаг помечен ▶, остальные •.",
+  "purpose": "Таблица шагов процесса или очереди с текущим шагом.",
+  "how": "В live читает scene.queue, scene.steps или шаги активного пресета (source=auto). Текущий шаг — по bind (по умолчанию stage) либо currentStep/stepIndex. При заданном action клик отправляет setNumber/pulse с key и value.",
   "hint": "Покажи шаги программы.",
-  "files": [
-    "widget.html",
-    "widget.js",
-    "widget.css"
-  ],
-  "demo": {
+  "version": "1.1.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "display": ["text"],
+  "params": {
+    "title": "Шаги программы",
     "current": 2,
-    "rows": [
-      {
-        "desc": "Нажмите «ПУСК»",
-        "name": "Ожидание"
-      },
-      {
-        "desc": "До температуры",
-        "name": "Нагрев"
-      },
-      {
-        "desc": "Держим температуру",
-        "name": "Выдержка"
-      },
-      {
-        "desc": "Остывание",
-        "name": "Завершение"
-      }
-    ],
+    "bind": "stage",
+    "source": "auto",
+    "action": "",
+    "targetKey": "stepNo",
+    "card": true,
+    "background": true
+  },
+  "bindings": [
+    {"tag": "stage", "direction": "read", "type": "text"},
+    {"tag": "queue", "direction": "read", "type": "json"},
+    {"tag": "steps", "direction": "read", "type": "json"}
+  ],
+  "events": [
+    {"type": "setNumber", "action": "setNumber", "payload": {"key": "string", "value": "number"}},
+    {"type": "pulse", "action": "pulse", "payload": {"key": "string", "value": "number"}}
+  ],
+  "files": ["widget.html", "widget.js", "widget.css"],
+  "demo": {
+    "type": "steps",
     "tag": "step",
     "title": "Шаги программы",
-    "type": "steps"
+    "current": 2,
+    "bind": "stage",
+    "source": "auto",
+    "action": "",
+    "targetKey": "stepNo",
+    "card": true,
+    "background": true,
+    "rows": [
+      {"desc": "Нажмите «ПУСК»", "name": "Ожидание"},
+      {"desc": "До температуры", "name": "Нагрев"},
+      {"desc": "Держим температуру", "name": "Выдержка"},
+      {"desc": "Остывание", "name": "Завершение"}
+    ]
   },
-  "display": [
-    "text"
-  ],
+  "sizes": {
+    "tablet": {"w": 6, "h": 4},
+    "phone": {"w": 6, "h": 5}
+  },
+  "minSize": {"w": 3, "h": 2},
+  "sizesVersion": 2,
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

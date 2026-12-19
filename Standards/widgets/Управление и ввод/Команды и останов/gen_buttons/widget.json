@@ -1,20 +1,80 @@
 {
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
   "id": "gen_buttons",
   "name": "Кнопки команд",
   "category": "Управление и ввод",
   "group": "Команды и останов",
-  "purpose": "Ряд командных кнопок.",
-  "how": "ПУСК зелёная, СТОП красная; нажатие выделяет.",
-  "hint": "Поставь кнопки ПУСК, СТОП, СБРОС.",
+  "purpose": "Ряд командных кнопок: ПУСК, СТОП, СБРОС и любые свои команды.",
+  "how": "Строит кнопки из params.items (массив строк или объектов {label, action, key, value, kind}). Строки ПУСК/СТОП/СБРОС получают ключи start/stop/reset; клик отправляет action (по умолчанию pulse) с payload {key, value}. bind читает активную кнопку (индекс, ключ или подпись) для подсветки. confirm = true требует повторного клика.",
+  "hint": "Поставь кнопки ПУСК, СТОП, СБРОС или задай свои объекты {label, action, key, value}.",
+  "version": "1.1.0",
+  "display": [
+    "control"
+  ],
+  "params": {
+    "title": "Команды",
+    "items": [
+      "ПУСК",
+      "СТОП",
+      "СБРОС"
+    ],
+    "action": "pulse",
+    "bind": "",
+    "columns": 3,
+    "confirm": false,
+    "disabled": false
+  },
+  "bindings": [
+    {
+      "tag": "bind",
+      "direction": "read",
+      "type": "any"
+    }
+  ],
+  "events": [
+    {
+      "type": "pulse",
+      "payload": {
+        "key": "string",
+        "value": "number"
+      }
+    }
+  ],
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
-  "display": [
-    "control"
-  ],
+  "demo": {
+    "title": "Команды",
+    "items": [
+      "ПУСК",
+      "СТОП",
+      "СБРОС"
+    ],
+    "action": "pulse",
+    "bind": "",
+    "columns": 3,
+    "confirm": false,
+    "disabled": false,
+    "type": "buttons"
+  },
+  "sizes": {
+    "tablet": {
+      "w": 8,
+      "h": 3
+    },
+    "phone": {
+      "w": 6,
+      "h": 3
+    }
+  },
+  "minSize": {
+    "w": 3,
+    "h": 2
+  },
+  "sizesVersion": 2,
+  "phoneRows": 3,
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

@@ -23,6 +23,7 @@ body.no-background {
   flex-direction: column;
   box-sizing: border-box;
   width: min(620px, 94vw);
+  max-height: 96vh;
   border-radius: 16px;
   border: 1px solid #243247;
   background: radial-gradient(circle at 50% 0%, #16202f, #0b1220 78%);
@@ -63,6 +64,7 @@ body.no-background {
   display: flex;
   flex-direction: column;
   padding: 4px 0 6px;
+  overflow: auto;
 }
 
 .settings-group {
@@ -94,7 +96,8 @@ body.no-background {
   white-space: nowrap;
 }
 
-.settings-field input {
+.settings-field input,
+.settings-field select {
   width: 100%;
   box-sizing: border-box;
   padding: 5px 8px;
@@ -106,9 +109,31 @@ body.no-background {
   font-family: inherit;
 }
 
-.settings-field input:focus {
+.settings-field input:focus,
+.settings-field select:focus {
   outline: none;
   border-color: #38bdf8;
+}
+
+.settings-field input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  justify-self: start;
+  accent-color: #2563eb;
+}
+
+.settings-field .settings-hint {
+  grid-column: 1 / -1;
+  margin-top: -3px;
+  font-size: 9.5px;
+  color: #6f86aa;
+}
+
+.settings-empty {
+  padding: 18px 14px;
+  text-align: center;
+  color: #6f86aa;
+  font-size: 12px;
 }
 
 .settings-unit {
@@ -147,4 +172,9 @@ body.no-background {
 
 .settings-save:hover {
   background: #2563eb;
+}
+
+.settings-save:disabled {
+  opacity: 0.5;
+  cursor: default;
 }

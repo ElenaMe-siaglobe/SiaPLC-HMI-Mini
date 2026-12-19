@@ -1,22 +1,50 @@
 {
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
   "id": "gen_seg7",
   "name": "Цифровое табло 7-сег",
   "category": "Индикация и сигнализация",
   "group": "Табло и матрицы",
-  "purpose": "Число на 7-сегментном табло (генератор).",
-  "how": "Оранжевые цифры, счёт увеличивается.",
-  "hint": "Покажи цифровое табло 7-сегмент.",
+  "purpose": "Число на настоящем семисегментном табло из live-значения (без генератора и случайных чисел).",
+  "how": "props.bind (или legacy props.tag) → scene.values[bind] → число с decimals знаками; digits — разрядов, pad — ведущие нули, unit — единица. Нет значения — прочерки.",
+  "hint": "Покажи цифровое табло 7-сег по числу из регистра.",
+  "version": "1.1.0",
+  "display": ["number", "seg7", "text"],
+  "params": {
+    "title": "Счётчик",
+    "bind": "",
+    "value": "",
+    "digits": 4,
+    "unit": "",
+    "color": "#ff8b5a",
+    "decimals": 0,
+    "pad": true
+  },
+  "bindings": [
+    { "tag": "bind", "direction": "read", "type": "number" }
+  ],
+  "events": [],
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
-  "display": [
-    "number",
-    "seg7",
-    "text"
-  ],
+  "demo": {
+    "title": "Счётчик",
+    "bind": "",
+    "value": "",
+    "digits": 4,
+    "unit": "",
+    "color": "#ff8b5a",
+    "decimals": 0,
+    "pad": true
+  },
+  "sizes": {
+    "tablet": { "w": 4, "h": 2 },
+    "phone": { "w": 4, "h": 2 }
+  },
+  "minSize": { "w": 2, "h": 1 },
+  "sizesVersion": 2,
+  "status": "draft",
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

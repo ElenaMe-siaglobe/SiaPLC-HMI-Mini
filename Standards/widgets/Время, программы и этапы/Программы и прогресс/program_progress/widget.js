@@ -1,116 +1,198 @@
 /* MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT */
+/* Прогресс программы: подпись и процент из scene.values (bind/progress/value/percent).
+   В редакторе рисуется demo; в live до первого scene значения не выдумываются. */
 (function () {
-  function isOff(value) {
-    if (value == null) {
-      return false;
-    }
+  "use strict";
 
-    var text = String(value).toLowerCase();
-    return text === "0" || text === "false" || text === "no" || text === "off";
+  var DEFAULTS = {"label":"P3 · Стандарт 121/40","value":0,"decimals":0,"showBar":true,"card":true,"background":true,"bind":"progress","labelBind":"programLabel"};
+  var DEMO = {
+    "type": "program_progress",
+    "label": "P3 · Стандарт 121/40",
+    "value": 0,
+    "decimals": 0,
+    "showBar": true,
+    "card": true,
+    "background": true,
+    "bind": "progress",
+    "labelBind": "programLabel"
+  };
+
+  var isEmbedded = !!(window.__siaEmbedded || window.parent !== window);
+  var query = readQuery();
+  var baseProps = normalizeProps(Object.assign({}, DEFAULTS, query));
+  var state = {
+    mode: isEmbedded ? "waiting" : "edit",
+    props: Object.assign({}, baseProps),
+    value: null,
+    label: "—",
+    signature: ""
+  };
+
+  function boolValue(value, fallback) {
+    if (value === true || value === false) { return value; }
+    if (typeof value === "number") { return value !== 0; }
+    if (typeof value === "string") {
+      var t = value.trim().toLowerCase();
+      if (t === "1" || t === "true" || t === "yes" || t === "on" || t === "да") { return true; }
+      if (t === "0" || t === "false" || t === "no" || t === "off" || t === "нет") { return false; }
+    }
+    return fallback;
+  }
+
+  function numberOrNull(value) {
+    if (value == null || value === "") { return null; }
+    if (typeof value === "number") { return isFinite(value) ? value : null; }
+    var text = String(value).trim().replace(",", ".");
+    if (!text) { return null; }
+    var n = Number(text);
+    return isFinite(n) ? n : null;
+  }
+
+  function normalizeProps(raw) {
+    var p = Object.assign({}, raw || {});
+    ["showBar", "card", "background"].forEach(function (key) {
+      if (p[key] !== undefined) { p[key] = boolValue(p[key], DEFAULTS[key]); }
+    });
+    ["label", "bind", "labelBind"].forEach(function (key) {
+      if (p[key] != null && typeof p[key] !== "object") { p[key] = String(p[key]); }
+    });
+    var d = numberOrNull(p.decimals);
+    p.decimals = d == null ? DEFAULTS.decimals : Math.max(0, Math.min(3, Math.round(d)));
+    return p;
+  }
+
+  function readQuery() {
+    var out = {};
+    var q;
+    try { q = new URLSearchParams(window.location.search || ""); } catch (e) { return out; }
+    Object.keys(DEFAULTS).forEach(function (key) {
+      if (q.get(key) != null) { out[key] = q.get(key); }
+    });
+    if (q.get("bg") != null) { out.background = q.get("bg"); }
+    if (q.get("chrome") != null && /^(0|false|no|off)$/i.test(String(q.get("chrome")))) {
+      out.card = false;
+      out.background = false;
+    }
+    return out;
+  }
+
+  function mergeProps(raw) {
+    return normalizeProps(Object.assign({}, DEFAULTS, query, raw || {}));
   }
 
   function clampPercent(value) {
-    var number = Number(String(value == null ? 0 : value).replace(",", "."));
-    if (isNaN(number)) {
-      number = 0;
-    }
-    return Math.max(0, Math.min(100, number));
+    var n = numberOrNull(value);
+    if (n == null) { return null; }
+    return Math.max(0, Math.min(100, n));
   }
 
-  function applyChrome(demo, query) {
-    var card = document.querySelector(".program-card");
-    var cardOn = demo.card !== false;
-    var backgroundOn = demo.background !== false;
-
-    if (query.get("card") != null) {
-      cardOn = !isOff(query.get("card"));
-    }
-    var bg = query.get("background");
-    if (bg == null) { bg = query.get("bg"); }
-    if (bg != null) {
-      backgroundOn = !isOff(bg);
-    }
-    if (isOff(query.get("chrome"))) {
-      cardOn = false;
-      backgroundOn = false;
-    }
-
-    if (card) { card.classList.toggle("no-card", !cardOn); }
-    document.body.classList.toggle("no-background", !backgroundOn);
+  function formatPercent(value, decimals) {
+    if (value == null) { return "—"; }
+    var d = Math.max(0, Math.min(3, Math.round(Number(decimals) || 0)));
+    return value.toFixed(d) + "%";
   }
 
-  function applyQuery(demo, query) {
-    if (query.get("label") != null) { demo.label = query.get("label"); }
-    if (query.get("value") != null) { demo.value = query.get("value"); }
-    if (query.get("showBar") != null) { demo.showBar = !isOff(query.get("showBar")); }
+  function liveValue(p, values) {
+    var bind = String(p.bind == null ? "" : p.bind).trim();
+    if (bind) {
+      var bound = numberOrNull(values[bind]);
+      if (bound != null) { return bound; }
+    }
+    var candidates = ["progress", "value", "percent"];
+    for (var i = 0; i < candidates.length; i++) {
+      var n = numberOrNull(values[candidates[i]]);
+      if (n != null) { return n; }
+    }
+    return null;
   }
 
-  function apply(demo, query) {
+  function liveLabel(p, values) {
+    var bind = String(p.labelBind == null ? "" : p.labelBind).trim();
+    if (bind && values[bind] != null && values[bind] !== "") { return String(values[bind]); }
+    if (values.programLabel != null && values.programLabel !== "") { return String(values.programLabel); }
+    if (values.programName != null && values.programName !== "") { return String(values.programName); }
+    if (p.label != null && String(p.label) !== DEFAULTS.label) { return String(p.label); }
+    return "—";
+  }
+
+  function render() {
+    var card = document.getElementById("wb");
     var label = document.getElementById("label");
     var value = document.getElementById("value");
     var track = document.getElementById("track");
     var fill = document.getElementById("fill");
-    var percent = clampPercent(demo.value);
+    if (!card || !label || !value || !track || !fill) { return; }
+    var p = state.props;
+    var waiting = state.mode === "waiting";
+    var percent = state.value == null ? null : clampPercent(state.value);
+    var shown = waiting ? "—" : formatPercent(percent, p.decimals);
+    var barVisible = p.showBar !== false && percent != null;
+    var sig = JSON.stringify([state.mode, state.label, shown, barVisible, percent, p.card, p.background]);
+    if (sig === state.signature) { return; }
+    state.signature = sig;
 
-    if (label) { label.textContent = demo.label || "Программа"; }
-    if (value) { value.textContent = Math.round(percent) + "%"; }
-    if (track) { track.classList.toggle("hidden", demo.showBar === false); }
-    if (fill) { fill.style.width = percent + "%"; }
-    applyChrome(demo, query);
+    label.textContent = waiting ? "—" : state.label;
+    label.title = waiting ? "" : state.label;
+    value.textContent = shown;
+    track.classList.toggle("hidden", p.showBar === false);
+    track.classList.toggle("is-unavailable", percent == null);
+    track.style.visibility = barVisible || (p.showBar !== false && percent != null) ? "" : "hidden";
+    fill.style.width = (percent == null ? 0 : percent) + "%";
+    if (percent == null) { track.removeAttribute("aria-valuenow"); }
+    else { track.setAttribute("aria-valuenow", String(percent)); }
+
+    card.classList.toggle("no-card", p.card === false);
+    card.classList.toggle("no-background", p.background === false);
+    card.classList.toggle("is-waiting", waiting);
+    card.dataset.mode = state.mode;
+    card.dataset.value = percent == null ? "" : String(percent);
+    card.setAttribute("aria-busy", waiting ? "true" : "false");
+    document.body.classList.toggle("no-background", p.background === false);
   }
 
-  function run() {
-    var demo = {
-      type: "program_progress",
-      label: "P3 · Стандарт 121/40",
-      value: 0,
-      showBar: true,
-      card: true,
-      background: true
-    };
-    var query = new URLSearchParams(window.location.search || "");
-    applyQuery(demo, query);
+  function showDemo(raw) {
+    var p = mergeProps(raw);
+    state.mode = "edit";
+    state.props = p;
+    state.label = p.label != null ? String(p.label) : DEFAULTS.label;
+    state.value = numberOrNull(p.value);
+    render();
+  }
 
+  function showLive(raw, scene) {
+    var p = mergeProps(raw);
+    var values = scene && scene.values && typeof scene.values === "object" ? scene.values : {};
+    state.mode = "live";
+    state.props = p;
+    state.label = liveLabel(p, values);
+    state.value = liveValue(p, values);
+    render();
+  }
+
+  function showWaiting() {
+    state.mode = "waiting";
+    state.props = Object.assign({}, baseProps);
+    state.label = "—";
+    state.value = null;
+    render();
+  }
+
+  function begin() {
     window.addEventListener("message", function (event) {
-      var message = event.data;
+      var message = event && event.data;
       if (!message || message.source !== "sia-scene" || message.type !== "values") { return; }
-      var values = message.values || {};
-      demo.__live = demo.__live || {};
-      Object.keys(values).forEach(function (key) {
-        demo[key] = values[key];
-        demo.__live[key] = values[key];
-      });
-      apply(demo, query);
+      var raw = message.values && typeof message.values === "object" ? message.values : {};
+      if (raw.scene && typeof raw.scene === "object") {
+        showLive(raw, raw.scene);
+      } else {
+        showDemo(raw);
+      }
     });
 
-    fetch("widget.json", { cache: "no-store" })
-      .then(function (response) { return response.json(); })
-      .then(function (widget) {
-        if (widget && widget.demo) {
-          demo.label = widget.demo.label || demo.label;
-          demo.value = widget.demo.value != null ? widget.demo.value : demo.value;
-          demo.showBar = widget.demo.showBar !== false;
-          demo.card = widget.demo.card !== false;
-          demo.background = widget.demo.background !== false;
-        }
-        if (demo.__live) {
-          Object.keys(demo.__live).forEach(function (key) { demo[key] = demo.__live[key]; });
-        }
-        applyQuery(demo, query);
-        apply(demo, query);
-      })
-      .catch(function () {
-        if (demo.__live) {
-          Object.keys(demo.__live).forEach(function (key) { demo[key] = demo.__live[key]; });
-        }
-        applyQuery(demo, query);
-        apply(demo, query);
-      });
+    if (isEmbedded) { showWaiting(); } else { showDemo(query); }
+    try { window.parent.postMessage({ source: "sia-widget", type: "ready" }, "*"); } catch (e) {}
   }
 
-  if (document.readyState !== "loading") {
-    run();
-  } else {
-    document.addEventListener("DOMContentLoaded", run);
-  }
+  if (document.readyState !== "loading") { begin(); }
+  else { document.addEventListener("DOMContentLoaded", begin); }
 })();

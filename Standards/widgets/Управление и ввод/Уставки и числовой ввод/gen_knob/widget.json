@@ -1,21 +1,78 @@
 {
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
   "id": "gen_knob",
   "name": "Круглая ручка (регулятор)",
   "category": "Управление и ввод",
   "group": "Уставки и числовой ввод",
-  "purpose": "Круглая ручка-регулятор с числом.",
-  "how": "Дуга и указатель крутятся по значению.",
-  "hint": "Поставь круглую ручку-регулятор.",
+  "purpose": "Круглая ручка-регулятор с дугой, указателем и числом.",
+  "how": "Читает значение из bind (fallback value) в пределах min…max с шагом step. Вращение: вертикальное перетаскивание, колесо мыши, стрелки/PageUp/PageDown/Home/End. Изменение отправляет action setNumber с payload {key: targetKey || bind, value}.",
+  "hint": "Поставь круглую ручку-регулятор: bind — переменная уставки (например setpoint).",
+  "version": "1.1.0",
+  "display": [
+    "number",
+    "control"
+  ],
+  "params": {
+    "title": "Уставка",
+    "value": 22,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "decimals": 0,
+    "unit": "°C",
+    "bind": "setpoint",
+    "targetKey": "",
+    "action": "setNumber",
+    "disabled": false
+  },
+  "bindings": [
+    {
+      "tag": "setpoint",
+      "direction": "readwrite",
+      "type": "number"
+    }
+  ],
+  "events": [
+    {
+      "type": "setNumber",
+      "payload": {
+        "key": "string",
+        "value": "number"
+      }
+    }
+  ],
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
-  "display": [
-    "number",
-    "control"
-  ],
+  "demo": {
+    "type": "knob",
+    "title": "Уставка",
+    "min": 0,
+    "max": 100,
+    "value": 22,
+    "bind": "setpoint",
+    "unit": "°C",
+    "action": "setNumber",
+    "disabled": false
+  },
+  "sizes": {
+    "tablet": {
+      "w": 4,
+      "h": 4
+    },
+    "phone": {
+      "w": 3,
+      "h": 4
+    }
+  },
+  "minSize": {
+    "w": 2,
+    "h": 2
+  },
+  "sizesVersion": 2,
+  "phoneRows": 4,
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

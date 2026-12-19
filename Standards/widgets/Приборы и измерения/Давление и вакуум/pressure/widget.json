@@ -3,22 +3,57 @@
   "name": "Датчик давления (манометр)",
   "category": "Приборы и измерения",
   "group": "Давление и вакуум",
-  "purpose": "Стрелочный манометр со шкалой.",
-  "how": "Стрелка по значению, рядом число и бар.",
-  "hint": "Покажи датчик давления 0…10 бар.",
+  "purpose": "Стрелочный манометр с живым значением и шкалой 0…10 бар.",
+  "how": "Стрелка поворачивается по min…max, рядом число и единица; без данных — «—».",
+  "hint": "Покажи датчик давления 0…10 бар и привяжи источник press.",
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
-  "demo": {
-    "max": 10,
-    "min": 0,
-    "tag": "press",
+  "version": "1.1.0",
+  "status": "draft",
+  "params": {
     "title": "Давление",
-    "type": "pressure",
-    "unit": "бар"
+    "unit": "бар",
+    "min": 0,
+    "max": 10,
+    "decimals": 1
   },
+  "bindings": [
+    {
+      "tag": "press",
+      "direction": "read",
+      "type": "number"
+    }
+  ],
+  "events": [],
+  "demo": {
+    "type": "pressure",
+    "title": "Давление",
+    "value": 6,
+    "unit": "бар",
+    "min": 0,
+    "max": 10,
+    "decimals": 1,
+    "tag": "press"
+  },
+  "sizes": {
+    "tablet": {
+      "w": 5,
+      "h": 3
+    },
+    "phone": {
+      "w": 3,
+      "h": 3
+    }
+  },
+  "minSize": {
+    "w": 3,
+    "h": 3
+  },
+  "sizesVersion": 2,
+  "phoneRows": 3,
   "display": [
     "number",
     "gauge"

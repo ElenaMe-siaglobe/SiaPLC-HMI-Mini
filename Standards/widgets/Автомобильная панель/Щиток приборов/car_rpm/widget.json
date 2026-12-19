@@ -3,19 +3,73 @@
   "name": "Тахометр (стрелочный)",
   "category": "Автомобильная панель",
   "group": "Щиток приборов",
-  "purpose": "Тахометр со стрелкой и красной зоной.",
-  "how": "Обороты x1000; красная зона у верха шкалы.",
-  "hint": "Покажи тахометр с красной зоной.",
+  "purpose": "Тахометр HMI со стрелкой, дугой, числом оборотов и красной зоной.",
+  "how": "Значение rpm (или ключ params.bind) в об/мин берётся из scene.values; стрелка, дуга и число обновляются по реальному значению. Деления подписаны в тысячах оборотов, красная зона начинается с redFrom. До первых данных — нейтральный 0.",
+  "hint": "Покажи тахометр со стрелкой и красной зоной.",
+  "version": "1.1.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "display": [
+    "number",
+    "gauge"
+  ],
+  "params": {
+    "title": "ТАХОМЕТР",
+    "label": "ТАХОМЕТР · об/мин ×1000",
+    "value": 0,
+    "bind": "rpm",
+    "unit": "об/мин",
+    "min": 0,
+    "max": 8000,
+    "decimals": 0,
+    "major": 8,
+    "tickDivisor": 1000,
+    "redFrom": 6500,
+    "numbers": true
+  },
+  "bindings": [
+    {
+      "tag": "rpm",
+      "direction": "read",
+      "type": "number"
+    }
+  ],
+  "events": [],
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
-  "display": [
-    "number",
-    "gauge"
-  ],
+  "demo": {
+    "title": "ТАХОМЕТР",
+    "label": "ТАХОМЕТР · об/мин ×1000",
+    "value": 0,
+    "bind": "rpm",
+    "unit": "об/мин",
+    "min": 0,
+    "max": 8000,
+    "decimals": 0,
+    "major": 8,
+    "tickDivisor": 1000,
+    "redFrom": 6500,
+    "numbers": true
+  },
+  "sizes": {
+    "tablet": {
+      "w": 4,
+      "h": 4
+    },
+    "phone": {
+      "w": 4,
+      "h": 4
+    }
+  },
+  "minSize": {
+    "w": 2,
+    "h": 2
+  },
+  "sizesVersion": 2,
+  "phoneRows": 4,
+  "standard": "2.0",
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

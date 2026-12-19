@@ -9,12 +9,12 @@
   <link rel="stylesheet" href="widget.css">
 </head>
 <body>
-  <div class="programs-card" id="wb">
+  <div class="programs-card is-waiting" id="wb" aria-busy="true">
     <div class="programs-head">
       <span class="programs-title" id="title">Программы</span>
-      <span class="programs-note" id="note">10 программ</span>
+      <span class="programs-note" id="note">—</span>
     </div>
-    <ol class="programs-list" id="list"></ol>
+    <ol class="programs-list" id="list"><li class="program-empty">—</li></ol>
   </div>
   <script src="widget.js"></script>
 </body>

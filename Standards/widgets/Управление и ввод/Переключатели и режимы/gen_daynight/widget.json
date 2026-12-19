@@ -1,21 +1,80 @@
 {
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
   "id": "gen_daynight",
   "name": "Переключатель День/Ночь (двойной)",
   "category": "Управление и ввод",
   "group": "Переключатели и режимы",
   "purpose": "Двойной переключатель из двух положений (день/ночь).",
-  "how": "Как сегментный переключатель, но всего два сегмента; активный подсвечен.",
-  "hint": "Поставь двойной переключатель ДЕНЬ/НОЧЬ.",
+  "how": "Два сегмента из params.items (по умолчанию ДЕНЬ/НОЧЬ). Активное положение читается из bind (0/1, bool, day/night или подпись). Клик отправляет action mode с payload {key, value: index (0 — день, 1 — ночь), index, label}.",
+  "hint": "Поставь двойной переключатель ДЕНЬ/НОЧЬ; bind — переменная режима (0/1).",
+  "version": "1.1.0",
+  "display": [
+    "control",
+    "text"
+  ],
+  "params": {
+    "title": "День / Ночь",
+    "items": [
+      "ДЕНЬ",
+      "НОЧЬ"
+    ],
+    "value": 0,
+    "bind": "dayNight",
+    "targetKey": "",
+    "action": "mode",
+    "disabled": false
+  },
+  "bindings": [
+    {
+      "tag": "dayNight",
+      "direction": "readwrite",
+      "type": "number"
+    }
+  ],
+  "events": [
+    {
+      "type": "mode",
+      "payload": {
+        "key": "string",
+        "value": "number",
+        "index": "number",
+        "label": "string"
+      }
+    }
+  ],
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
-  "display": [
-    "control",
-    "text"
-  ],
+  "demo": {
+    "type": "segments",
+    "title": "День / Ночь",
+    "items": [
+      "ДЕНЬ",
+      "НОЧЬ"
+    ],
+    "value": 0,
+    "bind": "dayNight",
+    "action": "mode",
+    "disabled": false
+  },
+  "sizes": {
+    "tablet": {
+      "w": 6,
+      "h": 2
+    },
+    "phone": {
+      "w": 6,
+      "h": 2
+    }
+  },
+  "minSize": {
+    "w": 3,
+    "h": 2
+  },
+  "sizesVersion": 2,
+  "phoneRows": 2,
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

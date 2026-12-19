@@ -1,90 +1,551 @@
 /* MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT */
-// SiaWidgetBox — рендер виджетов ТОЧНО как в SiaVisualizer (перенос из его web/app.js).
-// Виджет описывается JSON (демо-описание), рисуется классами из panel.css (стили Visualizer).
+/* Шаги программы: таблица шагов/очереди из scene.queue, scene.steps или шагов активного пресета.
+   Текущий шаг — по bind (по умолчанию stage) или явному полю currentStep/stepIndex.
+   По клику действие отправляется только если задан params.action (setNumber/pulse). */
 (function () {
-  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-  function pad(n) { return String(n).padStart(2, "0"); }
-  function fmtNum(v) { var n = parseFloat(String(v).replace(",", ".")); if (isNaN(n)) return String(v == null ? "" : v); return (n % 1 === 0) ? String(n) : n.toFixed(1); }
-  function numFor(d) {
-    if (d.value != null) { var n = parseFloat(d.value); if (!isNaN(n)) return n; }
-    if (d.tag) { var t = String(d.tag).toLowerCase();
-      if (/temp/.test(t)) return 22; if (/press|davl/.test(t)) return 6; if (/hum|vlazh/.test(t)) return 55;
-      if (/level/.test(t)) return 62; if (/load/.test(t)) return 47; if (/flow/.test(t)) return 12; if (/rpm/.test(t)) return 1450; }
-    var mn = (d.min != null ? d.min : 0), mx = (d.max != null ? d.max : 100); return Math.round((mn + mx) / 2);
-  }
-  function bitFor(d) { return d.on !== false; }
-  function nowStr(sec) { var d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()) + (sec ? (":" + pad(d.getSeconds())) : ""); }
+  "use strict";
 
-  var SEG_MAP = { "0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc", "7": "abc", "8": "abcdefg", "9": "abcdfg", "-": "g", " ": "", "_": "d", "E": "afged", "F": "afge", "H": "bcefg", "L": "def", "P": "abefg", "A": "abcefg", "r": "eg", "C": "adef", "U": "bcdef", "o": "cdeg" };
-  function segLit(ch) { var l = SEG_MAP[ch]; if (l === undefined) l = SEG_MAP[String(ch).toUpperCase()] || ""; return l; }
-  function segCellHtml(ch) { if (ch === ":") return '<div class="seg-digit seg-colon"></div>'; if (ch === ".") return '<div class="seg-digit seg-dot"></div>'; var lit = segLit(ch), bars = "";["a", "b", "c", "d", "e", "f", "g"].forEach(function (s) { bars += '<i class="seg-bar seg-' + s + (lit.indexOf(s) >= 0 ? " on" : "") + '"></i>'; }); return '<div class="seg-digit">' + bars + "</div>"; }
-  function segCellsHtml(str) { return String(str == null ? "" : str).split("").map(segCellHtml).join(""); }
-  function segDisplay(str) { return '<div class="seg-display">' + segCellsHtml(str) + "</div>"; }
-  function segWrap(d, inner, opts) { opts = opts || {}; var px = parseFloat(d.size); if (!(px > 0)) px = 46; px = Math.round(px); var h = Math.round(px * 1.7); var attrs = ""; if (opts.segclock) attrs += ' data-segclock="1" data-fmt="' + (opts.wsec ? "HH:MM:SS" : "HH:MM") + '"' + (opts.small ? ' data-small="1"' : ""); var cls = "seg-wrap" + (opts.blink ? " seg-blink" : ""); return '<div class="' + cls + '"' + attrs + ' style="--seg-color:' + esc(d.color || "#ffd166") + ";--seg-w:" + px + "px;--seg-h:" + h + 'px">' + inner + "</div>"; }
-  function clockParts(txt, small) { var p = String(txt).split(":"); var colon = '<span class="cln">:</span>'; var sec = (p[2] != null) ? (colon + '<span class="clk-s' + (small ? " small" : "") + '">' + esc(p[2]) + "</span>") : ""; return '<span class="clk-h">' + esc(p[0] || "") + "</span>" + colon + '<span class="clk-m">' + esc(p[1] || "") + "</span>" + sec; }
-  function fieldHtml(x, val) {
-    var t = x.type || "text"; var v = (val == null ? (x.value == null ? "" : x.value) : val);
-    if (t === "select") return '<select class="fld">' + (x.options || []).map(function (o) { return "<option" + ((o === v) ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select>";
-    if (t === "bool") return '<label class="switch"><input type="checkbox"' + ((v === true || v === "да" || v === 1 || v === "1") ? " checked" : "") + "><span></span></label>";
-    if (t === "number") return '<input class="fld" type="text" inputmode="decimal" value="' + esc(v) + '">';
-    return '<input class="fld" type="' + (x.secret ? "password" : "text") + '" placeholder="' + esc(x.placeholder || "") + '" value="' + esc(v) + '">';
-  }
+  var DEFAULTS = {"title":"Шаги программы","current":2,"bind":"stage","source":"auto","action":"","targetKey":"stepNo","card":true,"background":true};
+  var DEMO_ROWS = [
+    {"desc": "Нажмите «ПУСК»", "name": "Ожидание"},
+    {"desc": "До температуры", "name": "Нагрев"},
+    {"desc": "Держим температуру", "name": "Выдержка"},
+    {"desc": "Остывание", "name": "Завершение"}
+  ];
+  var DEMO = {
+    "type": "steps",
+    "tag": "step",
+    "title": "Шаги программы",
+    "current": 2,
+    "bind": "stage",
+    "source": "auto",
+    "action": "",
+    "targetKey": "stepNo",
+    "card": true,
+    "background": true,
+    "rows": DEMO_ROWS
+  };
+  var STEP_TYPES = ["purge", "heat", "hold", "cool", "idle", "done"];
+  var TYPE_LABELS = {
+    "purge": "Продувка",
+    "heat": "Нагрев",
+    "hold": "Выдержка",
+    "cool": "Охлаждение",
+    "idle": "Ожидание",
+    "done": "Готово",
+    "finish": "Завершение"
+  };
+  var STAGE_ALIASES = {
+    "idle": ["ожидание", "idle", "wait", "waiting"],
+    "waiting": ["ожидание", "waiting", "idle"],
+    "purge": ["продувка", "purge"],
+    "heat": ["нагрев", "heat", "heating"],
+    "sterilize": ["стерилизация", "sterilize", "sterilization", "выдержка", "hold"],
+    "hold": ["выдержка", "hold", "стерилизация", "sterilize"],
+    "cool": ["охлаждение", "cool", "cooling"],
+    "done": ["готово", "done", "finish", "finished", "завершение"],
+    "fault": ["авария", "fault", "error"]
+  };
 
-  function inner(d) {
-    var t = d.type || "value";
-    if (t === "clock") { var f = String(d.format || "HH:MM:SS").toUpperCase(); var sec = (f.indexOf("SS") >= 0); return '<div class="clock">' + clockParts(nowStr(sec), false) + "</div>"; }
-    if (t === "segclock") { var sf = String(d.format || "HH:MM").toUpperCase(); var wsec = (sf.indexOf("SS") >= 0); var small = (d.seconds_small === true || d.small_seconds === true || d.sec_small === true || d.seconds === "small"); var blink = (d.blink === true || d.blink === 1 || d.colon_blink === true); var tnow = nowStr(wsec); var scInner = (!wsec) ? segDisplay(tnow) : (small ? (segDisplay(tnow.slice(0, 5)) + '<div class="seg-display seg-small">' + segCellsHtml(tnow.slice(6)) + "</div>") : ('<div class="seg-display">' + segCellsHtml(tnow.slice(0, 5)) + '<span class="seg-ss">' + segCellsHtml(tnow.slice(6)) + "</span></div>")); return segWrap(d, scInner, { segclock: true, wsec: wsec, small: small, blink: blink }); }
-    if (t === "segdigits") { var dg = parseInt(d.digits, 10); if (!(dg > 0)) dg = 4; var sv = String(Math.round(numFor(d))); while (sv.length < dg) sv = " " + sv; return segWrap(d, segDisplay(sv) + (d.unit ? ('<div class="seg-unit">' + esc(d.unit) + "</div>") : ""), {}); }
-    if (t === "pump") { var po = bitFor(d); return '<div class="act act-pump' + (po ? " on" : "") + '"><div class="volute"><div class="impeller"></div></div><div class="act-meta"><div class="act-st">' + (po ? "КАЧАЕТ" : "СТОП") + "</div></div></div>"; }
-    if (t === "valve") { var vo = bitFor(d); return '<div class="act act-valve' + (vo ? " on" : "") + '"><div class="bowtie"></div><div class="act-meta"><div class="act-st">' + (vo ? "ОТКРЫТ" : "ЗАКРЫТ") + "</div></div></div>"; }
-    if (t === "motor") { var mo = bitFor(d); return '<div class="act act-motor' + (mo ? " on" : "") + '"><div class="mbody"><div class="mfins"></div></div><div class="mshaft"></div><div class="mfan"></div><div class="act-meta"><div class="act-st">' + (mo ? "РАБОТА" : "СТОП") + "</div></div></div>"; }
-    if (t === "flow") { var fv = numFor(d), fon = (fv > 0); return '<div class="act act-flow' + (fon ? " on" : "") + '"><div class="fpipe"><div class="fstream"></div></div><div class="act-meta"><div class="act-val">' + esc(fmtNum(fv)) + (d.unit ? (" " + esc(d.unit)) : "") + "</div></div></div>"; }
-    if (t === "heater" || t === "relay") { var ho = bitFor(d); return '<div class="act act-heat' + (ho ? " on" : "") + '"><div class="heat-ico"><i></i><i></i><i></i></div><div class="act-meta"><div class="act-st">' + (ho ? "НАГРЕВ" : "ВЫКЛ") + "</div></div></div>"; }
-    if (t === "pressure") { var pv = numFor(d), pmin = (d.min != null ? d.min : 0), pmax = (d.max != null ? d.max : 10); var ppc = Math.max(0, Math.min(1, (pv - pmin) / ((pmax - pmin) || 1))); var pang = (-90 + ppc * 180).toFixed(1); return '<div class="act act-press"><div class="pgauge"><div class="pneedle" style="transform:translateX(-50%) rotate(' + pang + 'deg)"></div><div class="phub"></div></div><div class="act-meta"><div class="act-val">' + esc(fmtNum(pv)) + (d.unit ? (" " + esc(d.unit)) : " бар") + "</div></div></div>"; }
-    if (t === "temperature" || t === "thermo") { var tv = numFor(d), tmin = (d.min != null ? d.min : 0), tmax = (d.max != null ? d.max : 100); var tpc = Math.max(0.05, Math.min(1, (tv - tmin) / ((tmax - tmin) || 1))); return '<div class="act act-temp"><div class="thermo"><div class="merc" style="height:' + Math.round(tpc * 100) + '%"></div><div class="bulb"></div></div><div class="act-meta"><div class="act-val">' + esc(fmtNum(tv)) + (d.unit ? (" " + esc(d.unit)) : " °C") + "</div></div></div>"; }
-    if (t === "siren" || t === "buzzer") { var so = bitFor(d); return '<div class="act act-siren' + (so ? " on" : "") + '"><div class="siren"><i></i><i></i><i></i><span class="siren-core"></span></div><div class="act-meta"><div class="act-st">' + (so ? "СИРЕНА" : "ТИШИНА") + "</div></div></div>"; }
-    if (t === "status") { var stv = String(d.value || d.text || "РАБОТА"); var sl = stv.toLowerCase(); var scls = (/авар|тревог|ошибк|стоп/.test(sl)) ? " alarm" : (/предупр|вниман|ожидан|пауза/.test(sl)) ? " warn" : " ok"; return '<span class="chip' + scls + '">' + esc(stv) + "</span>"; }
-    if (t === "lamp") { var lon = (d.on !== false); return '<span class="lamp' + (lon ? " on" : "") + '" title="' + esc(d.title || "") + '"></span>'; }
-    if (t === "lamps") return '<span class="chip">● вкл</span>';
-    if (t === "button") return '<button class="opbtn">' + esc(String(d.title || d.uid || "").replace(/➕/g, "+")) + "</button>";
-    if (t === "estop") return '<button class="opbtn estop">' + esc(d.title || "⚠ АВАРИЙНЫЙ СТОП") + "</button>";
-    if (t === "gauge") {
-      var gmn = (d.min != null ? d.min : 0), gmx = (d.max != null ? d.max : 100); var gv = numFor(d); var gpc = Math.max(0, Math.min(1, (gv - gmn) / ((gmx - gmn) || 1)));
-      if (d.style === "needle" || d.style === "round") {
-        var gid = "g" + Math.floor(Math.random() * 1e6); var gdeg = (-90 + gpc * 180).toFixed(1); var warn = (d.warn != null ? d.warn : null), alarm = (d.alarm != null ? d.alarm : null); var col = (alarm != null && gv >= alarm) ? "#ef4444" : ((warn != null && gv >= warn) ? "#f59e0b" : "#22c55e");
-        return '<svg class="gauge" viewBox="0 0 200 132"><defs><linearGradient id="' + gid + '" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#22c55e"/><stop offset="60%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ef4444"/></linearGradient></defs><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#2b3d61" stroke-width="13" stroke-linecap="round"/><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="url(#' + gid + ')" stroke-width="11" stroke-linecap="round"/><line x1="100" y1="100" x2="100" y2="38" stroke="#eaf0ff" stroke-width="3" stroke-linecap="round" transform="rotate(' + gdeg + ' 100 100)"/><circle cx="100" cy="100" r="6" fill="#eaf0ff"/></svg><div class="val" style="color:' + col + '">' + esc(String(Math.round(gv))) + (d.unit ? (" " + esc(d.unit)) : "") + "</div>";
-      }
-      return '<div class="val">' + Math.round(gv) + (d.unit ? (" " + esc(d.unit)) : "") + '</div><div class="bar"><i style="width:' + Math.round(gpc * 100) + '%"></i></div>';
+  var isEmbedded = !!(window.__siaEmbedded || window.parent !== window);
+  var query = readQuery();
+  var baseProps = normalizeProps(Object.assign({}, DEFAULTS, query));
+  var state = {
+    mode: isEmbedded ? "waiting" : "edit",
+    props: Object.assign({}, baseProps),
+    rows: [],
+    activeIndex: -1,
+    kind: "steps",
+    fault: false,
+    signature: ""
+  };
+
+  function boolValue(value, fallback) {
+    if (value === true || value === false) { return value; }
+    if (typeof value === "number") { return value !== 0; }
+    if (typeof value === "string") {
+      var t = value.trim().toLowerCase();
+      if (t === "1" || t === "true" || t === "yes" || t === "on" || t === "да") { return true; }
+      if (t === "0" || t === "false" || t === "no" || t === "off" || t === "нет") { return false; }
     }
-    if (t === "bars") { var items = d.items || []; var mxv = Math.max.apply(null, items.map(function (i) { return parseFloat(i.value) || 0; }).concat([1])); return '<div class="bars">' + items.map(function (it) { var h = Math.round((parseFloat(it.value) || 0) / mxv * 100); return '<div class="bcol"><div class="bval">' + esc(String(it.value)) + '</div><div class="btrack"><div class="bfill" style="height:' + h + "%;background:" + (it.color || "#22c55e") + '"></div></div><div class="blab">' + esc(it.label || "") + "</div></div>"; }).join("") + "</div>"; }
-    if (t === "progress") { var pmn = (d.min != null ? d.min : 0), pmx = (d.max != null ? d.max : 100); var pv2 = numFor(d); var ppc = Math.max(0, Math.min(1, (pv2 - pmn) / ((pmx - pmn) || 1))); return '<div class="val">' + Math.round(ppc * 100) + ' %</div><div class="bar"><i style="width:' + Math.round(ppc * 100) + '%"></i></div>'; }
-    if (t === "level") { var lmn = (d.min != null ? d.min : 0), lmx = (d.max != null ? d.max : 100); var lv = numFor(d); var lpc = Math.max(0, Math.min(1, (lv - lmn) / ((lmx - lmn) || 1))); return '<div class="lvl"><div class="lvl-fill" style="height:' + Math.round(lpc * 100) + '%"></div></div><div class="val">' + esc(String(Math.round(lv))) + (d.unit ? (" " + esc(d.unit)) : "") + "</div>"; }
-    if (t === "switch") { var onb = (d.on !== false); return '<label class="switch"><input type="checkbox"' + (onb ? " checked" : "") + " disabled><span></span></label>"; }
-    if (t === "slider") { var smn = (d.min != null ? d.min : 0), smx = (d.max != null ? d.max : 100); return '<input class="svrange" type="range" min="' + smn + '" max="' + smx + '" value="' + Math.round(numFor(d)) + '" disabled><div class="val">' + Math.round(numFor(d)) + (d.unit ? (" " + esc(d.unit)) : "") + "</div>"; }
-    if (t === "trend") { var pts = []; for (var i2 = 0; i2 <= 24; i2++) { var yv = (Math.sin(i2 / 2.6) * 0.5 + 0.5); var y = (100 - Math.round(yv * 74) - 12); pts.push((i2 / 24 * 100).toFixed(1) + "," + y); } return '<svg class="trendsvg" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="' + pts.join(" ") + '" fill="none" stroke="#22c55e" stroke-width="2"/></svg>'; }
-    if (t === "alarm") { return '<span class="chip alarm">🔔 авария</span>'; }
-    if (t === "text") { return '<div class="textval">' + esc(d.text || d.value || d.title || "") + "</div>"; }
-    if (t === "input" || t === "select") return fieldHtml(d);
-    if (t === "form") { var fs = d.fields || [], html = "", i3 = 0; while (i3 < fs.length) { var a = fs[i3]; if (a.half && i3 + 1 < fs.length && fs[i3 + 1].half) { var b = fs[i3 + 1]; html += '<div class="frow2"><div class="fcell"><label class="fldl">' + esc(a.label || a.name || "") + "</label>" + fieldHtml(a, a.value) + '</div><div class="fcell"><label class="fldl">' + esc(b.label || b.name || "") + "</label>" + fieldHtml(b, b.value) + "</div></div>"; i3 += 2; } else { html += '<div class="frow"><label class="fldl">' + esc(a.label || a.name || "") + "</label>" + fieldHtml(a, a.value) + "</div>"; i3++; } } var sub = d.submit || {}; var acts = '<button class="opbtn">' + esc(sub.label || "Сохранить") + "</button>"; if (sub.cancel) { acts += '<button class="opbtn opbtn-2">' + esc(sub.cancel.label || "Отмена") + "</button>"; } return html + '<div class="formacts">' + acts + "</div>"; }
-    if (t === "steps") { var curN = (typeof d.current === "number") ? d.current : 2; var srows = (d.rows || []).map(function (r, i4) { var isCur = ((i4 + 1) === curN); var mark = (isCur ? "▶" : "•") + (i4 + 1); var status = r.status || (isCur ? "сейчас" : "ждёт"); return '<tr class="' + (isCur ? "cur" : "") + '"><td class="stp">' + esc(mark) + '</td><td class="stx"><div class="sname">' + esc(r.name || "") + "</div>" + (r.desc ? ('<div class="sdesc">' + esc(r.desc) + "</div>") : "") + '</td><td class="sts">' + esc(status) + "</td></tr>"; }).join(""); return '<table class="st steps"><thead><tr><th>Шаг</th><th>Что делаем</th><th>Статус</th></tr></thead><tbody>' + srows + "</tbody></table>"; }
-    if (t === "row") { var items2 = d.items || d.widgets || []; return '<div class="rowacts">' + items2.map(inner).join("") + "</div>"; }
-    if (t === "list") { var cols = d.columns || []; var head = cols.map(function (c) { return "<th>" + esc(typeof c === "object" ? c.label : c) + "</th>"; }).join("") + (d.rowActions ? "<th></th>" : ""); var body = (d.rows || [{ record: {} }]).map(function (r) { var cells = cols.map(function (c, i5) { var k = (typeof c === "object" && c.key) ? c.key : ("c" + i5); return "<td>" + esc((r.record && r.record[k] != null) ? r.record[k] : "") + "</td>"; }).join(""); var ra = (d.rowActions || []).map(function (a) { return '<button class="mini">' + esc(String(a.label || "").replace(/➕/g, "+")) + "</button>"; }).join(" "); return "<tr>" + cells + (d.rowActions ? '<td class="rowact">' + ra + "</td>" : "") + "</tr>"; }).join(""); var acts2 = (d.actions || []).map(function (a) { return '<button class="opbtn">' + esc(String(a.label || "").replace(/➕/g, "+")) + "</button>"; }).join(" "); return (acts2 ? '<div class="listacts">' + acts2 + "</div>" : "") + '<table class="st list"><thead><tr>' + head + "</tr></thead><tbody>" + body + "</tbody></table>"; }
-    return '<div class="val">' + esc(numFor(d)) + (d.unit ? (" " + esc(d.unit)) : "") + "</div>";
+    return fallback;
   }
 
-  function widget(d) {
-    if ((d.type || "") === "divider") return '<div class="div"></div>';
-    var cap = (((d.type || "") === "button") || ((d.type || "") === "estop")) ? "" : ('<div class="cap">' + esc(d.title || d.uid || "") + "</div>");
-    var wide = (d.wide === true) || (d.type === "list") || (d.type === "steps") || (d.type === "estop");
-    return '<div class="w' + (wide ? " wide" : "") + '">' + cap + inner(d) + "</div>";
+  function numberOrNull(value) {
+    if (value == null || value === "") { return null; }
+    if (typeof value === "number") { return isFinite(value) ? value : null; }
+    var text = String(value).trim().replace(",", ".");
+    if (!text) { return null; }
+    var n = Number(text);
+    return isFinite(n) ? n : null;
   }
-  function page(d) {
-    return '<div class="preview" style="padding:14px;background:transparent;overflow:visible"><div class="op" style="min-height:0"><div class="wgrid">' + widget(d) + "</div></div></div>";
+
+  function normalizeProps(raw) {
+    var p = Object.assign({}, raw || {});
+    ["card", "background"].forEach(function (key) {
+      if (p[key] !== undefined) { p[key] = boolValue(p[key], DEFAULTS[key]); }
+    });
+    ["title", "bind", "source", "action", "targetKey"].forEach(function (key) {
+      if (p[key] != null && typeof p[key] !== "object") { p[key] = String(p[key]); }
+    });
+    if (p.current === undefined) { p.current = DEFAULTS.current; }
+    return p;
   }
-  function wrap(d) {
-    return '<!doctype html><meta charset=utf-8><link rel="stylesheet" href="panel.css"><body style="margin:0;background:transparent">' + page(d) + "</body>";
+
+  function readQuery() {
+    var out = {};
+    var q;
+    try { q = new URLSearchParams(window.location.search || ""); } catch (e) { return out; }
+    Object.keys(DEFAULTS).forEach(function (key) {
+      if (q.get(key) != null) { out[key] = q.get(key); }
+    });
+    if (q.get("bg") != null) { out.background = q.get("bg"); }
+    if (q.get("rows") != null) { out.rows = q.get("rows"); }
+    if (q.get("chrome") != null && /^(0|false|no|off)$/i.test(String(q.get("chrome")))) {
+      out.card = false;
+      out.background = false;
+    }
+    return out;
   }
-  window.WBox = { inner: inner, widget: widget, page: page, wrap: wrap };
+
+  function mergeProps(raw) {
+    return normalizeProps(Object.assign({}, DEFAULTS, query, raw || {}));
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function readArray(raw) {
+    if (Array.isArray(raw)) { return raw; }
+    if (typeof raw === "string" && raw.trim()) {
+      try {
+        var parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+    return [];
+  }
+
+  function firstValue() {
+    for (var i = 0; i < arguments.length; i++) {
+      var v = arguments[i];
+      if (v != null && v !== "") { return v; }
+    }
+    return null;
+  }
+
+  function fmtDuration(seconds) {
+    var n = numberOrNull(seconds);
+    if (n == null || n < 0) { return ""; }
+    n = Math.round(n);
+    if (n < 60) { return n + " с"; }
+    var m = Math.floor(n / 60);
+    var s = n % 60;
+    return s === 0 ? m + " мин" : m + " мин " + s + " с";
+  }
+
+  function findPreset(presets, id) {
+    if (id == null) { return null; }
+    for (var i = 0; i < presets.length; i++) {
+      if (presets[i] && String(presets[i].id) === String(id)) { return presets[i]; }
+    }
+    return null;
+  }
+
+  function programSummary(program) {
+    var temp = firstValue(program.temperatureText, program.temperature);
+    if (temp == null) {
+      var t = firstValue(program.temperatureC, program.tempC, program.targetC, program.target);
+      if (t != null) { temp = String(t) + " °C"; }
+    }
+    var duration = firstValue(program.durationText, program.duration);
+    if (duration == null) {
+      var sec = firstValue(program.durationSeconds, program.durationSec, program.holdSeconds);
+      if (sec != null) { duration = fmtDuration(sec); }
+    }
+    if (temp != null || duration != null) {
+      return [temp, duration].filter(function (v) { return v != null && v !== ""; }).map(String).join(" · ");
+    }
+    var steps = readArray(program.steps);
+    if (!steps.length) { return ""; }
+    var parts = [];
+    for (var i = 0; i < steps.length; i++) {
+      var step = steps[i];
+      if (!step || typeof step !== "object" || step.enabled === false) { continue; }
+      if (step.type === "heat" && step.targetC != null) { parts.push("нагрев " + step.targetC + " °C"); }
+      if (step.type === "hold" && step.seconds != null) { parts.push(fmtDuration(step.seconds)); }
+      if (step.type === "purge") { parts.push("продувка"); }
+      if (step.type === "cool") { parts.push("охлаждение"); }
+    }
+    return parts.join(" · ");
+  }
+
+  function stepName(step) {
+    var name = firstValue(step.name, step.title, step.label, step.text);
+    if (name != null) { return String(name); }
+    var type = String(firstValue(step.type, step.kind, "")).toLowerCase();
+    return TYPE_LABELS[type] || (type || "Шаг");
+  }
+
+  function stepDesc(step) {
+    var desc = firstValue(step.desc, step.description, step.hint, step.detail);
+    if (desc != null) { return String(desc); }
+    var parts = [];
+    if (step.targetC != null && numberOrNull(step.targetC) !== null && Number(step.targetC) !== 0) {
+      parts.push(step.targetC + " °C");
+    } else if (step.targetC != null && Number(step.targetC) === 0 && (step.type === "hold" || step.type === "cool")) {
+      /* targetC=0 у выдержки — приборная деталь, не показываем как температуру */
+    }
+    if (step.seconds != null && Number(step.seconds) > 0) { parts.push(fmtDuration(step.seconds)); }
+    if (step.doorSafeC != null && Number(step.doorSafeC) > 0) { parts.push("дверь ≤ " + step.doorSafeC + " °C"); }
+    if (!parts.length && step.enabled === false) { parts.push("выключено"); }
+    return parts.join(" · ");
+  }
+
+  function aliasesFor() {
+    var out = [];
+    for (var i = 0; i < arguments.length; i++) {
+      var v = arguments[i];
+      if (v == null) { continue; }
+      var text = String(v).trim().toLowerCase();
+      if (text && out.indexOf(text) < 0) { out.push(text); }
+    }
+    return out;
+  }
+
+  function programRow(item, reference, index) {
+    var merged = reference ? Object.assign({}, reference, item) : item;
+    var name = firstValue(item.name, item.title, item.label, reference && reference.name,
+      item.programId, item.presetId, item.id, "Программа " + (index + 1));
+    var desc = firstValue(item.desc, item.description, item.hint, programSummary(merged));
+    var no = firstValue(item.no, item.position, item.number, reference && reference.no, index + 1);
+    return {
+      name: String(name),
+      desc: desc == null ? "" : String(desc),
+      status: String(firstValue(item.status, item.statusText, item.stateText, item.state, "") || ""),
+      no: no == null ? String(index + 1) : String(no),
+      id: String(firstValue(item.id, item.programId, item.presetId, "")),
+      aliases: aliasesFor(name, item.id, item.programId, item.presetId, merged.type),
+      activeFlag: item.active === true,
+      raw: merged
+    };
+  }
+
+  function stepRow(step, index) {
+    var name = stepName(step);
+    var no = firstValue(step.no, step.position, step.number, index + 1);
+    var type = String(firstValue(step.type, step.kind, "")).toLowerCase();
+    return {
+      name: name,
+      desc: stepDesc(step),
+      status: String(firstValue(step.status, step.statusText, step.stateText, step.state, "") || ""),
+      no: no == null ? String(index + 1) : String(no),
+      id: String(firstValue(step.id, step.key, "")),
+      aliases: aliasesFor(name, type, step.id, step.key, step.label),
+      activeFlag: step.active === true,
+      raw: step
+    };
+  }
+
+  function normalizeRows(rawRows, presets, kind) {
+    var rows = [];
+    rawRows.forEach(function (raw, index) {
+      if (raw && typeof raw === "object") {
+        var type = String(firstValue(raw.type, raw.kind, "")).toLowerCase();
+        var refId = firstValue(raw.programId, raw.presetId);
+        if (refId == null && STEP_TYPES.indexOf(type) < 0 && (kind === "queue" || kind === "programs" || raw.steps != null)) {
+          refId = raw.id;
+        }
+        var ref = findPreset(presets, refId);
+        var looksProgram = !!ref || raw.programId != null || raw.presetId != null || Array.isArray(raw.steps) ||
+          (kind === "queue" && STEP_TYPES.indexOf(type) < 0);
+        rows.push(looksProgram ? programRow(raw, ref, index) : stepRow(raw, index));
+      } else if (raw != null) {
+        var text = String(raw);
+        var preset = findPreset(presets, text);
+        if (preset) {
+          rows.push(programRow(preset, preset, index));
+        } else {
+          rows.push({
+            name: text,
+            desc: "",
+            status: "",
+            no: String(index + 1),
+            id: text,
+            aliases: aliasesFor(text),
+            activeFlag: false,
+            raw: raw
+          });
+        }
+      }
+    });
+    return rows;
+  }
+
+  function stageAliases(value) {
+    var text = String(value == null ? "" : value).trim().toLowerCase();
+    if (!text) { return []; }
+    var list = STAGE_ALIASES[text] ? STAGE_ALIASES[text].slice() : [];
+    if (list.indexOf(text) < 0) { list.push(text); }
+    return list;
+  }
+
+  function activeRowIndex(rows, candidate) {
+    if (candidate == null || candidate === "") { return -1; }
+    var text = String(candidate).trim().toLowerCase();
+    if (!text) { return -1; }
+    if (/^\d+$/.test(text)) {
+      var n = parseInt(text, 10);
+      if (n === 0) { return rows.length ? 0 : -1; }
+      if (n >= 1 && n <= rows.length) { return n - 1; }
+    }
+    var i;
+    for (i = 0; i < rows.length; i++) {
+      if (rows[i].aliases.indexOf(text) >= 0) { return i; }
+    }
+    var aliases = stageAliases(candidate);
+    for (i = 0; i < rows.length; i++) {
+      for (var j = 0; j < aliases.length; j++) {
+        if (rows[i].aliases.indexOf(aliases[j]) >= 0) { return i; }
+      }
+    }
+    return -1;
+  }
+
+  function liveActive(p, values) {
+    var bind = String(p.bind == null ? "" : p.bind).trim();
+    if (bind && values[bind] != null && typeof values[bind] !== "object" && values[bind] !== "") {
+      return values[bind];
+    }
+    var candidates = ["currentStep", "stepIndex", "stepNo", "step", "stage"];
+    for (var i = 0; i < candidates.length; i++) {
+      var key = candidates[i];
+      if (values[key] != null && typeof values[key] !== "object" && values[key] !== "") {
+        return values[key];
+      }
+    }
+    return null;
+  }
+
+  function chooseLiveRows(p, scene) {
+    var values = scene && scene.values && typeof scene.values === "object" ? scene.values : {};
+    var presets = readArray(scene && scene.presets);
+    if (!presets.length) { presets = readArray(values.presets); }
+    var queue = readArray(scene && scene.queue);
+    if (!queue.length) { queue = readArray(values.queue); }
+    var sceneSteps = readArray(scene && scene.steps);
+    if (!sceneSteps.length) { sceneSteps = readArray(values.steps); }
+    var source = String(p.source == null ? "auto" : p.source).trim().toLowerCase();
+    var bind = String(p.bind == null ? "" : p.bind).trim();
+    var boundSteps = bind ? readArray(values[bind]) : [];
+    var activePreset = null;
+    var activeId = firstValue(values.activePreset, values.activeProgramId);
+    if (activeId != null) { activePreset = findPreset(presets, activeId); }
+    if (!activePreset) {
+      for (var i = 0; i < presets.length; i++) {
+        if (presets[i] && presets[i].active === true) { activePreset = presets[i]; break; }
+      }
+    }
+    var presetSteps = activePreset ? readArray(activePreset.steps) : [];
+    var raw = [];
+    var kind = "steps";
+
+    if (source === "queue") {
+      raw = queue;
+      kind = "queue";
+    } else if (source === "steps" || source === "bind") {
+      raw = boundSteps.length ? boundSteps : sceneSteps;
+      kind = "steps";
+    } else if (source === "preset" || source === "presetsteps" || source === "activepreset") {
+      raw = presetSteps;
+      kind = "steps";
+    } else if (boundSteps.length) {
+      raw = boundSteps;
+      kind = "steps";
+    } else if (sceneSteps.length) {
+      raw = sceneSteps;
+      kind = "steps";
+    } else if (queue.length) {
+      raw = queue;
+      kind = "queue";
+    } else if (presetSteps.length) {
+      raw = presetSteps;
+      kind = "steps";
+    }
+
+    return {
+      values: values,
+      presets: presets,
+      kind: kind,
+      rows: normalizeRows(raw, presets, kind)
+    };
+  }
+
+  function pluralSteps(n) {
+    var n100 = Math.abs(n) % 100;
+    var n10 = n100 % 10;
+    if (n100 >= 11 && n100 <= 14) { return "шагов"; }
+    if (n10 === 1) { return "шаг"; }
+    if (n10 >= 2 && n10 <= 4) { return "шага"; }
+    return "шагов";
+  }
+
+  function render() {
+    var card = document.getElementById("wb");
+    var title = document.getElementById("title");
+    var note = document.getElementById("note");
+    var body = document.getElementById("rows");
+    if (!card || !title || !note || !body) { return; }
+    var p = state.props;
+    var waiting = state.mode === "waiting";
+    var noteText = waiting ? "—" : (state.rows.length + " " + pluralSteps(state.rows.length));
+    var sig = JSON.stringify([
+      state.mode,
+      p.title,
+      noteText,
+      state.activeIndex,
+      state.kind,
+      state.fault,
+      p.card,
+      p.background,
+      p.action,
+      state.rows.map(function (row) { return [row.no, row.name, row.desc, row.status, row.id]; })
+    ]);
+    if (sig === state.signature) { return; }
+    state.signature = sig;
+
+    title.textContent = p.title != null ? p.title : "";
+    note.textContent = noteText;
+    card.classList.toggle("no-card", p.card === false);
+    card.classList.toggle("no-background", p.background === false);
+    card.classList.toggle("is-waiting", waiting);
+    card.classList.toggle("fault", state.fault === true);
+    card.dataset.mode = state.mode;
+    card.dataset.active = state.activeIndex >= 0 && state.rows[state.activeIndex] ? state.rows[state.activeIndex].name : "";
+    card.dataset.rows = String(state.rows.length);
+    card.setAttribute("aria-busy", waiting ? "true" : "false");
+    document.body.classList.toggle("no-background", p.background === false);
+
+    var actionable = String(p.action == null ? "" : p.action).trim() !== "";
+    body.classList.toggle("actionable", actionable && !waiting && state.rows.length > 0);
+    if (waiting) {
+      body.innerHTML = '<tr class="steps-empty"><td colspan="3" aria-hidden="true">—</td></tr>';
+      return;
+    }
+    if (!state.rows.length) {
+      body.innerHTML = '<tr class="steps-empty"><td colspan="3">' + (state.mode === "live" ? "Нет шагов" : "—") + "</td></tr>";
+      return;
+    }
+    var fallback = state.kind === "queue" ? "в очереди" : "ждёт";
+    body.innerHTML = state.rows.map(function (row, index) {
+      var current = index === state.activeIndex || (state.activeIndex < 0 && row.activeFlag);
+      var status = row.status;
+      if (!status) { status = current ? "сейчас" : fallback; }
+      var mark = (current ? "▶" : "•") + row.no;
+      return '<tr class="step-row' + (current ? " cur" : "") + '" data-index="' + index + '"' +
+        (current ? ' aria-current="step"' : "") + '>' +
+        '<td class="stp">' + escapeHtml(mark) + "</td>" +
+        '<td class="stx"><div class="sname" title="' + escapeHtml(row.name) + '">' + escapeHtml(row.name) + "</div>" +
+        (row.desc ? '<div class="sdesc">' + escapeHtml(row.desc) + "</div>" : "") + "</td>" +
+        '<td class="sts">' + escapeHtml(status) + "</td>" +
+        "</tr>";
+    }).join("");
+  }
+
+  function showDemo(rawProps) {
+    var p = mergeProps(rawProps);
+    state.mode = "edit";
+    state.props = p;
+    var rawRows = rawProps && rawProps.rows != null ? rawProps.rows : (p.rows != null ? p.rows : DEMO.rows);
+    state.rows = normalizeRows(readArray(rawRows), [], "steps");
+    state.activeIndex = activeRowIndex(state.rows, p.current);
+    state.kind = "steps";
+    state.fault = false;
+    render();
+  }
+
+  function showLive(rawProps, scene) {
+    var p = mergeProps(rawProps);
+    var chosen = chooseLiveRows(p, scene);
+    var candidate = liveActive(p, chosen.values);
+    state.mode = "live";
+    state.props = p;
+    state.rows = chosen.rows;
+    state.activeIndex = activeRowIndex(state.rows, candidate);
+    if (state.activeIndex < 0) {
+      for (var i = 0; i < state.rows.length; i++) {
+        if (state.rows[i].activeFlag) { state.activeIndex = i; break; }
+      }
+    }
+    state.kind = chosen.kind;
+    state.fault = candidate != null && String(candidate).trim().toLowerCase() === "fault";
+    render();
+  }
+
+  function showWaiting() {
+    state.mode = "waiting";
+    state.props = Object.assign({}, baseProps);
+    state.rows = [];
+    state.activeIndex = -1;
+    state.kind = "steps";
+    state.fault = false;
+    render();
+  }
+
+  function postAction(row, index) {
+    var p = state.props;
+    var action = String(p.action == null ? "" : p.action).trim();
+    if (!action) { return; }
+    var numeric = numberOrNull(row.no);
+    if (numeric == null) { numeric = index + 1; }
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          source: "sia-widget",
+          type: "action",
+          action: action,
+          payload: { key: String(p.targetKey == null ? "" : p.targetKey), value: numeric, index: index }
+        }, "*");
+      }
+    } catch (e) { /* родитель недоступен */ }
+  }
+
+  function bindClicks() {
+    var body = document.getElementById("rows");
+    if (!body) { return; }
+    body.addEventListener("click", function (event) {
+      var target = event.target;
+      var row = target && target.closest ? target.closest(".step-row") : null;
+      if (!row) { return; }
+      var index = Number(row.getAttribute("data-index"));
+      var item = state.rows[index];
+      if (item) { postAction(item, index); }
+    });
+  }
+
+  function begin() {
+    bindClicks();
+    window.addEventListener("message", function (event) {
+      var message = event && event.data;
+      if (!message || message.source !== "sia-scene" || message.type !== "values") { return; }
+      var raw = message.values && typeof message.values === "object" ? message.values : {};
+      if (raw.scene && typeof raw.scene === "object") {
+        showLive(raw, raw.scene);
+      } else {
+        showDemo(raw);
+      }
+    });
+
+    if (isEmbedded) { showWaiting(); } else { showDemo(query); }
+    try { window.parent.postMessage({ source: "sia-widget", type: "ready" }, "*"); } catch (e) {}
+  }
+
+  if (document.readyState !== "loading") { begin(); }
+  else { document.addEventListener("DOMContentLoaded", begin); }
 })();
-
-;(function(){function run(){var el=document.getElementById('wb');if(!el)return;fetch('widget.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(w){var d=(w&&w.demo)?w.demo:{type:'text',text:(w&&w.name)||''};el.innerHTML=WBox.page(d);}).catch(function(){});}if(document.readyState!=='loading')run();else document.addEventListener('DOMContentLoaded',run);})();

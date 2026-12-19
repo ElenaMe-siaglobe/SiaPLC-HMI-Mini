@@ -1,11 +1,44 @@
 {
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
   "id": "input",
   "name": "Поле ввода",
   "category": "Управление и ввод",
   "group": "Уставки и числовой ввод",
-  "purpose": "Поле для ввода текста/числа.",
-  "how": "Одна строка ввода.",
-  "hint": "Поставь поле ввода.",
+  "purpose": "Поле для ввода текста/числа: строка ввода с подписью.",
+  "how": "Читает живое значение из bind (targetKey || bind || name) и показывает его в поле, пока оператор не редактирует. Enter или уход из поля отправляет action set (params.action) с payload {key, value}; для inputType = number значение уходит числом. Escape возвращает текущее значение.",
+  "hint": "Поставь поле ввода: bind — имя переменной, inputType — text/number/password.",
+  "version": "1.1.0",
+  "display": [
+    "control",
+    "text"
+  ],
+  "params": {
+    "title": "Имя",
+    "name": "name",
+    "bind": "name",
+    "targetKey": "",
+    "value": "",
+    "placeholder": "",
+    "inputType": "text",
+    "action": "set",
+    "disabled": false
+  },
+  "bindings": [
+    {
+      "tag": "name",
+      "direction": "readwrite",
+      "type": "text"
+    }
+  ],
+  "events": [
+    {
+      "type": "set",
+      "payload": {
+        "key": "string",
+        "value": "string"
+      }
+    }
+  ],
   "files": [
     "widget.html",
     "widget.js",
@@ -14,14 +47,30 @@
   "demo": {
     "name": "name",
     "title": "Имя",
-    "type": "input",
-    "value": "Значение"
+    "bind": "name",
+    "value": "",
+    "placeholder": "",
+    "inputType": "text",
+    "action": "set",
+    "disabled": false,
+    "type": "input"
   },
-  "display": [
-    "control",
-    "text"
-  ],
+  "sizes": {
+    "tablet": {
+      "w": 6,
+      "h": 2
+    },
+    "phone": {
+      "w": 6,
+      "h": 2
+    }
+  },
+  "minSize": {
+    "w": 3,
+    "h": 2
+  },
+  "sizesVersion": 2,
+  "phoneRows": 2,
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

@@ -3,28 +3,60 @@
   "name": "Датчик-полоса (топливо/охлажд./АКБ)",
   "category": "Автомобильная панель",
   "group": "Щиток приборов",
-  "purpose": "Горизонтальная полоса датчика с предупреждением.",
-  "how": "Полоса заполняется; при перегреве краснеет.",
-  "hint": "Покажи датчик-полосу охлаждающей жидкости.",
-  "version": "1.0",
+  "purpose": "Три автомобильных датчика-полосы в одной карточке: топливо, охлаждающая жидкость и АКБ.",
+  "how": "Значения fuel, coolant и battery (ключи можно переопределить в params.*Bind) читаются из scene.values. У каждого канала своя единица, диапазон, число знаков и нижние/верхние пороги warn/alarm; цвет полосы и сводка меняются только по фактическому значению. До первых данных — прочерки, пустые полосы и «НЕТ ДАННЫХ».",
+  "hint": "Покажи датчики топлива, охлаждения и АКБ.",
+  "version": "1.1.0",
   "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
   "display": [
     "number"
   ],
   "params": {
-    "title": "ОХЛАЖД.",
-    "unit": "°C",
-    "min": 0,
-    "max": 120,
-    "warnHigh": 102,
-    "alarmHigh": 114,
-    "decimals": 0,
-    "surface": "card",
-    "accent": "auto"
+    "header": "ДАТЧИКИ АВТО",
+    "fuelTitle": "ТОПЛИВО",
+    "fuelBind": "fuel",
+    "fuelUnit": "%",
+    "fuelMin": 0,
+    "fuelMax": 100,
+    "fuelDecimals": 0,
+    "fuelWarnLow": 15,
+    "fuelAlarmLow": 8,
+    "fuelWarnHigh": null,
+    "fuelAlarmHigh": null,
+    "coolantTitle": "ОХЛАЖД.",
+    "coolantBind": "coolant",
+    "coolantUnit": "°C",
+    "coolantMin": 0,
+    "coolantMax": 120,
+    "coolantDecimals": 0,
+    "coolantWarnLow": null,
+    "coolantAlarmLow": null,
+    "coolantWarnHigh": 102,
+    "coolantAlarmHigh": 114,
+    "batteryTitle": "АКБ",
+    "batteryBind": "battery",
+    "batteryUnit": "В",
+    "batteryMin": 10,
+    "batteryMax": 16,
+    "batteryDecimals": 1,
+    "batteryWarnLow": 12,
+    "batteryAlarmLow": 11.5,
+    "batteryWarnHigh": null,
+    "batteryAlarmHigh": null
   },
   "bindings": [
     {
+      "tag": "fuel",
+      "direction": "read",
+      "type": "number"
+    },
+    {
       "tag": "coolant",
+      "direction": "read",
+      "type": "number"
+    },
+    {
+      "tag": "battery",
       "direction": "read",
       "type": "number"
     }
@@ -36,35 +68,54 @@
     "widget.css"
   ],
   "demo": {
-    "type": "sensor",
-    "title": "ОХЛАЖД.",
-    "value": 84,
-    "unit": "°C",
-    "min": 0,
-    "max": 120,
-    "decimals": 0,
-    "warn": 102,
-    "alarm": 114,
-    "live": true,
-    "liveFrom": 70,
-    "liveTo": 115
+    "header": "ДАТЧИКИ АВТО",
+    "fuelTitle": "ТОПЛИВО",
+    "fuelBind": "fuel",
+    "fuelUnit": "%",
+    "fuelMin": 0,
+    "fuelMax": 100,
+    "fuelDecimals": 0,
+    "fuelWarnLow": 15,
+    "fuelAlarmLow": 8,
+    "fuelWarnHigh": null,
+    "fuelAlarmHigh": null,
+    "coolantTitle": "ОХЛАЖД.",
+    "coolantBind": "coolant",
+    "coolantUnit": "°C",
+    "coolantMin": 0,
+    "coolantMax": 120,
+    "coolantDecimals": 0,
+    "coolantWarnLow": null,
+    "coolantAlarmLow": null,
+    "coolantWarnHigh": 102,
+    "coolantAlarmHigh": 114,
+    "batteryTitle": "АКБ",
+    "batteryBind": "battery",
+    "batteryUnit": "В",
+    "batteryMin": 10,
+    "batteryMax": 16,
+    "batteryDecimals": 1,
+    "batteryWarnLow": 12,
+    "batteryAlarmLow": 11.5,
+    "batteryWarnHigh": null,
+    "batteryAlarmHigh": null
   },
   "sizes": {
     "tablet": {
       "w": 4,
-      "h": 2
+      "h": 3
     },
     "phone": {
-      "w": 2,
+      "w": 4,
       "h": 4
     }
   },
   "minSize": {
-    "w": 2,
-    "h": 1
+    "w": 3,
+    "h": 2
   },
   "sizesVersion": 2,
-  "phoneRows": 3,
+  "phoneRows": 4,
   "standard": "2.0",
   "status": "draft",
   "uid": "0a8bc0dbb68abcea",
@@ -73,7 +124,7 @@
     "strip": true,
     "fixedAt": "2026-11-21T10:19:14+10:00",
     "by": "inspector/0.1.56",
-    "notes": "Снизу показ данные цифры с градусом поставить справа от прогресс бара",
+    "notes": "Три полосы: топливо, охлаждение, АКБ; единицы и пороги задаются в params.",
     "noAutoScale": false,
     "noProportionH": false,
     "noProportionV": false

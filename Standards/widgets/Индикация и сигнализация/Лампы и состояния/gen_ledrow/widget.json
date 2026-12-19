@@ -1,20 +1,46 @@
 {
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
   "id": "gen_ledrow",
   "name": "Ряд светодиодов",
   "category": "Индикация и сигнализация",
   "group": "Лампы и состояния",
-  "purpose": "Линейка индикаторов-точек.",
-  "how": "Одна точка поочерёдно загорается.",
-  "hint": "Покажи ряд светодиодов.",
+  "purpose": "Линейка светодиодов: реальные биты из live-значения (регистр, маска, массив).",
+  "how": "props.bind → scene.values[bind]; число — битовая маска (bit0 — первый), массив bool — напрямую, строка «1010…» — биты. Без случайной анимации.",
+  "hint": "Покажи ряд светодиодов по битам регистра.",
+  "version": "1.1.0",
+  "display": ["indicator"],
+  "params": {
+    "title": "Индикация",
+    "bind": "",
+    "value": 0,
+    "count": 8,
+    "colorOn": "#7ee0a1",
+    "colorOff": "#22304f"
+  },
+  "bindings": [
+    { "tag": "bind", "direction": "read", "type": "any" }
+  ],
+  "events": [],
   "files": [
     "widget.html",
     "widget.js",
     "widget.css"
   ],
-  "display": [
-    "indicator"
-  ],
+  "demo": {
+    "title": "Индикация",
+    "bind": "",
+    "value": 0,
+    "count": 8,
+    "colorOn": "#7ee0a1",
+    "colorOff": "#22304f"
+  },
+  "sizes": {
+    "tablet": { "w": 6, "h": 2 },
+    "phone": { "w": 6, "h": 2 }
+  },
+  "minSize": { "w": 2, "h": 1 },
+  "sizesVersion": 2,
+  "status": "draft",
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

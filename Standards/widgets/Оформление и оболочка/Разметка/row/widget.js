@@ -1,90 +1,493 @@
 /* MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT */
-// SiaWidgetBox — рендер виджетов ТОЧНО как в SiaVisualizer (перенос из его web/app.js).
-// Виджет описывается JSON (демо-описание), рисуется классами из panel.css (стили Visualizer).
+/* SiaPLC-HMI-Mini · row · 1.1.0 · честный HMI-контейнер нескольких элементов в одном ряду.
+   Контракт: после установки обработчиков шлём родителю ready.
+   Приём sia-scene:values → props = values, scene = props.scene || {values: props}.
+   Дети описываются в props.items (или props.rows) массивом описаний и рисуются
+   нативно внутри этого iframe (без вложенных iframe). Значения детей по bind
+   берутся из scene.values[bind]. Кнопки шлют родителю sia-widget:action. */
 (function () {
-  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-  function pad(n) { return String(n).padStart(2, "0"); }
-  function fmtNum(v) { var n = parseFloat(String(v).replace(",", ".")); if (isNaN(n)) return String(v == null ? "" : v); return (n % 1 === 0) ? String(n) : n.toFixed(1); }
-  function numFor(d) {
-    if (d.value != null) { var n = parseFloat(d.value); if (!isNaN(n)) return n; }
-    if (d.tag) { var t = String(d.tag).toLowerCase();
-      if (/temp/.test(t)) return 22; if (/press|davl/.test(t)) return 6; if (/hum|vlazh/.test(t)) return 55;
-      if (/level/.test(t)) return 62; if (/load/.test(t)) return 47; if (/flow/.test(t)) return 12; if (/rpm/.test(t)) return 1450; }
-    var mn = (d.min != null ? d.min : 0), mx = (d.max != null ? d.max : 100); return Math.round((mn + mx) / 2);
-  }
-  function bitFor(d) { return d.on !== false; }
-  function nowStr(sec) { var d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()) + (sec ? (":" + pad(d.getSeconds())) : ""); }
+  "use strict";
 
-  var SEG_MAP = { "0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc", "7": "abc", "8": "abcdefg", "9": "abcdfg", "-": "g", " ": "", "_": "d", "E": "afged", "F": "afge", "H": "bcefg", "L": "def", "P": "abefg", "A": "abcefg", "r": "eg", "C": "adef", "U": "bcdef", "o": "cdeg" };
-  function segLit(ch) { var l = SEG_MAP[ch]; if (l === undefined) l = SEG_MAP[String(ch).toUpperCase()] || ""; return l; }
-  function segCellHtml(ch) { if (ch === ":") return '<div class="seg-digit seg-colon"></div>'; if (ch === ".") return '<div class="seg-digit seg-dot"></div>'; var lit = segLit(ch), bars = "";["a", "b", "c", "d", "e", "f", "g"].forEach(function (s) { bars += '<i class="seg-bar seg-' + s + (lit.indexOf(s) >= 0 ? " on" : "") + '"></i>'; }); return '<div class="seg-digit">' + bars + "</div>"; }
-  function segCellsHtml(str) { return String(str == null ? "" : str).split("").map(segCellHtml).join(""); }
-  function segDisplay(str) { return '<div class="seg-display">' + segCellsHtml(str) + "</div>"; }
-  function segWrap(d, inner, opts) { opts = opts || {}; var px = parseFloat(d.size); if (!(px > 0)) px = 46; px = Math.round(px); var h = Math.round(px * 1.7); var attrs = ""; if (opts.segclock) attrs += ' data-segclock="1" data-fmt="' + (opts.wsec ? "HH:MM:SS" : "HH:MM") + '"' + (opts.small ? ' data-small="1"' : ""); var cls = "seg-wrap" + (opts.blink ? " seg-blink" : ""); return '<div class="' + cls + '"' + attrs + ' style="--seg-color:' + esc(d.color || "#ffd166") + ";--seg-w:" + px + "px;--seg-h:" + h + 'px">' + inner + "</div>"; }
-  function clockParts(txt, small) { var p = String(txt).split(":"); var colon = '<span class="cln">:</span>'; var sec = (p[2] != null) ? (colon + '<span class="clk-s' + (small ? " small" : "") + '">' + esc(p[2]) + "</span>") : ""; return '<span class="clk-h">' + esc(p[0] || "") + "</span>" + colon + '<span class="clk-m">' + esc(p[1] || "") + "</span>" + sec; }
-  function fieldHtml(x, val) {
-    var t = x.type || "text"; var v = (val == null ? (x.value == null ? "" : x.value) : val);
-    if (t === "select") return '<select class="fld">' + (x.options || []).map(function (o) { return "<option" + ((o === v) ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select>";
-    if (t === "bool") return '<label class="switch"><input type="checkbox"' + ((v === true || v === "да" || v === 1 || v === "1") ? " checked" : "") + "><span></span></label>";
-    if (t === "number") return '<input class="fld" type="text" inputmode="decimal" value="' + esc(v) + '">';
-    return '<input class="fld" type="' + (x.secret ? "password" : "text") + '" placeholder="' + esc(x.placeholder || "") + '" value="' + esc(v) + '">';
-  }
+  // Должно совпадать с widget.json → params (проверяется smoke-тестом).
+  var DEFAULTS = {"items":[{"type":"button","title":"A1","action":"a1"},{"type":"button","title":"A2","action":"a2"}],"gap":10,"wrap":true,"justify":"start"};
+  var MAX_DEPTH = 4;
 
-  function inner(d) {
-    var t = d.type || "value";
-    if (t === "clock") { var f = String(d.format || "HH:MM:SS").toUpperCase(); var sec = (f.indexOf("SS") >= 0); return '<div class="clock">' + clockParts(nowStr(sec), false) + "</div>"; }
-    if (t === "segclock") { var sf = String(d.format || "HH:MM").toUpperCase(); var wsec = (sf.indexOf("SS") >= 0); var small = (d.seconds_small === true || d.small_seconds === true || d.sec_small === true || d.seconds === "small"); var blink = (d.blink === true || d.blink === 1 || d.colon_blink === true); var tnow = nowStr(wsec); var scInner = (!wsec) ? segDisplay(tnow) : (small ? (segDisplay(tnow.slice(0, 5)) + '<div class="seg-display seg-small">' + segCellsHtml(tnow.slice(6)) + "</div>") : ('<div class="seg-display">' + segCellsHtml(tnow.slice(0, 5)) + '<span class="seg-ss">' + segCellsHtml(tnow.slice(6)) + "</span></div>")); return segWrap(d, scInner, { segclock: true, wsec: wsec, small: small, blink: blink }); }
-    if (t === "segdigits") { var dg = parseInt(d.digits, 10); if (!(dg > 0)) dg = 4; var sv = String(Math.round(numFor(d))); while (sv.length < dg) sv = " " + sv; return segWrap(d, segDisplay(sv) + (d.unit ? ('<div class="seg-unit">' + esc(d.unit) + "</div>") : ""), {}); }
-    if (t === "pump") { var po = bitFor(d); return '<div class="act act-pump' + (po ? " on" : "") + '"><div class="volute"><div class="impeller"></div></div><div class="act-meta"><div class="act-st">' + (po ? "КАЧАЕТ" : "СТОП") + "</div></div></div>"; }
-    if (t === "valve") { var vo = bitFor(d); return '<div class="act act-valve' + (vo ? " on" : "") + '"><div class="bowtie"></div><div class="act-meta"><div class="act-st">' + (vo ? "ОТКРЫТ" : "ЗАКРЫТ") + "</div></div></div>"; }
-    if (t === "motor") { var mo = bitFor(d); return '<div class="act act-motor' + (mo ? " on" : "") + '"><div class="mbody"><div class="mfins"></div></div><div class="mshaft"></div><div class="mfan"></div><div class="act-meta"><div class="act-st">' + (mo ? "РАБОТА" : "СТОП") + "</div></div></div>"; }
-    if (t === "flow") { var fv = numFor(d), fon = (fv > 0); return '<div class="act act-flow' + (fon ? " on" : "") + '"><div class="fpipe"><div class="fstream"></div></div><div class="act-meta"><div class="act-val">' + esc(fmtNum(fv)) + (d.unit ? (" " + esc(d.unit)) : "") + "</div></div></div>"; }
-    if (t === "heater" || t === "relay") { var ho = bitFor(d); return '<div class="act act-heat' + (ho ? " on" : "") + '"><div class="heat-ico"><i></i><i></i><i></i></div><div class="act-meta"><div class="act-st">' + (ho ? "НАГРЕВ" : "ВЫКЛ") + "</div></div></div>"; }
-    if (t === "pressure") { var pv = numFor(d), pmin = (d.min != null ? d.min : 0), pmax = (d.max != null ? d.max : 10); var ppc = Math.max(0, Math.min(1, (pv - pmin) / ((pmax - pmin) || 1))); var pang = (-90 + ppc * 180).toFixed(1); return '<div class="act act-press"><div class="pgauge"><div class="pneedle" style="transform:translateX(-50%) rotate(' + pang + 'deg)"></div><div class="phub"></div></div><div class="act-meta"><div class="act-val">' + esc(fmtNum(pv)) + (d.unit ? (" " + esc(d.unit)) : " бар") + "</div></div></div>"; }
-    if (t === "temperature" || t === "thermo") { var tv = numFor(d), tmin = (d.min != null ? d.min : 0), tmax = (d.max != null ? d.max : 100); var tpc = Math.max(0.05, Math.min(1, (tv - tmin) / ((tmax - tmin) || 1))); return '<div class="act act-temp"><div class="thermo"><div class="merc" style="height:' + Math.round(tpc * 100) + '%"></div><div class="bulb"></div></div><div class="act-meta"><div class="act-val">' + esc(fmtNum(tv)) + (d.unit ? (" " + esc(d.unit)) : " °C") + "</div></div></div>"; }
-    if (t === "siren" || t === "buzzer") { var so = bitFor(d); return '<div class="act act-siren' + (so ? " on" : "") + '"><div class="siren"><i></i><i></i><i></i><span class="siren-core"></span></div><div class="act-meta"><div class="act-st">' + (so ? "СИРЕНА" : "ТИШИНА") + "</div></div></div>"; }
-    if (t === "status") { var stv = String(d.value || d.text || "РАБОТА"); var sl = stv.toLowerCase(); var scls = (/авар|тревог|ошибк|стоп/.test(sl)) ? " alarm" : (/предупр|вниман|ожидан|пауза/.test(sl)) ? " warn" : " ok"; return '<span class="chip' + scls + '">' + esc(stv) + "</span>"; }
-    if (t === "lamp") { var lon = (d.on !== false); return '<span class="lamp' + (lon ? " on" : "") + '" title="' + esc(d.title || "") + '"></span>'; }
-    if (t === "lamps") return '<span class="chip">● вкл</span>';
-    if (t === "button") return '<button class="opbtn">' + esc(String(d.title || d.uid || "").replace(/➕/g, "+")) + "</button>";
-    if (t === "estop") return '<button class="opbtn estop">' + esc(d.title || "⚠ АВАРИЙНЫЙ СТОП") + "</button>";
-    if (t === "gauge") {
-      var gmn = (d.min != null ? d.min : 0), gmx = (d.max != null ? d.max : 100); var gv = numFor(d); var gpc = Math.max(0, Math.min(1, (gv - gmn) / ((gmx - gmn) || 1)));
-      if (d.style === "needle" || d.style === "round") {
-        var gid = "g" + Math.floor(Math.random() * 1e6); var gdeg = (-90 + gpc * 180).toFixed(1); var warn = (d.warn != null ? d.warn : null), alarm = (d.alarm != null ? d.alarm : null); var col = (alarm != null && gv >= alarm) ? "#ef4444" : ((warn != null && gv >= warn) ? "#f59e0b" : "#22c55e");
-        return '<svg class="gauge" viewBox="0 0 200 132"><defs><linearGradient id="' + gid + '" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#22c55e"/><stop offset="60%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ef4444"/></linearGradient></defs><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#2b3d61" stroke-width="13" stroke-linecap="round"/><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="url(#' + gid + ')" stroke-width="11" stroke-linecap="round"/><line x1="100" y1="100" x2="100" y2="38" stroke="#eaf0ff" stroke-width="3" stroke-linecap="round" transform="rotate(' + gdeg + ' 100 100)"/><circle cx="100" cy="100" r="6" fill="#eaf0ff"/></svg><div class="val" style="color:' + col + '">' + esc(String(Math.round(gv))) + (d.unit ? (" " + esc(d.unit)) : "") + "</div>";
-      }
-      return '<div class="val">' + Math.round(gv) + (d.unit ? (" " + esc(d.unit)) : "") + '</div><div class="bar"><i style="width:' + Math.round(gpc * 100) + '%"></i></div>';
+  var root = document.getElementById("rowRoot");
+  var list = document.getElementById("items");
+  var emptyNode = document.getElementById("empty");
+  var embedded = !!(window.__siaEmbedded || window.parent !== window);
+  var current = null;
+  var previewing = false;
+  var lastSignature = null;
+
+  // ── общие помощники ────────────────────────────────────────────────────
+  function trim(v) { return v == null ? "" : String(v).trim(); }
+
+  function firstText(listOfValues) {
+    for (var i = 0; i < listOfValues.length; i++) {
+      var v = listOfValues[i];
+      if (v !== undefined && v !== null && String(v) !== "") { return String(v); }
     }
-    if (t === "bars") { var items = d.items || []; var mxv = Math.max.apply(null, items.map(function (i) { return parseFloat(i.value) || 0; }).concat([1])); return '<div class="bars">' + items.map(function (it) { var h = Math.round((parseFloat(it.value) || 0) / mxv * 100); return '<div class="bcol"><div class="bval">' + esc(String(it.value)) + '</div><div class="btrack"><div class="bfill" style="height:' + h + "%;background:" + (it.color || "#22c55e") + '"></div></div><div class="blab">' + esc(it.label || "") + "</div></div>"; }).join("") + "</div>"; }
-    if (t === "progress") { var pmn = (d.min != null ? d.min : 0), pmx = (d.max != null ? d.max : 100); var pv2 = numFor(d); var ppc = Math.max(0, Math.min(1, (pv2 - pmn) / ((pmx - pmn) || 1))); return '<div class="val">' + Math.round(ppc * 100) + ' %</div><div class="bar"><i style="width:' + Math.round(ppc * 100) + '%"></i></div>'; }
-    if (t === "level") { var lmn = (d.min != null ? d.min : 0), lmx = (d.max != null ? d.max : 100); var lv = numFor(d); var lpc = Math.max(0, Math.min(1, (lv - lmn) / ((lmx - lmn) || 1))); return '<div class="lvl"><div class="lvl-fill" style="height:' + Math.round(lpc * 100) + '%"></div></div><div class="val">' + esc(String(Math.round(lv))) + (d.unit ? (" " + esc(d.unit)) : "") + "</div>"; }
-    if (t === "switch") { var onb = (d.on !== false); return '<label class="switch"><input type="checkbox"' + (onb ? " checked" : "") + " disabled><span></span></label>"; }
-    if (t === "slider") { var smn = (d.min != null ? d.min : 0), smx = (d.max != null ? d.max : 100); return '<input class="svrange" type="range" min="' + smn + '" max="' + smx + '" value="' + Math.round(numFor(d)) + '" disabled><div class="val">' + Math.round(numFor(d)) + (d.unit ? (" " + esc(d.unit)) : "") + "</div>"; }
-    if (t === "trend") { var pts = []; for (var i2 = 0; i2 <= 24; i2++) { var yv = (Math.sin(i2 / 2.6) * 0.5 + 0.5); var y = (100 - Math.round(yv * 74) - 12); pts.push((i2 / 24 * 100).toFixed(1) + "," + y); } return '<svg class="trendsvg" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="' + pts.join(" ") + '" fill="none" stroke="#22c55e" stroke-width="2"/></svg>'; }
-    if (t === "alarm") { return '<span class="chip alarm">🔔 авария</span>'; }
-    if (t === "text") { return '<div class="textval">' + esc(d.text || d.value || d.title || "") + "</div>"; }
-    if (t === "input" || t === "select") return fieldHtml(d);
-    if (t === "form") { var fs = d.fields || [], html = "", i3 = 0; while (i3 < fs.length) { var a = fs[i3]; if (a.half && i3 + 1 < fs.length && fs[i3 + 1].half) { var b = fs[i3 + 1]; html += '<div class="frow2"><div class="fcell"><label class="fldl">' + esc(a.label || a.name || "") + "</label>" + fieldHtml(a, a.value) + '</div><div class="fcell"><label class="fldl">' + esc(b.label || b.name || "") + "</label>" + fieldHtml(b, b.value) + "</div></div>"; i3 += 2; } else { html += '<div class="frow"><label class="fldl">' + esc(a.label || a.name || "") + "</label>" + fieldHtml(a, a.value) + "</div>"; i3++; } } var sub = d.submit || {}; var acts = '<button class="opbtn">' + esc(sub.label || "Сохранить") + "</button>"; if (sub.cancel) { acts += '<button class="opbtn opbtn-2">' + esc(sub.cancel.label || "Отмена") + "</button>"; } return html + '<div class="formacts">' + acts + "</div>"; }
-    if (t === "steps") { var curN = (typeof d.current === "number") ? d.current : 2; var srows = (d.rows || []).map(function (r, i4) { var isCur = ((i4 + 1) === curN); var mark = (isCur ? "▶" : "•") + (i4 + 1); var status = r.status || (isCur ? "сейчас" : "ждёт"); return '<tr class="' + (isCur ? "cur" : "") + '"><td class="stp">' + esc(mark) + '</td><td class="stx"><div class="sname">' + esc(r.name || "") + "</div>" + (r.desc ? ('<div class="sdesc">' + esc(r.desc) + "</div>") : "") + '</td><td class="sts">' + esc(status) + "</td></tr>"; }).join(""); return '<table class="st steps"><thead><tr><th>Шаг</th><th>Что делаем</th><th>Статус</th></tr></thead><tbody>' + srows + "</tbody></table>"; }
-    if (t === "row") { var items2 = d.items || d.widgets || []; return '<div class="rowacts">' + items2.map(inner).join("") + "</div>"; }
-    if (t === "list") { var cols = d.columns || []; var head = cols.map(function (c) { return "<th>" + esc(typeof c === "object" ? c.label : c) + "</th>"; }).join("") + (d.rowActions ? "<th></th>" : ""); var body = (d.rows || [{ record: {} }]).map(function (r) { var cells = cols.map(function (c, i5) { var k = (typeof c === "object" && c.key) ? c.key : ("c" + i5); return "<td>" + esc((r.record && r.record[k] != null) ? r.record[k] : "") + "</td>"; }).join(""); var ra = (d.rowActions || []).map(function (a) { return '<button class="mini">' + esc(String(a.label || "").replace(/➕/g, "+")) + "</button>"; }).join(" "); return "<tr>" + cells + (d.rowActions ? '<td class="rowact">' + ra + "</td>" : "") + "</tr>"; }).join(""); var acts2 = (d.actions || []).map(function (a) { return '<button class="opbtn">' + esc(String(a.label || "").replace(/➕/g, "+")) + "</button>"; }).join(" "); return (acts2 ? '<div class="listacts">' + acts2 + "</div>" : "") + '<table class="st list"><thead><tr>' + head + "</tr></thead><tbody>" + body + "</tbody></table>"; }
-    return '<div class="val">' + esc(numFor(d)) + (d.unit ? (" " + esc(d.unit)) : "") + "</div>";
+    return "";
   }
 
-  function widget(d) {
-    if ((d.type || "") === "divider") return '<div class="div"></div>';
-    var cap = (((d.type || "") === "button") || ((d.type || "") === "estop")) ? "" : ('<div class="cap">' + esc(d.title || d.uid || "") + "</div>");
-    var wide = (d.wide === true) || (d.type === "list") || (d.type === "steps") || (d.type === "estop");
-    return '<div class="w' + (wide ? " wide" : "") + '">' + cap + inner(d) + "</div>";
+  function formatValue(v) {
+    if (v === undefined || v === null) { return ""; }
+    if (typeof v === "object") {
+      try { return JSON.stringify(v); } catch (e) { return String(v); }
+    }
+    if (typeof v === "boolean") { return v ? "да" : "нет"; }
+    return String(v);
   }
-  function page(d) {
-    return '<div class="preview" style="padding:14px;background:transparent;overflow:visible"><div class="op" style="min-height:0"><div class="wgrid">' + widget(d) + "</div></div></div>";
+
+  function numberText(v, decimals) {
+    if (decimals === undefined || decimals === null || decimals === "") { return formatValue(v); }
+    var n = typeof v === "number" ? v : parseFloat(String(v).replace(",", "."));
+    var d = Math.round(Number(decimals));
+    if (!isFinite(n) || !isFinite(d)) { return formatValue(v); }
+    d = Math.max(0, Math.min(4, d));
+    return n.toFixed(d).replace(".", ",");
   }
-  function wrap(d) {
-    return '<!doctype html><meta charset=utf-8><link rel="stylesheet" href="panel.css"><body style="margin:0;background:transparent">' + page(d) + "</body>";
+
+  function toNumber(v, fallback) {
+    var n = parseFloat(String(v == null ? "" : v).replace(",", "."));
+    return isFinite(n) ? n : fallback;
   }
-  window.WBox = { inner: inner, widget: widget, page: page, wrap: wrap };
+
+  function flag(v, fallback) {
+    if (v === undefined || v === null || v === "") { return fallback; }
+    if (v === true || v === 1) { return true; }
+    if (v === false || v === 0) { return false; }
+    var s = String(v).toLowerCase();
+    if (s === "0" || s === "false" || s === "no" || s === "off") { return false; }
+    if (s === "1" || s === "true" || s === "yes" || s === "on") { return true; }
+    return fallback;
+  }
+
+  function isOnValue(v) {
+    if (v === undefined || v === null) { return false; }
+    if (v === true || v === 1) { return true; }
+    if (v === false || v === 0) { return false; }
+    var s = String(v).trim().toLowerCase();
+    if (s === "" || s === "0" || s === "false" || s === "no" || s === "off" || s === "нет" || s === "выкл") { return false; }
+    return true;
+  }
+
+  var BOOLISH = /^(true|false|on|off|yes|no|1|0|вкл|выкл|да|нет)$/i;
+
+  var TONES = { normal: 1, muted: 1, accent: 1, ok: 1, warn: 1, bad: 1 };
+  var TONE_ALIASES = {
+    info: "accent", primary: "accent",
+    success: "ok", good: "ok",
+    warning: "warn",
+    error: "bad", alarm: "bad", danger: "bad",
+    secondary: "muted", dim: "muted"
+  };
+
+  function normTone(v) {
+    var t = trim(v).toLowerCase();
+    if (TONES[t]) { return t; }
+    if (TONE_ALIASES[t]) { return TONE_ALIASES[t]; }
+    return "normal";
+  }
+
+  function normJustify(v) {
+    var j = trim(v).toLowerCase();
+    if (j === "center") { return "center"; }
+    if (j === "end" || j === "right") { return "end"; }
+    if (j === "between" || j === "space-between") { return "between"; }
+    return "start";
+  }
+
+  function cssWidth(v, fallback) {
+    if (v === undefined || v === null || v === "") { return fallback; }
+    if (typeof v === "number") { return (isFinite(v) && v >= 0 ? v : 100) + "px"; }
+    var s = trim(v);
+    if (/^[0-9]+(\.[0-9]+)?$/.test(s)) { return s + "px"; }
+    if (/^[0-9]+(\.[0-9]+)?(px|%|em|rem|vw|vh|ch)$/i.test(s)) { return s; }
+    return fallback;
+  }
+
+  function cssColor(v, fallback) {
+    if (typeof v !== "string") { return fallback; }
+    var s = v.trim();
+    if (!s) { return fallback; }
+    try {
+      if (window.CSS && CSS.supports && !CSS.supports("color", s)) { return fallback; }
+    } catch (e) { /* невалидный цвет просто не применится браузером */ }
+    return s;
+  }
+
+  function el(tag, className) {
+    var node = document.createElement(tag);
+    if (className) { node.className = className; }
+    return node;
+  }
+
+  function putText(node, text) {
+    if (text === "") {
+      node.textContent = "—";
+      node.classList.add("ri-empty");
+    } else {
+      node.textContent = text;
+      node.classList.remove("ri-empty");
+    }
+  }
+
+  function putTone(node, tone) {
+    if (tone !== undefined && tone !== null && trim(tone) !== "") { node.setAttribute("data-tone", normTone(tone)); }
+  }
+
+  // ── данные ─────────────────────────────────────────────────────────────
+  function normalizeList(raw) {
+    if (raw === undefined || raw === null) { return []; }
+    if (typeof raw === "string") {
+      var s = raw.trim();
+      if (!s) { return []; }
+      try { raw = JSON.parse(s); } catch (e) { return []; }
+    }
+    return Array.isArray(raw) ? raw : [];
+  }
+
+  function itemsOf(source) {
+    if (!source || typeof source !== "object" || Array.isArray(source)) { return []; }
+    var raw = (source.items !== undefined && source.items !== null) ? source.items : source.rows;
+    return normalizeList(raw);
+  }
+
+  // Значение дочернего элемента: bind → scene.values[bind] (в live отсутствие
+  // значения даёт честное «—», в редакторе допускается демо из item.value).
+  function itemValue(item) {
+    var bind = trim(item.bind);
+    if (bind && current) {
+      var values = current.sceneValues || {};
+      if (Object.prototype.hasOwnProperty.call(values, bind)) {
+        var bound = values[bind];
+        if (bound !== undefined && bound !== null) { return { has: true, value: bound }; }
+      }
+      if (current.live) { return { has: false, value: undefined }; }
+    }
+    if (item.value !== undefined && item.value !== null) { return { has: true, value: item.value }; }
+    return { has: false, value: undefined };
+  }
+
+  function staticOrBoundText(item, keys) {
+    var r = itemValue(item);
+    if (r.has) {
+      var t = formatValue(r.value);
+      if (t !== "") { return t; }
+    }
+    if (current.live && trim(item.bind)) { return ""; }
+    var listOfValues = [];
+    for (var i = 0; i < keys.length; i++) { listOfValues.push(item[keys[i]]); }
+    return firstText(listOfValues);
+  }
+
+  // ── рендер дочерних элементов ──────────────────────────────────────────
+  function renderTextItem(item) {
+    var text = staticOrBoundText(item, ["text", "title", "label"]);
+    var node = el("span", "ri-text");
+    putText(node, text);
+    putTone(node, item.tone);
+    var size = trim(item.size).toLowerCase();
+    if (size === "sm" || size === "md" || size === "lg" || size === "xl") { node.setAttribute("data-size", size); }
+    return node;
+  }
+
+  function renderCardItem(item) {
+    var text = staticOrBoundText(item, ["text", "title", "label"]);
+    var node = el("span", "ri-card");
+    if (trim(item.orientation).toLowerCase() === "horizontal") { node.classList.add("ri-card-h"); }
+    putText(node, text);
+    putTone(node, item.tone);
+    return node;
+  }
+
+  function buildValueBlock(label, valueText, unit, tone) {
+    var box = el("span", "ri-value");
+    if (label) {
+      var cap = el("span", "ri-value-label");
+      cap.textContent = label;
+      box.appendChild(cap);
+    }
+    var main = el("span", "ri-value-main");
+    var val = el("span", "ri-value-text");
+    putText(val, valueText);
+    main.appendChild(val);
+    if (unit !== undefined && unit !== null && String(unit) !== "" && valueText !== "") {
+      var u = el("span", "ri-unit");
+      u.textContent = String(unit);
+      main.appendChild(u);
+    }
+    box.appendChild(main);
+    putTone(box, tone);
+    return box;
+  }
+
+  function renderValueItem(item) {
+    var r = itemValue(item);
+    var label = firstText([item.label, item.title, item.name]);
+    var text = "";
+    if (r.has) { text = numberText(r.value, item.decimals); }
+    else if (!(current.live && trim(item.bind))) { text = firstText([item.text]); }
+    return buildValueBlock(label, text, item.unit, item.tone);
+  }
+
+  function renderStatusItem(item) {
+    var r = itemValue(item);
+    var label = firstText([item.label, item.title]);
+    var stateText = "";
+    var on = false;
+    var hasValue = false;
+    if (r.has) {
+      var v = r.value;
+      hasValue = true;
+      if (typeof v === "boolean" || BOOLISH.test(String(v).trim())) {
+        on = isOnValue(v);
+        stateText = on ? (item.onText || "ВКЛ") : (item.offText || "ВЫКЛ");
+      } else {
+        stateText = formatValue(v);
+        on = String(v).trim() !== "";
+      }
+    } else if (!(current.live && trim(item.bind))) {
+      stateText = firstText([item.state, item.text]);
+      if (stateText) { hasValue = true; on = flag(item.on, isOnValue(stateText)); }
+    }
+    var node = el("span", "ri-status");
+    if (on) { node.classList.add("on"); }
+    putTone(node, item.tone);
+    var dot = el("i", "ri-dot");
+    dot.setAttribute("aria-hidden", "true");
+    node.appendChild(dot);
+    if (label) {
+      var cap = el("span", "ri-status-label");
+      cap.textContent = label;
+      node.appendChild(cap);
+    }
+    var state = el("span", "ri-status-text");
+    putText(state, hasValue ? stateText : "");
+    node.appendChild(state);
+    return node;
+  }
+
+  function renderButtonItem(item, index) {
+    var kind = trim(item.kind || item.variant || "").toLowerCase();
+    if (kind === "secondary") { kind = "ghost"; }
+    if (kind !== "danger" && kind !== "ghost") { kind = "primary"; }
+    var btn = el("button", "ri-btn ri-" + kind);
+    btn.type = "button";
+    btn.textContent = firstText([item.label, item.title, item.text]) || "Кнопка";
+    var action = trim(item.action) || "pulse";
+    var key = trim(item.targetKey || item.bind || item.key || "");
+    btn.setAttribute("data-action", action);
+    var disabled = flag(item.disabled, false);
+    if (!disabled && item.can && current) {
+      var canValue = (current.sceneValues || {})[item.can];
+      if (canValue !== undefined && canValue !== null) { disabled = !isOnValue(canValue); }
+    }
+    btn.disabled = disabled;
+    btn.addEventListener("click", function () {
+      if (btn.disabled) { return; }
+      try {
+        window.parent.postMessage({
+          source: "sia-widget",
+          type: "action",
+          action: action,
+          payload: { key: key }
+        }, "*");
+      } catch (e) {}
+    });
+    return btn;
+  }
+
+  function renderDividerItem(item) {
+    var node = el("span", "ri-divider");
+    var thickness = Math.max(1, Math.min(16, toNumber(item.thickness, 1)));
+    node.style.height = thickness + "px";
+    node.style.backgroundColor = cssColor(item.color, "#2b3d61");
+    if (item.width !== undefined && item.width !== null && item.width !== "") {
+      node.style.flex = "0 0 auto";
+      node.style.width = cssWidth(item.width, "100%");
+    }
+    return node;
+  }
+
+  function renderGenericItem(item) {
+    var r = itemValue(item);
+    var label = firstText([item.label, item.title, item.name]);
+    if (label || r.has) {
+      var text = r.has ? numberText(r.value, item.decimals) : "";
+      if (text === "" && !(current.live && trim(item.bind))) { text = firstText([item.text]); }
+      return buildValueBlock(label, text, item.unit, item.tone);
+    }
+    var node = el("span", "ri-json");
+    var shown = "";
+    try { shown = JSON.stringify(item); } catch (e) { shown = String(item); }
+    if (!shown) { shown = "{…}"; }
+    node.textContent = shown.length > 160 ? shown.slice(0, 157) + "…" : shown;
+    return node;
+  }
+
+  function appendChildren(container, items, depth) {
+    for (var i = 0; i < items.length; i++) {
+      var node = renderItem(items[i], i, depth);
+      if (node) { container.appendChild(node); }
+    }
+  }
+
+  function renderGroup(items, depth) {
+    var group = el("div", "ri-group");
+    appendChildren(group, items, depth);
+    return group;
+  }
+
+  function renderItem(raw, index, depth) {
+    if (raw === null || raw === undefined) { return null; }
+    if (typeof raw === "string" || typeof raw === "number" || typeof raw === "boolean") {
+      var simple = el("span", "ri-text");
+      putText(simple, formatValue(raw));
+      return simple;
+    }
+    if (Array.isArray(raw)) {
+      if (depth >= MAX_DEPTH) { return null; }
+      return renderGroup(raw, depth + 1);
+    }
+    if (typeof raw !== "object") { return null; }
+
+    var type = trim(raw.type).toLowerCase();
+    var node = null;
+    if (type === "text" || type === "label" || type === "title" || type === "caption") {
+      node = renderTextItem(raw);
+    } else if (type === "text_card" || type === "card" || type === "badge" || type === "pill") {
+      node = renderCardItem(raw);
+    } else if (type === "value" || type === "info_value" || type === "number" || type === "numeric") {
+      node = renderValueItem(raw);
+    } else if (type === "status" || type === "status_lamp" || type === "status_line" || type === "lamp" || type === "state") {
+      node = renderStatusItem(raw);
+    } else if (type === "button" || type === "action_button" || type === "btn") {
+      node = renderButtonItem(raw, index);
+    } else if (type === "divider" || type === "separator" || type === "hr") {
+      node = renderDividerItem(raw);
+    } else if (type === "row" || type === "group") {
+      if (depth >= MAX_DEPTH) { return null; }
+      node = renderGroup(itemsOf(raw), depth + 1);
+    } else {
+      node = renderGenericItem(raw);
+    }
+    if (node && type) { node.setAttribute("data-item-type", type); }
+    return node;
+  }
+
+  // ── сигнатура, чтобы не пересобирать DOM на каждый тик без изменений ───
+  function collectBinds(raw, out, depth) {
+    if (depth > 8 || raw === null || raw === undefined || typeof raw !== "object") { return; }
+    if (Array.isArray(raw)) {
+      for (var i = 0; i < raw.length; i++) { collectBinds(raw[i], out, depth + 1); }
+      return;
+    }
+    var b = trim(raw.bind);
+    if (b) { out.push(b); }
+    if (raw.items !== undefined) { collectBinds(normalizeList(raw.items), out, depth + 1); }
+    if (raw.rows !== undefined) { collectBinds(normalizeList(raw.rows), out, depth + 1); }
+  }
+
+  function makeSignature(props, items) {
+    var binds = [];
+    collectBinds(items, binds, 0);
+    var picked = {};
+    for (var i = 0; i < binds.length; i++) {
+      var k = binds[i];
+      picked[k] = current.sceneValues ? current.sceneValues[k] : undefined;
+    }
+    try {
+      return JSON.stringify({
+        live: current.live,
+        items: items,
+        gap: props.gap,
+        wrap: props.wrap,
+        justify: props.justify !== undefined ? props.justify : props.align,
+        picked: picked
+      });
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function render() {
+    if (!root || !list || !current) { return; }
+    var p = current.props || {};
+    var items = itemsOf({ items: p.items, rows: p.rows });
+    var sig = makeSignature(p, items);
+    var mustRebuild = (sig === null) || (sig !== lastSignature);
+    if (mustRebuild) {
+      var frag = document.createDocumentFragment();
+      var count = 0;
+      for (var i = 0; i < items.length; i++) {
+        var node = renderItem(items[i], i, 0);
+        if (node) { frag.appendChild(node); count++; }
+      }
+      while (list.firstChild) { list.removeChild(list.firstChild); }
+      list.appendChild(frag);
+      if (emptyNode) { emptyNode.hidden = count !== 0; }
+      root.setAttribute("data-state", count === 0 ? "empty" : "ready");
+      lastSignature = sig;
+    }
+    var gap = Math.max(0, Math.min(64, toNumber(p.gap, DEFAULTS.gap)));
+    list.style.gap = gap + "px";
+    root.setAttribute("data-wrap", flag(p.wrap, DEFAULTS.wrap) ? "true" : "false");
+    root.setAttribute("data-justify", normJustify(p.justify !== undefined ? p.justify : p.align));
+  }
+
+  window.addEventListener("message", function (event) {
+    var msg = event.data;
+    if (!msg || msg.source !== "sia-scene" || msg.type !== "values") { return; }
+    var raw = msg.values;
+    var props;
+    if (Array.isArray(raw)) { props = { items: raw }; }
+    else { props = (raw && typeof raw === "object") ? raw : {}; }
+    var hasScene = !!(props.scene && typeof props.scene === "object");
+    var scene = hasScene ? props.scene : { values: props };
+    var sceneValues = (scene.values && typeof scene.values === "object") ? scene.values : {};
+    current = { props: props, sceneValues: sceneValues, live: hasScene };
+    previewing = false;
+    render();
+  });
+
+  // ready — только после установки обработчика values.
+  try { window.parent.postMessage({ source: "sia-widget", type: "ready" }, "*"); } catch (e) {}
+
+  if (embedded) {
+    // До первого sia-scene:values ряд пустой и невидимый (data-state="pending").
+    return;
+  }
+
+  // Автономный предпросмотр widget.html: widget.json → params, затем query.
+  var query = new URLSearchParams(window.location.search || "");
+
+  function loadPreview(widget) {
+    var base = {};
+    for (var k in DEFAULTS) { if (Object.prototype.hasOwnProperty.call(DEFAULTS, k)) { base[k] = DEFAULTS[k]; } }
+    var params = (widget && (widget.params || widget.demo)) || {};
+    for (k in params) {
+      if (Object.prototype.hasOwnProperty.call(params, k) && params[k] !== undefined) { base[k] = params[k]; }
+    }
+    ["gap", "wrap", "justify"].forEach(function (key) {
+      if (query.get(key) != null) { base[key] = query.get(key); }
+    });
+    ["items", "rows"].forEach(function (key) {
+      if (query.get(key) != null) {
+        try { base[key] = JSON.parse(query.get(key)); } catch (e) { /* некорректный JSON в query игнорируем */ }
+      }
+    });
+    current = { props: base, sceneValues: base, live: false };
+    lastSignature = null;
+    render();
+  }
+
+  previewing = true;
+  loadPreview(null);
+  fetch("widget.json", { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (w) { if (previewing) { loadPreview(w); } })
+    .catch(function () { /* встроенные DEFAULTS уже показаны */ });
 })();
-
-;(function(){function run(){var el=document.getElementById('wb');if(!el)return;fetch('widget.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(w){var d=(w&&w.demo)?w.demo:{type:'text',text:(w&&w.name)||''};el.innerHTML=WBox.page(d);}).catch(function(){});}if(document.readyState!=='loading')run();else document.addEventListener('DOMContentLoaded',run);})();

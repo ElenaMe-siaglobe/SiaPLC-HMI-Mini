@@ -4,23 +4,37 @@
   "category": "Время, программы и этапы",
   "group": "Часы",
   "purpose": "Часы на панели оператора.",
-  "how": "Показывают время форматом HH:MM или HH:MM:SS.",
+  "how": "В live показывают время из scene.values[bind] (по умолчанию time), затем deviceTime/time. В редакторе и автономном demo — локальные часы. В live без валидного времени — «—».",
   "hint": "Поставь часы.",
-  "files": [
-    "widget.html",
-    "widget.js",
-    "widget.css"
-  ],
-  "demo": {
+  "version": "1.1.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "display": ["number", "text"],
+  "params": {
     "format": "HH:MM:SS",
     "title": "Время",
-    "type": "clock"
+    "bind": "time",
+    "card": true,
+    "background": true
   },
-  "display": [
-    "number",
-    "text"
+  "bindings": [
+    {"tag": "time", "direction": "read", "type": "text"}
   ],
+  "events": [],
+  "files": ["widget.html", "widget.js", "widget.css"],
+  "demo": {
+    "type": "clock",
+    "format": "HH:MM:SS",
+    "title": "Время",
+    "bind": "time",
+    "card": true,
+    "background": true
+  },
+  "sizes": {
+    "tablet": {"w": 4, "h": 2},
+    "phone": {"w": 4, "h": 2}
+  },
+  "minSize": {"w": 2, "h": 1},
+  "sizesVersion": 2,
   "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+  "company": "SiaGlobe · https://siaplc.ru"
 }

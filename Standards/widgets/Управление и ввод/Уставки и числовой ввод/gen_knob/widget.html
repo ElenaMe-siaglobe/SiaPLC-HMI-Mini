@@ -1,2 +1,29 @@
-<!-- SIA GLOBE © 2026 · Сайт: http://siaplc.ru · Разработчик: Elena Me, SiaGlobe · Лицензия: Free · MANIFEST-FOOTER-FREE -->
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="widget.css"></head><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0e1424"><div class="op" style="width:320px"><div class="wgrid" id="wb"></div></div><script src="widget.js"></script></body></html>
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-FREE -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Круглая ручка (регулятор)</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <div class="kn" id="root">
+    <div class="kn-title" id="title">—</div>
+    <div class="kn-dial" id="dial" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Регулятор">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <path class="kn-track" d="M27.47 92.53 A46 46 0 1 1 92.53 92.53"></path>
+        <path class="kn-fill" id="fill" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" d="M27.47 92.53 A46 46 0 1 1 92.53 92.53"></path>
+        <circle class="kn-hub" cx="60" cy="60" r="27"></circle>
+        <line class="kn-mark" id="mark" x1="60" y1="60" x2="60" y2="26" transform="rotate(-135 60 60)"></line>
+      </svg>
+      <div class="kn-read" aria-hidden="true">
+        <span class="kn-value" id="value">—</span>
+        <span class="kn-unit" id="unit"></span>
+      </div>
+    </div>
+  </div>
+  <script src="widget.js"></script>
+</body>
+</html>

@@ -3,10 +3,38 @@
 import { panel, getPage, getPages } from "./state.js";
 
 let navigateHandler = null;
+let liveSceneProvider = null;
 
 export function isEditMode() { return !!(panel.settings && panel.settings.editMode); }
 
 export function setNavigateHandler(fn) { navigateHandler = typeof fn === "function" ? fn : null; }
+
+export function setLiveSceneProvider(fn) { liveSceneProvider = typeof fn === "function" ? fn : null; }
+
+export function navigateToPage(pageId, message) {
+  const id = String(pageId == null ? "" : pageId).trim();
+  if (!id || !getPage(id) || !navigateHandler) return false;
+  navigateHandler(id, message);
+  return true;
+}
+
+/** action:"navigate" от виджета: ищем id существующей страницы в payload. */
+export function navigateWidgetAction(message, payload) {
+  if (!navigateHandler) return false;
+  const p = payload && typeof payload === "object" ? payload : {};
+  const candidates = [
+    p.page, p.pageId, p.targetPage, p.target, p.active, p.id,
+    p.key === "page" || p.key === "pageId" ? undefined : p.key,
+    p.value,
+    message && message.page, message && message.active,
+    p.key
+  ];
+  for (const candidate of candidates) {
+    if (typeof candidate !== "string" && typeof candidate !== "number") continue;
+    if (navigateToPage(candidate, message)) return true;
+  }
+  return false;
+}
 
 export function snapValue(value) {
   if (!panel.settings.snap) return value;
@@ -23,6 +51,10 @@ export function sendValuesToWidget(w, frameMap) {
     values.items = getPages().map(pg => pg.id + ":" + pg.name).join("|");
     values.active = panel.activePageId;
   }
+  // В живом режиме даже стартовый пакет при загрузке iframe несёт scene.
+  if (!isEditMode() && liveSceneProvider) {
+    values.scene = liveSceneProvider(w);
+  }
   iframe.contentWindow.postMessage({ source: "sia-scene", type: "values", values }, "*");
 }
 
@@ -33,7 +65,6 @@ export function setupRuntimeListeners() {
     if (msg.type !== "navigate") return;
 
     const id = String(msg.page || msg.active || "");
-    if (!id || !getPage(id) || !navigateHandler) return;
-    navigateHandler(id, msg);
+    navigateToPage(id, msg);
   });
 }
