@@ -530,6 +530,34 @@ export const WIDGET_TYPES = {
       { key: "title", label: "Заголовок", type: "text" }
     ]
   },
+  incubator: {
+    name: "Инкубатор",
+    dir: "widgets/incubator",
+    defaultSize: { w: 360, h: 220 },
+    defaultProps: { temp: 37.5, heat: 65, air: 40, light: true, target: 37.5 },
+    schema: [
+      { key: "target", label: "Целевая температура", type: "number", step: 0.1 },
+      { key: "temp", label: "Температура яйца", type: "number", step: 0.1 },
+      { key: "heat", label: "Нагрев, %", type: "number", min: 0, max: 100, step: 1 },
+      { key: "air", label: "Обдув, %", type: "number", min: 0, max: 100, step: 1 },
+      { key: "light", label: "Свет", type: "boolean" }
+    ]
+  },
+  "widget.logic.and": {
+    name: "И (AND) — гибрид",
+    dir: "widgets/widget.logic.and",
+    defaultSize: { w: 220, h: 160 },
+    defaultProps: { title: "И", variant: "text", in1: false, in2: false },
+    schema: [
+      { key: "title", label: "Заголовок", type: "text" },
+      { key: "variant", label: "Вид", type: "select", options: [
+        { value: "text", label: "С текстом" },
+        { value: "compact", label: "Компактный" }
+      ] },
+      { key: "in1", label: "Условие 1", type: "boolean" },
+      { key: "in2", label: "Условие 2", type: "boolean" }
+    ]
+  },
   nav_button: {
     name: "Кнопка перехода (иконка)",
     dir: "widgets/nav_button",
