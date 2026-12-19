@@ -1,7 +1,7 @@
 {
   "project_id": "SiaPLC-HMI-Mini",
   "tech_stack": "dotnet_avalonia",
-  "run": false,
+  "run": true,
   "working_dir": "{PROJECT_ROOT}",
   "environment": {
     "PATH_APPEND": [ "{TOOLS_ROOT}\\dotnet" ],
