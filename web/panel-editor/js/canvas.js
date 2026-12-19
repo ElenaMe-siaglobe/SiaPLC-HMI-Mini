@@ -80,8 +80,6 @@ export function applySettingsUI() {
   // держим выбранное значение в согласии с panel.mode.
   const presetSelect = document.getElementById("preset-select");
   if (presetSelect && panel.mode) presetSelect.value = panel.mode;
-  const autoSaveEl = document.getElementById("autosave-toggle");
-  if (autoSaveEl) autoSaveEl.checked = panel.settings.autoSave !== false;
   const clearBtn = document.getElementById("btn-clear");
   if (clearBtn) clearBtn.disabled = !isEditMode();
   Array.from(paletteEl.querySelectorAll("button.palette-item")).forEach((b) => { b.disabled = !isEditMode(); });
@@ -514,8 +512,8 @@ export function duplicateWidget(id) {
 // ── Палитра: категории-«папки» и метка «Стандарт» ───────────────────────
 // Виджеты одной простынёй — долго искать. Собираем их по смыслу, как блоки
 // в редакторе схем: шапка с треугольником и счётчиком, список внутри.
-// Раскрытые категории запоминаются в профиле WebView2.
-const PALETTE_GROUPS_KEY = "hmi-palette-groups";
+// При каждом запуске программы все категории СВЁРНУТЫ; пользователь раскрывает
+// нужную вручную в текущей сессии. Прошлое состояние не восстанавливаем.
 
 const PALETTE_GROUPS = [
   {
@@ -569,22 +567,6 @@ let paletteAddHandler = null;
 let paletteRendered = false;
 
 const expandedGroups = new Set();
-try {
-  const saved = JSON.parse(localStorage.getItem(PALETTE_GROUPS_KEY) || "null");
-  if (Array.isArray(saved) && saved.length) {
-    saved.forEach((name) => expandedGroups.add(String(name)));
-  } else {
-    PALETTE_GROUPS.slice(0, 2).forEach((group) => expandedGroups.add(group.title));
-  }
-} catch (_) {
-  PALETTE_GROUPS.slice(0, 2).forEach((group) => expandedGroups.add(group.title));
-}
-
-function saveExpandedGroups() {
-  try {
-    localStorage.setItem(PALETTE_GROUPS_KEY, JSON.stringify([...expandedGroups]));
-  } catch (_) { /* профиль недоступен — не критично */ }
-}
 
 function loadStandardWidgets() {
   fetch(STANDARD_URL, { cache: "no-store" })
@@ -658,7 +640,6 @@ export function renderPalette(onAdd) {
       if (tw) tw.textContent = isOpen ? "\u25BE" : "\u25B8";
       if (isOpen) expandedGroups.add(group.title);
       else expandedGroups.delete(group.title);
-      saveExpandedGroups();
     });
     section.appendChild(head);
 
@@ -673,7 +654,6 @@ export function renderPalette(onAdd) {
 export function setAllPaletteGroups(open) {
   expandedGroups.clear();
   if (open) paletteGroups().forEach((group) => expandedGroups.add(group.title));
-  saveExpandedGroups();
   renderPalette(paletteAddHandler);
 }
 

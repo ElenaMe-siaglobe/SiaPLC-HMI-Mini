@@ -7,16 +7,16 @@
     <RootNamespace>SiaPLC.HmiMini</RootNamespace>
     <AssemblyName>SiaPLC-HMI-Mini</AssemblyName>
     <Product>SiaPLC-HMI-Mini</Product>
-    <Authors>Elena Me (https://vk.com)</Authors>
+    <Authors>Elena Me (https://vk.ru/siaplc)</Authors>
     <Company>SiaGlobe (https://siaplc.ru)</Company>
-    <Copyright>SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.com · Лицензия: MIT</Copyright>
+    <Copyright>SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT</Copyright>
     <PackageProjectUrl>https://siaplc.ru</PackageProjectUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Description>SiaPLC-HMI-Mini — отдельный редактор панели оператора: panel.json и библиотека виджетов</Description>
     <FileDescription>SiaPLC-HMI-Mini — редактор панели оператора</FileDescription>
-    <Version>0.1.48</Version>
-    <FileVersion>0.1.48</FileVersion>
-    <AssemblyVersion>0.1.48</AssemblyVersion>
+    <Version>0.1.52</Version>
+    <FileVersion>0.1.52</FileVersion>
+    <AssemblyVersion>0.1.52</AssemblyVersion>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -49,8 +49,6 @@
   <ItemGroup>
     <None Include="web\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="Standards\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <!-- Справка — данные: свой help.json и картинки рядом с EXE, правятся без пересборки. -->
-    <None Include="Справка\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="config.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
@@ -58,8 +56,6 @@
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\PanelEditorApi.cs" Link="Linked\PanelEditorApi.cs" />
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\MiniApi.cs" Link="Linked\MiniApi.cs" />
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\Localization.cs" Link="Linked\Localization.cs" />
-    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\HelpCatalog.cs" Link="Linked\HelpCatalog.cs" />
-    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\HelpService.cs" Link="Linked\HelpService.cs" />
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\UiLocalizer.cs" Link="Linked\UiLocalizer.cs" />
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\UserStandart.cs" Link="Linked\UserStandart.cs" />
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Models\ThemeSpec.cs" Link="Linked\ThemeSpec.cs" />
@@ -74,7 +70,7 @@
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Views\SettingsWindow.cs" Link="Linked\SettingsWindow.cs" />
     <!-- Разворот окна до низа монитора — тот же код, что в FBD-Mini: своя копия разошлась бы. -->
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\WindowPlacement.cs" Link="Linked\WindowPlacement.cs" />
-    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Views\HelpWindow.cs" Link="Linked\HelpWindow.cs" />
+    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\AtlasLink.cs" Link="Linked\AtlasLink.cs" />
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Controls\WebView2Panel.cs" Link="Linked\WebView2Panel.cs" />
   </ItemGroup>
 

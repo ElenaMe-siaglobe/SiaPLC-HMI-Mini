@@ -4,9 +4,9 @@
 const params = new URLSearchParams(window.location.search || "");
 export const caseId = (params.get("case") || "").trim();
 
-let timer = 0;
 let webCubes = [];
 let savedLabel = "";
+let toastTimer = 0;
 
 /** Подпись последнего сохранения: «Сохранено ЧЧ:ММ» для полосы статуса. */
 export function getSavedLabel() {
@@ -18,15 +18,24 @@ export function getWebCubes() {
   return webCubes;
 }
 
-function statusEl() {
-  return document.getElementById("status-message");
-}
-
+/** Статус — только короткий всплывающий тост, без постоянной строки в панели. */
 export function setStatus(text, tone) {
-  const el = statusEl();
+  const el = document.getElementById("hmi-toast");
   if (!el) return;
+  clearTimeout(toastTimer);
+  if (!text) {
+    el.hidden = true;
+    el.textContent = "";
+    el.className = "hmi-toast";
+    return;
+  }
   el.textContent = text;
-  el.className = "status-message" + (tone ? " " + tone : "");
+  el.className = "hmi-toast" + (tone ? " " + tone : "");
+  el.hidden = false;
+  toastTimer = setTimeout(() => {
+    el.hidden = true;
+    el.textContent = "";
+  }, tone === "bad" ? 5000 : 2400);
 }
 
 function shortTime() {
@@ -120,27 +129,14 @@ async function post(data) {
     setFileInfo({ relative: answer.relative, file: answer.file, exists: true, savedAt: answer.savedAt });
     return true;
   } catch (e) {
-    setStatus("Нет связи с программой", "bad");
-    return false;
+      setStatus("Не удалось сохранить: программа не отвечает", "bad");
+      return false;
   }
 }
 
 /** Сохранить сразу: кнопка «Сохранить» и закрытие вкладки. */
 export function saveNow(data) {
-  clearTimeout(timer);
-  timer = 0;
   return post(data);
-}
-
-/** Автосохранение: одна запись через 700 мс после последней правки. */
-export function queueSave(data) {
-  if (!caseId) return;
-  clearTimeout(timer);
-  setStatus("Есть изменения…", "");
-  timer = setTimeout(() => {
-    timer = 0;
-    post(data);
-  }, 700);
 }
 
 /** Панель проекта или шаблон {format, name} для нового проекта. */
@@ -155,13 +151,13 @@ export async function loadPanel() {
       cache: "no-store"
     });
     if (!response.ok) {
-      setStatus("Панель не загружена: " + response.status, "bad");
+      setStatus("Не удалось загрузить панель: код " + response.status, "bad");
       return null;
     }
 
     return await response.json();
   } catch (e) {
-    setStatus("Нет связи с программой", "bad");
+    setStatus("Не удалось загрузить панель: программа не отвечает", "bad");
     return null;
   }
 }

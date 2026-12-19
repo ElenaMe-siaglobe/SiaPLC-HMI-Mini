@@ -11,10 +11,6 @@ function applyTheme(id) {
   return theme;
 }
 
-function getThemeSelect() {
-  return document.getElementById("theme-select");
-}
-
 async function fetchTheme() {
   try {
     const response = await fetch("/api/theme", { cache: "no-store" });
@@ -26,33 +22,9 @@ async function fetchTheme() {
   }
 }
 
-async function saveTheme(id) {
-  try {
-    const response = await fetch("/api/theme?code=" + encodeURIComponent(id), { cache: "no-store" });
-    if (!response.ok) return null;
-    const data = await response.json();
-    return data && data.ok && THEMES.includes(data.theme) ? data.theme : null;
-  } catch (_) {
-    return null;
-  }
-}
-
 export async function initHmiTheme() {
-  const select = getThemeSelect();
-  let current = applyTheme(await fetchTheme());
-  if (select) {
-    select.value = current;
-    select.addEventListener("change", async () => {
-      const previous = current;
-      const next = await saveTheme(select.value);
-      if (next) {
-        current = applyTheme(next);
-        select.value = current;
-      } else {
-        select.value = previous;
-      }
-    });
-  }
+  // Тему выбирает нативный ComboBox в шапке; он присылает id через ExecuteScriptAsync.
+  applyTheme(await fetchTheme());
 }
 
 export function initBetaNotice() {

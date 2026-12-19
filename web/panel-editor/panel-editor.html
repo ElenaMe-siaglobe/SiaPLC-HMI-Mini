@@ -10,14 +10,16 @@
   <link rel="stylesheet" href="editor.css">
   <link rel="stylesheet" href="themes.css">
   <script src="js/error-report.js"></script>
+  <script src="lang/current.js"></script>
+  <script src="i18n.js"></script>
 </head>
 <body>
   <div class="warn-banner" id="file-warning">
     Файл открыт локально (file://). Для загрузки виджетов из <code>widgets/*</code> запустите веб-сервер в папке проекта (например, <code>python -m http.server</code>) и откройте страницу по http://.
   </div>
 
-  <!-- Панель 1: три зоны — инструменты слева, «Вписать в окно» и масштаб
-       ровно по центру, страницы проекта справа. -->
+  <!-- Панель 2: инструменты слева, «Вписать в окно»/масштаб в центре,
+       выбор экрана справа. Страницы живут отдельной третьей панелью ниже. -->
   <div class="toolbar toolbar-commands" role="toolbar" aria-label="Команды редактирования">
     <div class="tool-zone tool-left" id="tool-actions">
       <button class="btn icon" id="btn-undo" type="button" title="Отменить действие (Ctrl+Z)" aria-label="Отменить действие" disabled>↶</button>
@@ -32,20 +34,14 @@
         <span class="zoom-label" id="zoom-label" title="Текущий масштаб холста">100%</span>
         <button class="btn icon sm" id="zoom-in" type="button" title="Увеличить (Ctrl + колесо мыши)">+</button>
       </div>
-      <button class="btn" id="btn-more-settings" type="button" title="Доп. настройки холста" aria-expanded="false" aria-controls="settings-pop">Доп. настройки</button>
     </div>
 
-    <!-- Страницы: выбор активной и действия с ней. Место рассчитано на 5+ вкладок. -->
+    <!-- Экран планшета/панели: выбор пресета перенесён со строки сообщений. -->
     <div class="tool-zone tool-right">
-      <div class="page-panel" id="page-panel" aria-label="Страницы панели">
-        <span class="pagebar-title">Страницы:</span>
-        <button class="page-arrow" id="page-prev" type="button" title="Предыдущие страницы" aria-label="Предыдущие страницы" disabled>‹</button>
-        <div class="page-tabs" id="page-tabs" aria-label="Страницы панели"></div>
-        <button class="page-arrow" id="page-next" type="button" title="Следующие страницы" aria-label="Следующие страницы" disabled>›</button>
-        <button class="btn small" id="page-add" type="button" title="Добавить страницу">+ Страница</button>
-        <button class="btn small" id="page-rename" type="button" title="Переименовать текущую страницу">Переименовать</button>
-        <button class="btn small danger" id="page-delete" type="button" title="Удалить текущую страницу">Удалить</button>
-      </div>
+      <label class="preset-wrap" title="Экран панели">
+        <span class="preset-label">Экран:</span>
+        <select id="preset-select" class="preset-select" aria-label="Экран панели" title="Экран панели"></select>
+      </label>
     </div>
   </div>
 
@@ -70,35 +66,17 @@
     </div>
   </div>
 
-  <!-- Панель 2: слева просторные сообщения, справа выбор экрана. -->
-  <div class="toolbar toolbar-canvas" role="toolbar" aria-label="Параметры холста">
-    <div class="tool-messages" role="status" aria-live="polite">
-      <span class="tool-messages-label">Сообщения:</span>
-      <span class="status-message" id="status-message">Готово к работе</span>
+  <!-- Панель 3: ТОЛЬКО страницы — переключение, создание, переименование, удаление. -->
+  <div class="toolbar toolbar-pages" role="toolbar" aria-label="Страницы панели">
+    <div class="page-panel" id="page-panel" aria-label="Страницы панели">
+      <span class="pagebar-title">Страницы:</span>
+      <button class="page-arrow" id="page-prev" type="button" title="Предыдущие страницы" aria-label="Предыдущие страницы" disabled>‹</button>
+      <div class="page-tabs" id="page-tabs" aria-label="Страницы панели"></div>
+      <button class="page-arrow" id="page-next" type="button" title="Следующие страницы" aria-label="Следующие страницы" disabled>›</button>
+      <button class="btn small" id="page-add" type="button" title="Добавить страницу">+ Страница</button>
+      <button class="btn small" id="page-rename" type="button" title="Переименовать текущую страницу">Переименовать</button>
+      <button class="btn small danger" id="page-delete" type="button" title="Удалить текущую страницу">Удалить</button>
     </div>
-
-    <div class="tool-right">
-      <label class="theme-wrap" title="Тема оформления">
-        <span class="theme-label">Тема:</span>
-        <select id="theme-select" class="theme-select" aria-label="Тема оформления" title="Тема оформления">
-          <option value="qubit-11">QUBIT-11</option>
-          <option value="luma-1">LUMA-1</option>
-          <option value="vectra-9">VECTRA-9</option>
-          <option value="kiber-7">KIBER-7</option>
-        </select>
-      </label>
-      <label class="preset-wrap" title="Экран панели">
-        <span class="preset-label">Экран:</span>
-        <select id="preset-select" class="preset-select" aria-label="Экран панели" title="Экран панели"></select>
-      </label>
-    </div>
-  </div>
-
-  <!-- Тонкая полоса состояния: путь к файлу слева, компактный бейдж сохранения справа. -->
-  <div class="status-strip">
-    <span class="status-label">Панель:</span>
-    <span class="file-path" id="file-path" title="Полный путь к panel.json">—</span>
-    <span class="save-state" id="save-state" title="Сохранение панели в проект">—</span>
   </div>
 
   <div class="workspace">
@@ -130,6 +108,15 @@
       <div id="inspector"></div>
     </aside>
   </div>
+
+  <!-- Нижняя полоса состояния: путь к panel.json и бейдж сохранения — прямо над
+       нативным статус-баром окна. Верхние панели больше не занимает. -->
+  <div class="status-strip">
+    <span class="status-label">Панель:</span>
+    <span class="file-path" id="file-path" title="Полный путь к panel.json">—</span>
+    <span class="save-state" id="save-state" title="Сохранение панели в проект">—</span>
+  </div>
+  <div class="hmi-toast" id="hmi-toast" role="status" aria-live="polite" hidden></div>
 
   <!-- Служебная кнопка: кнопка «Сохранить» в шапке окна зовёт её через API программы. -->
   <button id="btn-save" type="button" hidden>Сохранить</button>

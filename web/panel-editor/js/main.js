@@ -198,22 +198,17 @@ function loadFromObject(obj) {
 }
 
 // UI events
-// Экран выбирается выпадающим списком из справочника пресетов: рядом со
-// списком живёт масштаб холста. Смена экрана — режим просмотра, а не правка
-// панели: если несохранённых правок нет, выбор сразу уходит в проект.
+// Экран выбирается выпадающим списком из справочника пресетов. Выбор меняет
+// разметку, но НЕ пишет panel.json: сохраняет только явная команда.
 const presetSelect = document.getElementById("preset-select");
 if (presetSelect) {
   presetSelect.addEventListener("change", () => {
     const next = presetSelect.value;
     if (!next || next === panel.mode) return;
-    const clean = !isPanelDirty();
     panel.mode = next;
     applyModeChange();
-    if (clean) {
-      api.saveNow(serializePanel()).then((ok) => { if (ok !== false) markPanelSaved(); });
-    } else {
-      savePanel();
-    }
+    // Только локальный черновик/история и пометка «не сохранено».
+    savePanel();
   });
 }
 
@@ -497,26 +492,31 @@ const moreSettingsBtn = document.getElementById("btn-more-settings");
 const settingsPop = document.getElementById("settings-pop");
 
 function placeSettingsPop() {
-  if (!moreSettingsBtn || !settingsPop) return;
-  const rect = moreSettingsBtn.getBoundingClientRect();
+  if (!settingsPop) return;
   const width = settingsPop.offsetWidth || 286;
-  const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
+  const rect = moreSettingsBtn ? moreSettingsBtn.getBoundingClientRect() : null;
+  const desiredLeft = rect ? rect.left : window.innerWidth - width - 12;
+  const left = Math.max(12, Math.min(desiredLeft, window.innerWidth - width - 12));
   settingsPop.style.left = left + "px";
-  settingsPop.style.top = (rect.bottom + 8) + "px";
+  settingsPop.style.top = (rect ? rect.bottom + 8 : 8) + "px";
 }
 
 function setSettingsOpen(open) {
-  if (!moreSettingsBtn || !settingsPop) return;
+  if (!settingsPop) return;
   if (open) {
     placeSettingsPop();
     settingsPop.hidden = false;
   } else {
     settingsPop.hidden = true;
   }
-  moreSettingsBtn.setAttribute("aria-expanded", open ? "true" : "false");
-  moreSettingsBtn.classList.toggle("active", open);
+  if (moreSettingsBtn) {
+    moreSettingsBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    moreSettingsBtn.classList.toggle("active", open);
+  }
 }
 
+// Кнопка «Доп. настройки» теперь в нативной шапке окна: она зовёт этот вход.
+window.__hmiToggleMoreSettings = () => setSettingsOpen(settingsPop ? settingsPop.hidden : false);
 moreSettingsBtn?.addEventListener("click", (event) => {
   event.stopPropagation();
   setSettingsOpen(settingsPop ? settingsPop.hidden : false);

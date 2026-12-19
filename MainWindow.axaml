@@ -20,6 +20,15 @@
     <Style Selector="TextBlock">
       <Setter Property="Foreground" Value="{DynamicResource KitPanelText}" />
     </Style>
+    <Style Selector="ComboBox.tool">
+      <Setter Property="Background" Value="{DynamicResource ThInputBgBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ThTextBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ThLineStrongBrush}" />
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="MinWidth" Value="86" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Padding" Value="8,2" />
+    </Style>
     <!-- Кнопки шапки — на тех же ресурсах FBD-темы, что и в SiaPLC-FBD-Mini. -->
     <Style Selector="Button.panelbar">
       <Setter Property="Background" Value="Transparent" />

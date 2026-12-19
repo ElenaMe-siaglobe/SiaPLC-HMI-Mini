@@ -23,9 +23,6 @@ namespace SiaPLC.HmiMini;
 /// </summary>
 public partial class MainWindow : ChromeWindow
 {
-    private const string SiteUrl = "https://siaplc.ru";
-    private const string AuthorUrl = "https://vk.com";
-
     private readonly string _root = AppContext.BaseDirectory;
     private readonly string _projectsDir;
     private readonly int _port;
@@ -36,12 +33,19 @@ public partial class MainWindow : ChromeWindow
 
     private TextBlock _brandText = null!;
     private TextBlock _roleText = null!;
+    private Button? _saveButton;
+    private Button? _reloadButton;
+    private Button? _settingsButton;
+    private Button? _helpButton;
     private Button? _bottomButton;
+    private Button? _moreSettingsButton;
+    private ComboBox? _themeBox;
+    private bool _suppressThemeEvent;
+    private int _atlasPort = 48812;
     private bool _toBottom;
     private Size _launchSize;
     private PixelPoint _launchPosition;
     private WindowPlacement.Bounds? _launchOuter;
-    private SiaPLC.FbdMini.Views.HelpWindow? _helpWindow;
     private readonly Dictionary<string, Button> _langButtons = new(StringComparer.Ordinal);
     private static readonly Dictionary<string, Bitmap?> FlagCache = new();
 
@@ -53,6 +57,7 @@ public partial class MainWindow : ChromeWindow
         _port = config["port"]?.GetValue<int>() ?? 48902;
         _projectsDir = ResolveProjectsDir(config["projectsDir"]?.GetValue<string>());
         _case = config["case"]?.GetValue<string>()?.Trim() ?? string.Empty;
+        _atlasPort = config["atlas_port"]?.GetValue<int>() ?? 48812;
         _themeId = HmiThemeCatalog.Find(config["theme"]?.GetValue<string>()).Id;
 
         // Из SiaPLC-FBD-Mini панель открывается с --case <id>: показываем именно её.
@@ -219,7 +224,7 @@ public partial class MainWindow : ChromeWindow
         // Роль программы в шапке: имя и назначение читаются одной строкой.
         _roleText = new TextBlock
         {
-            Text = "· Редактор интерфейса HMI",
+            Text = "· " + Loc.T("Редактор интерфейса HMI"),
             FontSize = 13,
             FontWeight = FontWeight.Medium,
             Foreground = Brushes.White,
@@ -239,19 +244,85 @@ public partial class MainWindow : ChromeWindow
             Spacing = 6,
             VerticalAlignment = VerticalAlignment.Center
         };
-        rightBar.Children.Add(PanelButton("Сохранить", "Сохранить панель в проект (Ctrl+S)", SavePanel, bold: true));
-        rightBar.Children.Add(PanelButton("Обновить", "Перечитать панель из проекта", ReloadEditor));
+        _saveButton = PanelButton(Loc.T("Сохранить"), Loc.T("Сохранить панель в проект (Ctrl+S)"), SavePanel, bold: true);
+        rightBar.Children.Add(_saveButton);
+        _reloadButton = PanelButton(Loc.T("Обновить"), Loc.T("Перечитать панель из проекта"), ReloadEditor);
+        rightBar.Children.Add(_reloadButton);
         // Развернуть окно до низа монитора (поверх панели задач) — та же кнопка и то же
         // поведение, что в FBD-Mini: стрелки стоят рядом с языками, перед настройками.
         _bottomButton = PanelButton("\uE740", "Развернуть на весь экран (поверх панели задач)",
             ToggleBottomEdge, icon: true);
         rightBar.Children.Add(_bottomButton);
         BuildLanguageSwitcher(rightBar);
-        rightBar.Children.Add(HelpButton("Справка по редактору интерфейса (F1)", ShowHelp));
-        rightBar.Children.Add(PanelButton("\uE713", "Настройки", ShowSettings, icon: true));
+        BuildThemePicker(rightBar);
+        _moreSettingsButton = PanelButton(Loc.T("Доп. настройки"), Loc.T("Доп. настройки холста"), ToggleMoreSettings);
+        rightBar.Children.Add(_moreSettingsButton);
+        _helpButton = HelpButton(Loc.T("Открыть SiaPLC-Atlas в браузере — локальный адрес этой сети (F1)"), OpenAtlasInBrowser);
+        rightBar.Children.Add(_helpButton);
+        _settingsButton = PanelButton("\uE713", Loc.T("Настройки"), ShowSettings, icon: true);
+        rightBar.Children.Add(_settingsButton);
         HeaderRight = rightBar;
 
         BuildChrome();
+        RefreshNativeLanguage();
+        KeyDown += (_, e) =>
+        {
+            if (e.Key == Avalonia.Input.Key.F1)
+            {
+                e.Handled = true;
+                OpenAtlasInBrowser();
+            }
+        };
+    }
+
+    // ── выбор темы в нативной шапке — сразу справа от флагов ──────────────
+    private void BuildThemePicker(StackPanel host)
+    {
+        var names = ThemeManager.Themes.Select(t => t.DisplayName).ToList();
+        _themeBox = new ComboBox
+        {
+            MinWidth = 116,
+            MaxWidth = 136,
+            Height = 30,
+            FontSize = 12.5,
+            Classes = { "tool" },
+            ItemsSource = names,
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+        };
+        _themeBox.SelectionChanged += (_, _) =>
+        {
+            if (_suppressThemeEvent || _themeBox is null) return;
+            int index = _themeBox.SelectedIndex;
+            if (index < 0 || index >= ThemeManager.Themes.Count) return;
+            ApplyHmiTheme(ThemeManager.Themes[index].Id);
+        };
+        ToolTip.SetTip(_themeBox, "Тема оформления");
+        Avalonia.Automation.AutomationProperties.SetAutomationId(_themeBox, "ThemePicker");
+        Avalonia.Automation.AutomationProperties.SetName(_themeBox, "Тема");
+        host.Children.Add(_themeBox);
+        RefreshThemePicker();
+    }
+
+    private void RefreshThemePicker()
+    {
+        if (_themeBox is null) return;
+        _suppressThemeEvent = true;
+        try
+        {
+            var current = ThemeManager.Current;
+            _themeBox.SelectedIndex = Math.Max(0, ThemeManager.Themes.ToList().FindIndex(t => t.Id == current.Id));
+        }
+        finally { _suppressThemeEvent = false; }
+    }
+
+    private async void ToggleMoreSettings()
+    {
+        try
+        {
+            if (WebHost is not null && WebHost.IsReady)
+                await WebHost.ExecuteScriptAsync("window.__hmiToggleMoreSettings&&window.__hmiToggleMoreSettings()");
+        }
+        catch (Exception ex) { Log("доп. настройки: " + ex.Message); }
     }
 
     // ── разворот окна до низа монитора ─────────────────────────────────────
@@ -301,7 +372,7 @@ public partial class MainWindow : ChromeWindow
 
                 _toBottom = true;
                 _bottomButton.Content = "\uE73F";
-                ToolTip.SetTip(_bottomButton, "Вернуть стартовый размер окна");
+                ToolTip.SetTip(_bottomButton, Loc.T("Вернуть стартовый размер окна"));
                 Log("окно: развёрнуто на весь экран " + area.Width + "x" + area.Height + " px");
             }
             else
@@ -342,7 +413,7 @@ public partial class MainWindow : ChromeWindow
         if (_bottomButton is not null)
         {
             _bottomButton.Content = "\uE740";
-            ToolTip.SetTip(_bottomButton, "Развернуть на весь экран (поверх панели задач)");
+            ToolTip.SetTip(_bottomButton, Loc.T("Развернуть на весь экран (поверх панели задач)"));
         }
     }
 
@@ -398,6 +469,7 @@ public partial class MainWindow : ChromeWindow
     {
         var theme = HmiThemeCatalog.Find(id);
         _themeId = theme.Id;
+        RefreshThemePicker();
         if (ThemeManager.Has(theme.Id))
         {
             // Один источник палитры — web/themes/*.json из FBD-Mini.
@@ -548,9 +620,22 @@ public partial class MainWindow : ChromeWindow
 
         Loc.SetLanguage(_root, code);
         RefreshLanguageButtons();
+        RefreshNativeLanguage();
         ReloadEditor();
         FooterStatus.Text = "язык интерфейса: " + NativeLanguage(code);
         Log("язык: " + code);
+    }
+
+    private void RefreshNativeLanguage()
+    {
+        if (_roleText is not null) _roleText.Text = "· " + Loc.T("Редактор интерфейса HMI");
+        if (_saveButton is not null) { _saveButton.Content = Loc.T("Сохранить"); ToolTip.SetTip(_saveButton, Loc.T("Сохранить панель в проект (Ctrl+S)")); }
+        if (_reloadButton is not null) { _reloadButton.Content = Loc.T("Обновить"); ToolTip.SetTip(_reloadButton, Loc.T("Перечитать панель из проекта")); }
+        if (_moreSettingsButton is not null) { _moreSettingsButton.Content = Loc.T("Доп. настройки"); ToolTip.SetTip(_moreSettingsButton, Loc.T("Доп. настройки холста")); }
+        if (_helpButton is not null) ToolTip.SetTip(_helpButton, Loc.T("Открыть SiaPLC-Atlas в браузере — локальный адрес этой сети (F1)"));
+        if (_settingsButton is not null) ToolTip.SetTip(_settingsButton, Loc.T("Настройки"));
+        if (_themeBox is not null) ToolTip.SetTip(_themeBox, Loc.T("Тема оформления"));
+        if (_bottomButton is not null) ToolTip.SetTip(_bottomButton, Loc.T(_toBottom ? "Вернуть стартовый размер окна" : "Развернуть на весь экран (поверх панели задач)"));
     }
 
     private static string NativeLanguage(string code) => code switch
@@ -659,19 +744,20 @@ public partial class MainWindow : ChromeWindow
         FooterProject.Flyout = BuildProjectMenu();
         ToolTip.SetTip(FooterProject, "Проекты: выбрать, открыть папку");
 
-        void Text(string value) => FooterCenter.Children.Add(new TextBlock
+        void Text(string value, bool bold = false) => FooterCenter.Children.Add(new TextBlock
         {
             Text = value,
             FontSize = 12,
+            FontWeight = bold ? FontWeight.Bold : FontWeight.Normal,
             Foreground = ThemeManager.Br("ThTextBrush"),
             VerticalAlignment = VerticalAlignment.Center
         });
 
-        void Link(string url)
+        void Link(string caption, string url)
         {
             var link = new Button
             {
-                Content = url,
+                Content = caption,
                 FontSize = 12,
                 Padding = new Thickness(0),
                 Background = Brushes.Transparent,
@@ -696,9 +782,11 @@ public partial class MainWindow : ChromeWindow
         }
 
         // Центр подвала — сведения о лицензии и авторе, стоят ровно по центру окна.
-        Text("SiaGlobe © 2026 · Сайт: ");
-        Link(SiteUrl);
-        Text(" · Разработчик: Elena Me · Лицензия: MIT");
+        Text("SiaGlobe © 2026", bold: true);
+        Link("Сайт: " + AppConfig.SiteUrl, AppConfig.SiteUrl);
+        Text("Разработчик: Elena Me");
+        Link(AppConfig.AuthorUrl, AppConfig.AuthorUrl);
+        Text("Лицензия: MIT");
 
         BuildStampText.Text = AppConfig.Version + "+" + CurrentBuildMode + " · " + DateTime.Now.ToString("HH:mm");
     }
@@ -809,47 +897,31 @@ public partial class MainWindow : ChromeWindow
         }
     }
 
-    /// <summary>
-    /// Справка редактора интерфейса: своя папка «Справка» рядом с EXE со своим
-    /// help.json — про панель, пресеты, привязки и файлы виджетов.
-    /// </summary>
-    private void ShowHelp()
+    /// <summary>Кнопка «?» и F1: открыть живой SiaPLC-Atlas в браузере по LAN-IP, как в FBD.</summary>
+    private async void OpenAtlasInBrowser()
     {
         try
         {
-            var window = EnsureHelpWindow();
-            if (window.IsVisible)
+            var url = await AtlasLink.ResolveAsync(_atlasPort);
+            if (string.IsNullOrWhiteSpace(url))
             {
-                window.Activate();
+                FooterStatus.Text = "SiaPLC-Atlas не запущен — запустите локальный атлас";
+                Log("атлас: не отвечает на 127.0.0.1:" + _atlasPort);
                 return;
             }
-
-            window.Show();
-            FooterStatus.Text = "справка открыта";
-            Log("справка: открыта");
+            if (!AtlasLink.TryOpenInBrowser(url, out var error))
+            {
+                FooterStatus.Text = "Не удалось открыть браузер для SiaPLC-Atlas";
+                Log("атлас: браузер не открылся — " + error);
+                return;
+            }
+            FooterStatus.Text = "SiaPLC-Atlas открыт в браузере";
         }
         catch (Exception ex)
         {
-            FooterStatus.Text = "справка не открылась";
-            Log("справка: " + ex.Message);
+            FooterStatus.Text = "Не удалось открыть SiaPLC-Atlas";
+            Log("атлас: " + ex.Message);
         }
-    }
-
-    private SiaPLC.FbdMini.Views.HelpWindow EnsureHelpWindow()
-    {
-        if (_helpWindow is not null)
-        {
-            return _helpWindow;
-        }
-
-        var document = HelpCatalog.Load(_root);
-        _helpWindow = new SiaPLC.FbdMini.Views.HelpWindow(document, _root);
-        _helpWindow.Dismissed += () => Dispatcher.UIThread.Post(() =>
-        {
-            FooterStatus.Text = "справка закрыта";
-            Log("справка: закрыта");
-        });
-        return _helpWindow;
     }
 
     private void OpenFolder()

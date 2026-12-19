@@ -562,7 +562,7 @@ export function defaultPanel() {
     format: FORMAT,
     name: "Панель оператора",
     mode: defaultMode(),
-    settings: { grid: true, snap: true, gridSize: 10, editMode: true, autoSave: false },
+    settings: { grid: true, snap: true, gridSize: 10, editMode: true },
     activePageId: "status",
     pageOrder: ["status"],
     pages: {
@@ -646,7 +646,6 @@ function normalizeSettings(input, base) {
   s.grid = !!s.grid;
   s.snap = !!s.snap;
   s.editMode = s.editMode !== false;
-  s.autoSave = s.autoSave !== false;
   return s;
 }
 
@@ -983,9 +982,6 @@ export function ensureValidSettings() {
   if (typeof panel.settings.grid !== "boolean") panel.settings.grid = true;
   if (typeof panel.settings.snap !== "boolean") panel.settings.snap = true;
   if (typeof panel.settings.editMode !== "boolean") panel.settings.editMode = true;
-  if (typeof panel.settings.autoSave !== "boolean") panel.settings.autoSave = false;
-  // Автосохранение отключено всегда: панель пишется в проект только по команде.
-  panel.settings.autoSave = false;
   panel.settings.gridSize = Math.max(2, Math.min(100, Math.round(num(panel.settings.gridSize, 10))));
   if (!panel.pages || typeof panel.pages !== "object" || !Array.isArray(panel.pageOrder) || !panel.pageOrder.length) {
     const base = defaultPanel();

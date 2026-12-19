@@ -171,7 +171,7 @@
   --fit-glow: rgba(47, 128, 237, .30);
 }
 
-html[data-hmi-theme] .toolbar-canvas { background: var(--panel-alt); }
+html[data-hmi-theme] .toolbar-pages { background: var(--panel-alt); }
 html[data-hmi-theme] .btn,
 html[data-hmi-theme] .page-arrow,
 html[data-hmi-theme] .step-input,
@@ -215,6 +215,9 @@ html[data-hmi-theme] .save-state.bad { color: var(--bad); border-color: var(--ba
 html[data-hmi-theme] .status-message { color: var(--text-2); }
 html[data-hmi-theme] .status-message.ok { color: var(--ok); }
 html[data-hmi-theme] .status-message.bad { color: var(--bad); }
+html[data-hmi-theme] .hmi-toast { background: var(--panel); border-color: var(--line, var(--border-soft)); color: var(--text); }
+html[data-hmi-theme] .hmi-toast.ok { border-color: var(--ok-line, var(--ok)); color: var(--ok); }
+html[data-hmi-theme] .hmi-toast.bad { border-color: var(--bad-line, var(--bad)); color: var(--bad); }
 html[data-hmi-theme] .warn-banner { background: var(--bad-soft); color: var(--bad); border-color: var(--bad-line); }
 html[data-hmi-theme] .sidebar-right,
 html[data-hmi-theme] .palette-bar { background: var(--panel-alt); }
@@ -345,19 +348,15 @@ body.beta-open { overflow: hidden; }
   .toolbar-commands { flex-wrap: wrap; row-gap: 6px; }
   .toolbar-commands .tool-left { order: 1; }
   .toolbar-commands .tool-center { position: static; transform: none; order: 2; flex: 1 1 auto; margin-left: 0; justify-content: center; }
-  .toolbar-commands .tool-right { order: 3; flex: 1 1 100%; min-width: 0; margin-left: 0; justify-content: flex-start; }
-  .toolbar-commands .page-panel { flex: 1 1 auto; min-width: 0; margin-left: 0; }
-  .toolbar-commands .page-tabs { flex: 1 1 auto; min-width: 40px; }
+  .toolbar-commands .tool-right { order: 3; flex: 0 0 auto; min-width: 0; margin-left: auto; justify-content: flex-end; }
 }
 @media (max-width: 1180px) {
   .toolbar { padding-left: 6px; padding-right: 6px; }
-  .toolbar-canvas { flex-wrap: wrap; row-gap: 5px; }
-  .toolbar-canvas .tool-right { flex: 1 1 auto; margin-left: auto; justify-content: flex-end; flex-wrap: wrap; }
   .workspace { grid-template-columns: minmax(190px, 215px) minmax(0, 1fr) minmax(235px, 260px); }
   .sidebar-right, .palette-bar { padding: 8px; }
 }
 @media (max-width: 1040px) {
   .workspace { grid-template-columns: minmax(175px, 195px) minmax(0, 1fr) minmax(215px, 235px); }
   .toolbar-commands .tool-center { flex-wrap: wrap; }
-  .toolbar-canvas .tool-right { margin-left: 0; justify-content: flex-start; }
+  .toolbar-commands .tool-right { margin-left: auto; }
 }

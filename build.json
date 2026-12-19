@@ -1,7 +1,7 @@
 {
   "project_id": "SiaPLC-HMI-Mini",
   "tech_stack": "dotnet_avalonia",
-  "run": true,
+  "run": false,
   "working_dir": "{PROJECT_ROOT}",
   "environment": {
     "PATH_APPEND": [ "{TOOLS_ROOT}\\dotnet" ],
@@ -18,7 +18,7 @@
       "build_dir": "{PROJECT_ROOT}\\publish-debug"
     }
   },
-  "artifacts": [ "SiaPLC-HMI-Mini.exe", "av_libglesv2.dll", "libHarfBuzzSharp.dll", "libSkiaSharp.dll", "WebView2Loader.dll", "web", "Standards", "Справка" ],
+  "artifacts": [ "SiaPLC-HMI-Mini.exe", "av_libglesv2.dll", "libHarfBuzzSharp.dll", "libSkiaSharp.dll", "WebView2Loader.dll", "web", "Standards" ],
   "allow": [ "*.txt" ],
   "create_zip": true
 }
