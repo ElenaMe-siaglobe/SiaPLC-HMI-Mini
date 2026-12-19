@@ -1,0 +1,81 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-FREE -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Инкубатор</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <div class="inc-card" id="card">
+    <div class="inc-body">
+      <svg class="inc-svg" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <linearGradient id="eggGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff7ed"/>
+            <stop offset="70%" stop-color="#fde68a"/>
+            <stop offset="100%" stop-color="#fbbf24"/>
+          </linearGradient>
+          <radialGradient id="heatGrad" cx="50%" cy="100%" r="70%">
+            <stop offset="0%" stop-color="#f97316" stop-opacity=".9"/>
+            <stop offset="60%" stop-color="#f97316" stop-opacity=".25"/>
+            <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <rect class="inc-chamber" x="6" y="6" width="308" height="168" rx="14"/>
+
+        <!-- НАГРЕВ -->
+        <rect class="heat-glow" id="heatGlow" x="40" y="118" width="200" height="52" rx="20"/>
+        <g id="heatLines" class="heat-lines">
+          <path d="M 40 150 Q 35 135 40 120" fill="none"/>
+          <path d="M 60 152 Q 55 137 60 122" fill="none"/>
+          <path d="M 80 153 Q 75 138 80 123" fill="none"/>
+        </g>
+        <text class="inc-val heat" x="50" y="100">
+          <tspan id="heatVal">65</tspan><tspan class="unit"> %</tspan>
+        </text>
+
+        <!-- ЯЙЦО -->
+        <ellipse class="egg-shadow" cx="160" cy="150" rx="34" ry="6"/>
+        <path class="egg-shell" d="M160 55 C 200 55 220 105 220 130 C 220 152 195 165 160 165 C 125 165 100 152 100 130 C 100 105 120 55 160 55 Z"/>
+        <text class="egg-temp-text" id="eggTemp" x="160" y="125">37,5</text>
+        <text class="egg-temp-unit" x="160" y="140">°C</text>
+
+        <!-- ВЕНТИЛЯТОР -->
+        <g transform="translate(262,60)">
+          <circle class="fan-ring" cx="0" cy="0" r="22"/>
+          <g class="fan-blades" id="fanBlades">
+            <path d="M 0 0 L -14 -8 Q -18 0 -14 8 Z" fill="#38bdf8"/>
+            <path d="M 0 0 L 14 -8 Q 18 0 14 8 Z" fill="#38bdf8"/>
+            <path d="M 0 0 L -8 14 Q 0 18 8 14 Z" fill="#38bdf8"/>
+            <path d="M 0 0 L -8 -14 Q 0 -18 8 -14 Z" fill="#38bdf8"/>
+            <circle class="fan-hub" cx="0" cy="0" r="4"/>
+          </g>
+          <g class="fan-air" id="fanAir">
+            <path d="M -30 0 L -22 0" fill="none"/>
+            <path d="M -32 -6 L -24 -6" fill="none"/>
+            <path d="M -32 6 L -24 6" fill="none"/>
+          </g>
+          <text class="inc-val air" x="0" y="45">
+            <tspan id="airVal">40</tspan><tspan class="unit"> %</tspan>
+          </text>
+        </g>
+
+        <!-- ЛАМПА -->
+        <g transform="translate(160,20)">
+          <circle class="lamp" id="lamp" cx="0" cy="0" r="7"/>
+          <g class="lamp-rays" id="lampRays">
+            <path d="M 0 12 L 0 20" fill="none"/>
+            <path d="M -10 10 L -16 16" fill="none"/>
+            <path d="M 10 10 L 16 16" fill="none"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <script src="widget.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-HMI-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<chrome:ChromeWindow xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:chrome="using:SiaChromeKit"
+        xmlns:ctl="using:SiaPLC.FbdMini.Controls"
+        x:Class="SiaPLC.HmiMini.MainWindow"
+        Title="SiaPLC-HMI-Mini"
+        Width="1500" Height="950"
+        MinWidth="1000" MinHeight="650"
+        WindowStartupLocation="CenterScreen"
+        Background="#070B14"
+        FontSize="14"
+        FontFamily="Segoe UI">
+
+  <Window.Resources>
+    <SolidColorBrush x:Key="KitPanelText">#FFFFFF</SolidColorBrush>
+  </Window.Resources>
+
+  <Window.Styles>
+    <Style Selector="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource KitPanelText}" />
+    </Style>
+    <!-- Кнопки панели кита: текст контрастен фону панели (белый на тёмной, тёмный на светлой). -->
+    <Style Selector="Button.panelbar">
+      <Setter Property="Background" Value="#22FFFFFF" />
+      <Setter Property="Foreground" Value="{DynamicResource KitPanelText}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.panelbar:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#3DFFFFFF" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource KitPanelText}" />
+    </Style>
+    <Style Selector="Button.panelbar:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="#55FFFFFF" />
+    </Style>
+    <Style Selector="Button.panelbar /template/ ContentPresenter">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource KitPanelText}" />
+    </Style>
+  </Window.Styles>
+
+  <chrome:ChromeWindow.Body>
+    <Grid RowDefinitions="*,Auto">
+
+      <!-- Редактор панели: страница /panel-editor/ на локальном API программы. -->
+      <ctl:WebView2Panel Grid.Row="0" x:Name="WebHost" UserDataName="HmiMini" />
+
+      <!-- Подвал окна: проект слева, лицензия строго по центру, версия справа.
+           Колонки *,Auto,* держат центр посередине окна при любой ширине. -->
+      <Border Grid.Row="1" x:Name="StatusFooter" Height="30" Background="#060C15"
+              BorderBrush="#22314D" BorderThickness="0,1,0,0">
+        <Grid ColumnDefinitions="*,Auto,*" Margin="10,0">
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10"
+                      VerticalAlignment="Center" HorizontalAlignment="Left">
+            <Button x:Name="FooterProject" FontSize="12" Padding="0" Height="22"
+                    Background="Transparent" BorderThickness="0" Foreground="#8FA1C2"
+                    Cursor="Hand" VerticalAlignment="Center" />
+            <TextBlock x:Name="FooterStatus" FontSize="12"
+                       Foreground="#8FA1C2" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" MaxWidth="280" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" x:Name="FooterCenter" Orientation="Horizontal"
+                      Spacing="4" VerticalAlignment="Center" Margin="12,0"
+                      HorizontalAlignment="Center" />
+          <TextBlock Grid.Column="2" x:Name="BuildStampText" FontFamily="Consolas"
+                     FontWeight="SemiBold" Foreground="#E8EEFB" FontSize="13"
+                     HorizontalAlignment="Right" VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" />
+        </Grid>
+      </Border>
+
+    </Grid>
+  </chrome:ChromeWindow.Body>
+</chrome:ChromeWindow>

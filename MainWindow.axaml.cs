@@ -1,0 +1,1201 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-HMI-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+using System.Diagnostics;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Threading;
+using SiaChromeKit;
+using SiaPLC.FbdMini;
+using SiaPLC.FbdMini.Services;
+using SiaSettingsKit;
+
+namespace SiaPLC.HmiMini;
+
+/// <summary>
+/// Отдельный редактор панели оператора: своя панель окна (SiaChromeKit),
+/// страница /panel-editor/ в WebView2 и локальный API.
+/// Проекты общие с SiaPLC-FBD-Mini — панель и схема лежат в одной папке проекта.
+/// </summary>
+public partial class MainWindow : ChromeWindow
+{
+    private const string SiteUrl = "https://siaplc.ru";
+    private const string AuthorUrl = "https://vk.com";
+
+    private readonly string _root = AppContext.BaseDirectory;
+    private readonly string _projectsDir;
+    private readonly int _port;
+    private string _case = string.Empty;
+    private string _themeId = HmiThemeCatalog.Default.Id;
+    private MiniApi? _server;
+    private PanelEditorApi? _panelApi;
+
+    private TextBlock _brandText = null!;
+    private TextBlock _roleText = null!;
+    private Button? _bottomButton;
+    private bool _toBottom;
+    private Size _launchSize;
+    private PixelPoint _launchPosition;
+    private WindowPlacement.Bounds? _launchOuter;
+    private SiaPLC.FbdMini.Views.HelpWindow? _helpWindow;
+    private readonly Dictionary<string, Button> _langButtons = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, Bitmap?> FlagCache = new();
+
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        var config = ReadConfig();
+        _port = config["port"]?.GetValue<int>() ?? 48902;
+        _projectsDir = ResolveProjectsDir(config["projectsDir"]?.GetValue<string>());
+        _case = config["case"]?.GetValue<string>()?.Trim() ?? string.Empty;
+        _themeId = HmiThemeCatalog.Find(config["theme"]?.GetValue<string>()).Id;
+
+        // Из SiaPLC-FBD-Mini панель открывается с --case <id>: показываем именно её.
+        var argv = Environment.GetCommandLineArgs();
+        for (var i = 0; i + 1 < argv.Length; i++)
+        {
+            if (argv[i].Equals("--case", StringComparison.OrdinalIgnoreCase))
+            {
+                _case = argv[i + 1].Trim();
+            }
+        }
+
+        Loc.Init(_root);
+        ConfigurePanel();
+        ApplyKitLook(SettingsKit.Current);
+        BuildFooter();
+        ApplyHmiTheme(_themeId);
+
+        // Окно не должно вылезать за рабочий стол: на 1366×768 или при
+        // масштабе 125% стартовые 1500×950 оказывались шире/выше экрана.
+        FitLaunchToWorkArea();
+
+        // Стартовые размер и положение — их и возвращает кнопка «на весь экран».
+        // Запоминаем сразу, до открытия окна: после разворота этих значений уже нет.
+        _launchSize = new Size(Width, Height);
+        _launchPosition = Position;
+        Opened += (_, _) =>
+        {
+            var handle = TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
+            if (handle != IntPtr.Zero)
+            {
+                _launchOuter = WindowPlacement.Outer(handle);
+            }
+        };
+
+        _panelApi = new PanelEditorApi(_root, _projectsDir, () => _case, Log);
+        StartServer();
+        LoadProjects();
+
+        WebHost.Ready += (_, _) =>
+        {
+            FooterStatus.Text = "страница редактора готова";
+            Log("страница редактора готова: " + _case);
+        };
+        WebHost.Failed += (_, message) =>
+        {
+            FooterStatus.Text = "страница не открылась";
+            Log("страница не открылась: " + message);
+        };
+        WebHost.Source = EditorUrl(_case);
+
+        Log("старт: порт " + _port + ", проекты " + _projectsDir + ", кейс " + (_case.Length == 0 ? "—" : _case));
+    }
+
+    /// <summary>
+    /// Подогнать стартовое окно под рабочую область монитора с запасом на рамку.
+    /// Размеры считаем в DIP (Avalonia), рабочий стол Windows возвращает пиксели.
+    /// </summary>
+    private void FitLaunchToWorkArea()
+    {
+        try
+        {
+            var screen = Screens.Primary ?? Screens.All.FirstOrDefault();
+            if (screen is null)
+            {
+                return;
+            }
+
+            var scale = screen.Scaling > 0 ? screen.Scaling : RenderScaling;
+            if (!(scale > 0))
+            {
+                scale = 1;
+            }
+
+            var area = screen.WorkingArea;
+            var maxWidth = Math.Max(720, area.Width / scale - 32);
+            var maxHeight = Math.Max(500, area.Height / scale - 40);
+            MinWidth = Math.Min(MinWidth, maxWidth);
+            MinHeight = Math.Min(MinHeight, maxHeight);
+            Width = Math.Min(Width, maxWidth);
+            Height = Math.Min(Height, maxHeight);
+
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            var outerWidth = (int)Math.Ceiling(Width * scale);
+            var outerHeight = (int)Math.Ceiling(Height * scale);
+            Position = new PixelPoint(
+                area.X + Math.Max(0, (area.Width - outerWidth) / 2),
+                area.Y + Math.Max(0, (area.Height - outerHeight) / 2));
+        }
+        catch (Exception ex)
+        {
+            Log("окно: подгонка под экран не удалась — " + ex.Message);
+        }
+    }
+
+    // ── панель окна ────────────────────────────────────────────────────────
+    private void ConfigurePanel()
+    {
+        ChromeOptions.Title = "SiaPLC-HMI-Mini";
+        ChromeOptions.Subtitle = "редактор панели оператора";
+        ChromeOptions.PanelHeight = 46;
+        ChromeOptions.SetButtons();
+
+        var kit = SettingsKit.Load(_root);
+        SettingsKit.ApplyToWindow(this, kit);
+        ApplyKitLook(kit);
+        SettingsKit.Changed += ui => Dispatcher.UIThread.Post(() =>
+        {
+            try
+            {
+                SettingsKit.ApplyToWindow(this, ui);
+                ApplyKitLook(ui);
+            }
+            catch (Exception ex)
+            {
+                Log("кит настроек: " + ex.Message);
+            }
+        });
+        SettingsUpdated += ui => Dispatcher.UIThread.Post(() => ApplyKitLook(ui));
+
+        // Слева: значок «S», имя программы и роль. Текущий проект живёт в подвале,
+        // в синей панели его название больше не дублируется.
+        var leftBar = new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,*"),
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            Margin = new Thickness(6, 0, 0, 0)
+        };
+
+        var icon = new Border
+        {
+            Width = 24,
+            Height = 24,
+            CornerRadius = new CornerRadius(12),
+            Background = Brush.Parse("#E8EFFB"),
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, 8, 0),
+            Child = new TextBlock
+            {
+                Text = "S",
+                FontSize = 15,
+                FontWeight = FontWeight.Black,
+                Foreground = Brush.Parse("#173D6E"),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            }
+        };
+        leftBar.Children.Add(icon);
+
+        _brandText = new TextBlock
+        {
+            Text = "SiaPLC-HMI-Mini",
+            FontSize = 15,
+            FontWeight = FontWeight.Bold,
+            Foreground = Brushes.White,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, 10, 0)
+        };
+        Grid.SetColumn(_brandText, 1);
+        leftBar.Children.Add(_brandText);
+
+        // Роль программы в шапке: имя и назначение читаются одной строкой.
+        _roleText = new TextBlock
+        {
+            Text = "· Редактор интерфейса HMI",
+            FontSize = 13,
+            FontWeight = FontWeight.Medium,
+            Foreground = Brushes.White,
+            Opacity = 0.78,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, 12, 0)
+        };
+        Grid.SetColumn(_roleText, 2);
+        leftBar.Children.Add(_roleText);
+
+        HeaderLeft = leftBar;
+
+        // Справа: действия панели, языки и настройки. Кнопки окна рисует кит.
+        var rightBar = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 6,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        rightBar.Children.Add(PanelButton("Сохранить", "Сохранить панель в проект (Ctrl+S)", SavePanel, bold: true));
+        rightBar.Children.Add(PanelButton("Обновить", "Перечитать панель из проекта", ReloadEditor));
+        // Развернуть окно до низа монитора (поверх панели задач) — та же кнопка и то же
+        // поведение, что в FBD-Mini: стрелки стоят рядом с языками, перед настройками.
+        _bottomButton = PanelButton("\uE740", "Развернуть на весь экран (поверх панели задач)",
+            ToggleBottomEdge, icon: true);
+        rightBar.Children.Add(_bottomButton);
+        BuildLanguageSwitcher(rightBar);
+        rightBar.Children.Add(HelpButton("Справка по редактору интерфейса (F1)", ShowHelp));
+        rightBar.Children.Add(PanelButton("\uE713", "Настройки", ShowSettings, icon: true));
+        HeaderRight = rightBar;
+
+        BuildChrome();
+    }
+
+    // ── разворот окна до низа монитора ─────────────────────────────────────
+    /// <summary>
+    /// Развернуть окно на весь монитор, перекрыв панель задач, и вернуть стартовый размер.
+    /// Поведение то же, что в SiaPLC-FBD-Mini: панель задач всегда поверх обычных окон,
+    /// поэтому в этом режиме окно становится Topmost, а кнопка стрелок возвращает
+    /// размер и положение, с которыми программа запускалась.
+    /// </summary>
+    private void ToggleBottomEdge()
+    {
+        if (_bottomButton is null)
+        {
+            return;
+        }
+
+        try
+        {
+            if (!_toBottom)
+            {
+                var screen = Screens.ScreenFromWindow(this) ?? Screens.Primary ?? Screens.All.FirstOrDefault();
+                if (screen is null)
+                {
+                    FooterStatus.Text = "не вижу монитор — не могу развернуть окно";
+                    return;
+                }
+
+                var handle = TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
+                var scale = RenderScaling > 0 ? RenderScaling : 1;
+                var area = screen.Bounds;
+
+                if (WindowState != WindowState.Normal)
+                {
+                    WindowState = WindowState.Normal;
+                }
+
+                Width = Math.Max(MinWidth, area.Width / scale);
+                Height = Math.Max(MinHeight, area.Height / scale);
+                Position = new PixelPoint(area.X, area.Y);
+                Topmost = true;
+
+                if (handle != IntPtr.Zero)
+                {
+                    WindowPlacement.CoverClient(handle,
+                        new WindowPlacement.Bounds(area.X, area.Y, area.Width, area.Height));
+                }
+
+                _toBottom = true;
+                _bottomButton.Content = "\uE73F";
+                ToolTip.SetTip(_bottomButton, "Вернуть стартовый размер окна");
+                Log("окно: развёрнуто на весь экран " + area.Width + "x" + area.Height + " px");
+            }
+            else
+            {
+                RestoreLaunchGeometry();
+                Log("окно: вернулось к стартовому размеру");
+            }
+        }
+        catch (Exception ex)
+        {
+            Log("окно: не удалось изменить размер — " + ex.Message);
+        }
+    }
+
+    /// <summary>Вернуть окно к стартовым размеру и положению и снять Topmost.</summary>
+    private void RestoreLaunchGeometry()
+    {
+        Topmost = false;
+        if (WindowState != WindowState.Normal)
+        {
+            WindowState = WindowState.Normal;
+        }
+
+        if (_launchSize.Width > 0 && _launchSize.Height > 0)
+        {
+            Width = _launchSize.Width;
+            Height = _launchSize.Height;
+            Position = _launchPosition;
+        }
+
+        var handle = TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
+        if (handle != IntPtr.Zero && _launchOuter is { } launch)
+        {
+            WindowPlacement.RestoreOuter(handle, launch);
+        }
+
+        _toBottom = false;
+        if (_bottomButton is not null)
+        {
+            _bottomButton.Content = "\uE740";
+            ToolTip.SetTip(_bottomButton, "Развернуть на весь экран (поверх панели задач)");
+        }
+    }
+
+    /// <summary>
+    /// Кнопка разворота кита меняет состояние окна. Наш режим от этого не ломается:
+    /// Topmost снимаем (развёрнутое окно живёт обычной жизнью), а стрелки остаются
+    /// в состоянии «вернуть стартовый размер».
+    /// </summary>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        if (change.Property == WindowStateProperty && _toBottom && WindowState != WindowState.Normal)
+        {
+            Topmost = false;
+        }
+    }
+
+    private void ApplyKitLook(UiSettings ui)
+    {
+        var font = ui.FontSize > 4 ? ui.FontSize : 14;
+        FontSize = font;
+        var zoom = ui.Zoom > 0 ? ui.Zoom : 1.0;
+        if (WebHost is not null)
+        {
+            WebHost.ZoomFactor = zoom;
+        }
+
+        // Текст и значки шапки живут на фоне панели: на светлой панели они тёмные,
+        // на тёмной — светлые. Иначе «Светлая» тема даёт белое на белом.
+        var panelColor = SettingsKit.Brush(ui.PanelBackgroundColor, "#3568B0").Color;
+        var panelText = new SolidColorBrush(SettingsKit.ContrastFor(panelColor));
+        Resources["KitPanelText"] = panelText;
+        Resources["KitButtonText"] = SettingsKit.Brush(ui.ButtonTextColor, "#FFFFFF");
+        if (_brandText is not null)
+        {
+            _brandText.Foreground = panelText;
+        }
+
+        if (_roleText is not null)
+        {
+            _roleText.Foreground = panelText;
+        }
+    }
+
+    /// <summary>
+    /// Тема HMI — одна палитра на всё: шапка и подвал окна, холст, палитра
+    /// виджетов, инспектор, поля, журналы и диалоги. Цвета кладём в общий
+    /// SiaSettingsKit, чтобы нативная шапка перекрасилась тем же пресетом;
+    /// выбранный id храним в config.json и отдаём web-части через /api/theme.
+    /// </summary>
+    private void ApplyHmiTheme(string id)
+    {
+        var theme = HmiThemeCatalog.Find(id);
+        _themeId = theme.Id;
+        var ui = SettingsKit.Current;
+        ui.BackgroundColor = theme.Background;
+        ui.PanelBackgroundColor = theme.Panel;
+        ui.ButtonColor = theme.Button;
+        ui.ButtonTextColor = theme.ButtonText;
+        ui.TextColor = theme.Text;
+        ui.HeadingColor = theme.Heading;
+        ui.MutedTextColor = theme.Muted;
+        ui.AccentColor = theme.Accent;
+        ui.CardBackgroundColor = theme.Card;
+        ui.CardBorderColor = theme.CardBorder;
+        ui.SliderThumbColor = theme.Accent;
+        ui.SliderTrackColor = theme.CardBorder;
+        ui.ThemeName = UiThemes.Custom;
+        SettingsKit.Save();
+        SaveThemeToConfig(theme.Id);
+        if (WebHost is not null && WebHost.IsReady)
+        {
+            try
+            {
+                var idJson = JsonSerializer.Serialize(theme.Id);
+                _ = WebHost.ExecuteScriptAsync(
+                    "(function(){document.documentElement.dataset.hmiTheme=" + idJson +
+                    ";var s=document.getElementById('theme-select');if(s)s.value=" + idJson + ";})()");
+            }
+            catch (Exception ex)
+            {
+                Log("тема: web-часть не обновлена — " + ex.Message);
+            }
+        }
+        FooterStatus.Text = "тема оформления: " + theme.Title;
+        Log("тема: " + theme.Id);
+    }
+
+    private void SaveThemeToConfig(string id)
+    {
+        try
+        {
+            var path = Path.Combine(_root, "config.json");
+            var json = File.Exists(path)
+                ? JsonNode.Parse(File.ReadAllText(path)) as JsonObject ?? new JsonObject()
+                : new JsonObject();
+            json["theme"] = id;
+            File.WriteAllText(path, json.ToJsonString(new JsonSerializerOptions { WriteIndented = true }),
+                new UTF8Encoding(false));
+        }
+        catch (Exception ex)
+        {
+            Log("config темы: " + ex.Message);
+        }
+    }
+
+    private MenuFlyout BuildProjectMenu()
+    {
+        var flyout = new MenuFlyout();
+        flyout.Opening += (_, _) => FillProjectMenu(flyout);
+        FillProjectMenu(flyout);
+        return flyout;
+    }
+
+    private void FillProjectMenu(MenuFlyout flyout)
+    {
+        flyout.Items.Clear();
+        var projects = ProjectCatalog.List(_projectsDir);
+        foreach (var project in projects)
+        {
+            var item = new MenuItem { Header = project.Title };
+            item.Click += (_, _) => SwitchCase(project.Case);
+            flyout.Items.Add(item);
+        }
+
+        if (projects.Count == 0)
+        {
+            flyout.Items.Add(new MenuItem { Header = "Проектов нет", IsEnabled = false });
+        }
+
+        flyout.Items.Add(new Separator());
+        var folder = new MenuItem { Header = "Папка проектов" };
+        folder.Click += (_, _) => OpenFolder();
+        flyout.Items.Add(folder);
+        var refresh = new MenuItem { Header = "Обновить список" };
+        refresh.Click += (_, _) => LoadProjects();
+        flyout.Items.Add(refresh);
+    }
+
+    // ── язык интерфейса ────────────────────────────────────────────────────
+    private void BuildLanguageSwitcher(StackPanel host)
+    {
+        foreach (var code in Loc.Codes)
+        {
+            var flag = LoadFlag(code);
+            var content = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 6,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            if (flag is not null)
+            {
+                content.Children.Add(new Image
+                {
+                    Source = flag,
+                    Width = 22,
+                    Height = 15,
+                    VerticalAlignment = VerticalAlignment.Center
+                });
+            }
+            else
+            {
+                content.Children.Add(new TextBlock
+                {
+                    Text = ShortLanguage(code),
+                    FontWeight = FontWeight.Bold,
+                    VerticalAlignment = VerticalAlignment.Center
+                });
+            }
+
+            var button = new Button
+            {
+                Content = content,
+                MinWidth = 34,
+                Height = 28,
+                Padding = new Thickness(5, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+                Classes = { "panelbar" }
+            };
+            Avalonia.Automation.AutomationProperties.SetName(button, NativeLanguage(code));
+            ToolTip.SetTip(button, NativeLanguage(code));
+            button.Click += (_, _) => ChangeLanguage(code);
+            host.Children.Add(button);
+            _langButtons[code] = button;
+        }
+
+        RefreshLanguageButtons();
+    }
+
+    private void RefreshLanguageButtons()
+    {
+        foreach (var pair in _langButtons)
+        {
+            var active = pair.Key == Loc.Language;
+            pair.Value.Background = active
+                ? new SolidColorBrush(Color.Parse("#1E3A8A"))
+                : Brushes.Transparent;
+            pair.Value.BorderBrush = active
+                ? new SolidColorBrush(Color.Parse("#60A5FA"))
+                : Brushes.Transparent;
+            pair.Value.BorderThickness = active ? new Thickness(1.5) : new Thickness(0);
+        }
+    }
+
+    private void ChangeLanguage(string code)
+    {
+        if (string.IsNullOrWhiteSpace(code) || code == Loc.Language)
+        {
+            return;
+        }
+
+        Loc.SetLanguage(_root, code);
+        RefreshLanguageButtons();
+        ReloadEditor();
+        FooterStatus.Text = "язык интерфейса: " + NativeLanguage(code);
+        Log("язык: " + code);
+    }
+
+    private static string NativeLanguage(string code) => code switch
+    {
+        "en" => "English",
+        "zh" => "中文",
+        _ => "Русский"
+    };
+
+    private static string ShortLanguage(string code) => code switch
+    {
+        "en" => "EN",
+        "zh" => "中文",
+        _ => "RU"
+    };
+
+    private static Bitmap? LoadFlag(string code)
+    {
+        if (FlagCache.TryGetValue(code, out var cached))
+        {
+            return cached;
+        }
+
+        Bitmap? bitmap = null;
+        try
+        {
+            var path = Path.Combine(AppContext.BaseDirectory, "web", "flags", code + ".png");
+            if (File.Exists(path))
+            {
+                bitmap = new Bitmap(path);
+            }
+        }
+        catch
+        {
+            // без картинки останется код языка
+        }
+
+        FlagCache[code] = bitmap;
+        return bitmap;
+    }
+
+    /// <summary>Кнопка панели кита: светлый текст, мягкая подложка при наведении.</summary>
+    private static Button PanelButton(string caption, string tip, Action click, bool bold = false, bool icon = false)
+    {
+        var button = new Button
+        {
+            Content = caption,
+            MinHeight = 32,
+            Padding = new Thickness(12, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            FontWeight = bold ? FontWeight.Bold : FontWeight.SemiBold,
+            Classes = { "panelbar" }
+        };
+
+        if (icon)
+        {
+            button.FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets, Segoe UI Symbol");
+            button.FontSize = 17;
+            button.Padding = new Thickness(0);
+            button.MinWidth = 34;
+        }
+
+        ToolTip.SetTip(button, tip);
+        Avalonia.Automation.AutomationProperties.SetName(button, icon ? tip : caption);
+        button.Click += (_, _) => click();
+        return button;
+    }
+
+    /// <summary>
+    /// Кнопка справки: крупный знак «?» без круга — в одном масштабе со значком настроек.
+    /// Круг вокруг знака убран: на тёмной панели он читался как отдельная иконка и мельчил символ.
+    /// </summary>
+    private static Button HelpButton(string tip, Action click)
+    {
+        var button = new Button
+        {
+            Content = new TextBlock
+            {
+                Text = "?",
+                FontSize = 18,
+                FontWeight = FontWeight.Bold,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            },
+            MinWidth = 34,
+            MinHeight = 32,
+            Padding = new Thickness(0),
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
+            Classes = { "panelbar" }
+        };
+        ToolTip.SetTip(button, tip);
+        Avalonia.Automation.AutomationProperties.SetName(button, "Справка");
+        button.Click += (_, _) => click();
+        return button;
+    }
+
+    // ── подвал окна ────────────────────────────────────────────────────────
+    private void BuildFooter()
+    {
+        FooterCenter.Children.Clear();
+
+        // Переключатель проекта живёт в подвале: в синей панели название не дублируется.
+        FooterProject.Content = "Проект: —";
+        FooterProject.Flyout = BuildProjectMenu();
+        ToolTip.SetTip(FooterProject, "Проекты: выбрать, открыть папку");
+
+        void Text(string value) => FooterCenter.Children.Add(new TextBlock
+        {
+            Text = value,
+            FontSize = 12,
+            Foreground = Brush.Parse("#C7D3E6"),
+            VerticalAlignment = VerticalAlignment.Center
+        });
+
+        void Link(string url)
+        {
+            var link = new Button
+            {
+                Content = url,
+                FontSize = 12,
+                Padding = new Thickness(0),
+                Background = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                Foreground = Brush.Parse("#7FB2FF"),
+                Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand),
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            ToolTip.SetTip(link, "Открыть в браузере: " + url);
+            link.Click += (_, _) =>
+            {
+                try
+                {
+                    Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
+                }
+                catch (Exception ex)
+                {
+                    Log("ссылка " + url + ": " + ex.Message);
+                }
+            };
+            FooterCenter.Children.Add(link);
+        }
+
+        // Центр подвала — сведения о лицензии и авторе, стоят ровно по центру окна.
+        Text("SiaGlobe © 2026 · Сайт: ");
+        Link(SiteUrl);
+        Text(" · Разработчик: Elena Me · Лицензия: MIT");
+
+        BuildStampText.Text = AppInfo.Version + "+" + AppInfo.BuildMode + " · " + DateTime.Now.ToString("HH:mm");
+    }
+
+    // ── проект и страница ──────────────────────────────────────────────────
+    private void LoadProjects()
+    {
+        var projects = ProjectCatalog.List(_projectsDir);
+        var selected = projects.FirstOrDefault(item => item.Case.Equals(_case, StringComparison.OrdinalIgnoreCase));
+        if (selected is null && projects.Count > 0)
+        {
+            selected = projects[0];
+            _case = selected.Case;
+            WebHost.Source = EditorUrl(_case);
+        }
+
+        FooterProject.Content = selected is null ? "Проект: —" : "Проект: " + selected.Title;
+        ToolTip.SetTip(FooterProject, selected is null
+            ? _projectsDir
+            : selected.Path + Environment.NewLine + _projectsDir);
+        Log("проектов в папке: " + projects.Count);
+    }
+
+    /// <summary>Переключить проект в уже открытом окне (выбор в панели или просьба из FBD).</summary>
+    private void SwitchCase(string caseId)
+    {
+        _case = caseId;
+        var project = ProjectCatalog.List(_projectsDir)
+            .FirstOrDefault(item => item.Case.Equals(caseId, StringComparison.OrdinalIgnoreCase));
+        FooterProject.Content = "Проект: " + (project?.Title ?? caseId);
+        WebHost.Source = EditorUrl(_case);
+        FooterStatus.Text = "проект открыт";
+        Log("проект выбран: " + caseId);
+    }
+
+    private string EditorUrl(string caseId, long reloadToken = 0)
+    {
+        var url = "http://127.0.0.1:" + _port + "/panel-editor/panel-editor.html";
+        if (caseId.Length > 0)
+        {
+            url += "?case=" + Uri.EscapeDataString(caseId);
+            if (reloadToken != 0)
+            {
+                url += "&v=" + reloadToken;
+            }
+        }
+
+        return url;
+    }
+
+    private void ReloadEditor()
+    {
+        WebHost.Source = EditorUrl(_case, DateTime.Now.Ticks);
+        FooterStatus.Text = "страница перезагружена";
+    }
+
+    /// <summary>Кнопка панели окна: сохранить панель той же кнопкой страницы (Ctrl+S).</summary>
+    private async void SavePanel()
+    {
+        try
+        {
+            var result = await WebHost.ExecuteScriptAsync(
+                "(function(){var b=document.getElementById('btn-save');if(b){b.click();return 'ok';}return 'нет';})()");
+            FooterStatus.Text = result is not null && result.Contains("ok")
+                ? "панель: сохранение запрошено"
+                : "панель: страница ещё не готова";
+            Log("сохранение панели: " + result);
+        }
+        catch (Exception ex)
+        {
+            FooterStatus.Text = "панель: сохранить не удалось";
+            Log("сохранение панели: " + ex.Message);
+        }
+    }
+
+    private void ShowSettings()
+    {
+        try
+        {
+            OpenSettings("SiaPLC-HMI-Mini");
+        }
+        catch (Exception ex)
+        {
+            Log("настройки: " + ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// Справка редактора интерфейса: своя папка «Справка» рядом с EXE со своим
+    /// help.json — про панель, пресеты, привязки и файлы виджетов.
+    /// </summary>
+    private void ShowHelp()
+    {
+        try
+        {
+            var window = EnsureHelpWindow();
+            if (window.IsVisible)
+            {
+                window.Activate();
+                return;
+            }
+
+            window.Show();
+            FooterStatus.Text = "справка открыта";
+            Log("справка: открыта");
+        }
+        catch (Exception ex)
+        {
+            FooterStatus.Text = "справка не открылась";
+            Log("справка: " + ex.Message);
+        }
+    }
+
+    private SiaPLC.FbdMini.Views.HelpWindow EnsureHelpWindow()
+    {
+        if (_helpWindow is not null)
+        {
+            return _helpWindow;
+        }
+
+        var document = HelpCatalog.Load(_root);
+        _helpWindow = new SiaPLC.FbdMini.Views.HelpWindow(document, _root);
+        _helpWindow.Dismissed += () => Dispatcher.UIThread.Post(() =>
+        {
+            FooterStatus.Text = "справка закрыта";
+            Log("справка: закрыта");
+        });
+        return _helpWindow;
+    }
+
+    private void OpenFolder()
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = _projectsDir,
+                UseShellExecute = true
+            });
+        }
+        catch (Exception ex)
+        {
+            Log("папка проектов: " + ex.Message);
+        }
+    }
+
+    // ── конфиг и сервер ────────────────────────────────────────────────────
+    private JsonObject ReadConfig()
+    {
+        try
+        {
+            var path = Path.Combine(_root, "config.json");
+            if (File.Exists(path)
+                && JsonNode.Parse(File.ReadAllText(path)) is JsonObject json)
+            {
+                return json;
+            }
+        }
+        catch (Exception ex)
+        {
+            Log("config: " + ex.Message);
+        }
+
+        return new JsonObject();
+    }
+
+    private string ResolveProjectsDir(string? configured)
+    {
+        var value = (configured ?? string.Empty).Trim();
+        if (value.Length == 0)
+        {
+            value = Path.Combine("..", "..", "DEBUG_ZIP", "SiaPLC-FBD-Mini", "Projects");
+        }
+
+        var full = Path.GetFullPath(Path.Combine(_root, value));
+        if (!Directory.Exists(full))
+        {
+            var fallback = Path.Combine(_root, "Projects");
+            Directory.CreateDirectory(fallback);
+            Log("папка проектов не найдена (" + full + "), беру " + fallback);
+            return fallback;
+        }
+
+        return full;
+    }
+
+    private void StartServer()
+    {
+        _server = new MiniApi(_port, Handle);
+        _server.Start();
+    }
+
+    private MiniResponse Handle(string method, string path, string query, string body)
+    {
+        // Просьба от SiaPLC-FBD-Mini (или второй копии HMI): показать другой проект.
+        // Окно одно — меняем проект в нём, а не открываем второе.
+        if (path.StartsWith("/api/open-case", StringComparison.OrdinalIgnoreCase))
+        {
+            var caseId = RequestedCase(query, body);
+            if (caseId.Length > 0)
+            {
+                Avalonia.Threading.Dispatcher.UIThread.Post(() => SwitchCase(caseId));
+            }
+
+            return MiniResponse.Json("{\"ok\":true}");
+        }
+
+        // Тема HMI: GET /api/theme — текущая и список; ?code=… — применить и запомнить.
+        if (path.Equals("/api/theme", StringComparison.OrdinalIgnoreCase))
+        {
+            var requested = RequestedTheme(query, body);
+            if (requested.Length > 0)
+            {
+                var known = HmiThemeCatalog.All.FirstOrDefault(theme =>
+                    theme.Id.Equals(requested, StringComparison.OrdinalIgnoreCase));
+                if (known is null)
+                {
+                    return MiniResponse.Json(400, JsonSerializer.Serialize(new
+                    {
+                        ok = false,
+                        error = "неизвестная тема: " + requested
+                    }));
+                }
+
+                if (!known.Id.Equals(_themeId, StringComparison.OrdinalIgnoreCase))
+                {
+                    try
+                    {
+                        Dispatcher.UIThread.InvokeAsync(() => ApplyHmiTheme(known.Id)).GetAwaiter().GetResult();
+                    }
+                    catch (Exception ex)
+                    {
+                        Log("тема: применить не удалось — " + ex.Message);
+                        return MiniResponse.Json(500, JsonSerializer.Serialize(new
+                        {
+                            ok = false,
+                            error = "не удалось применить тему"
+                        }));
+                    }
+                }
+            }
+
+            return MiniResponse.Json(JsonSerializer.Serialize(new
+            {
+                ok = true,
+                theme = _themeId,
+                title = HmiThemeCatalog.Find(_themeId).Title,
+                themes = HmiThemeCatalog.All.Select(theme => new { id = theme.Id, title = theme.Title })
+            }));
+        }
+
+        // Живой предпросмотр в отдельном редакторе: платы нет, значит отдаём
+        // демо-состояние с ПК по тому же контракту, что пульт и плата.
+        if (path.StartsWith("/api/hmi/", StringComparison.OrdinalIgnoreCase))
+        {
+            return HmiDemo(path);
+        }
+
+        var answer = _panelApi?.Handle(method, path, query, body);
+        if (answer is not null)
+        {
+            return answer;
+        }
+
+        answer = EditorStatic.TryServe(_root, method, path);
+        if (answer is not null)
+        {
+            return answer;
+        }
+
+        // Редактору нужен минимум окружения: предпросмотр без платы и служебные заглушки.
+        if (path.StartsWith("/hmi/api/state", StringComparison.OrdinalIgnoreCase))
+        {
+            return MiniResponse.Json("{\"ok\":true,\"sim\":false,\"temperature\":null,\"setpoint\":0,\"heater\":false,\"power\":0}");
+        }
+        if (path.StartsWith("/api/web/js-errors", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!string.IsNullOrWhiteSpace(body))
+            {
+                Log("js: " + (body.Length > 600 ? body[..600] : body));
+            }
+
+            return MiniResponse.Json("{\"ok\":true}");
+        }
+        // Настройки оператора для предпросмотра: файл проекта, иначе пустой объект.
+        if (path.StartsWith("/hmi/operator.json", StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                var operatorFile = Path.Combine(_projectsDir, _case, "operator.json");
+                if (File.Exists(operatorFile))
+                {
+                    return MiniResponse.File("application/json; charset=utf-8", File.ReadAllBytes(operatorFile));
+                }
+            }
+            catch (Exception ex)
+            {
+                Log("operator.json: " + ex.Message);
+            }
+
+            return MiniResponse.Json("{}");
+        }
+        if (path.StartsWith("/api/external-json", StringComparison.OrdinalIgnoreCase))
+        {
+            return MiniResponse.Json("{\"ok\":true,\"available\":false,\"files\":[]}");
+        }
+        if (path.StartsWith("/api/board/", StringComparison.OrdinalIgnoreCase))
+        {
+            return MiniResponse.Json("{\"ok\":false,\"error\":\"плата не подключена к HMI-редактору\"}");
+        }
+
+        return MiniResponse.Json(404, "{\"ok\":false,\"error\":\"нет такого метода\"}");
+    }
+
+    /// <summary>
+    /// Демо-состояние для живого предпросмотра: платы нет, но виджеты панели
+    /// должны показывать числа и статусы, а не пустоту. Контракт тот же,
+    /// что у пульта и платы: GET /api/hmi/state, POST /api/hmi/command.
+    /// </summary>
+    private MiniResponse HmiDemo(string path)
+    {
+        if (path.StartsWith("/api/hmi/command", StringComparison.OrdinalIgnoreCase))
+        {
+            return MiniResponse.Json("{\"ok\":true}");
+        }
+
+        if (path.StartsWith("/api/hmi/simulation", StringComparison.OrdinalIgnoreCase))
+        {
+            return MiniResponse.Json("{\"ok\":true,\"sim\":true}");
+        }
+
+        var name = _case.Length == 0 ? "демо" : _case;
+        var slash = name.LastIndexOf('/');
+        if (slash >= 0 && slash + 1 < name.Length)
+        {
+            name = name[(slash + 1)..];
+        }
+
+        var json = new JsonObject
+        {
+            ["ok"] = true,
+            ["sim"] = true,
+            ["project"] = name,
+            ["device"] = "ESP32-S3 · демо на ПК",
+            ["temperature"] = 24.5,
+            ["humidity"] = 46,
+            ["setpoint"] = 22,
+            ["heater"] = false,
+            ["power"] = 0,
+            ["progress"] = 0,
+            ["ip"] = "127.0.0.1",
+            ["wifiText"] = "демо на ПК",
+            ["sensorText"] = "24,5",
+            ["hint"] = "Демо-данные ПК: плата не подключена",
+            ["canStop"] = false,
+            ["bench"] = new JsonObject
+            {
+                ["enabled"] = false,
+                ["sensors"] = new JsonArray
+                {
+                    new JsonObject
+                    {
+                        ["id"] = "temp",
+                        ["name"] = "Температура NTC",
+                        ["unit"] = "°C",
+                        ["value"] = 24.5,
+                        ["fault"] = false
+                    }
+                }
+            }
+        };
+
+        return MiniResponse.Json(json.ToJsonString());
+    }
+
+    private static string RequestedCase(string query, string body)    {
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(body) && JsonNode.Parse(body) is JsonObject json)
+            {
+                var value = json["case"]?.GetValue<string>()?.Trim();
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    return value;
+                }
+            }
+        }
+        catch
+        {
+            // не json — пробуем строку запроса
+        }
+
+        try
+        {
+            foreach (var pair in (query ?? string.Empty).TrimStart('?')
+                         .Split('&', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var index = pair.IndexOf('=');
+                if (index <= 0 || !pair[..index].Equals("case", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                var value = Uri.UnescapeDataString(pair[(index + 1)..]).Trim();
+                if (value.Length > 0)
+                {
+                    return value;
+                }
+            }
+        }
+        catch
+        {
+            // битая строка запроса — без переключения
+        }
+
+        return string.Empty;
+    }
+
+    private static string RequestedTheme(string query, string body)
+    {
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(body) && JsonNode.Parse(body) is JsonObject json)
+            {
+                var value = json["theme"]?.GetValue<string>()?.Trim()
+                    ?? json["code"]?.GetValue<string>()?.Trim()
+                    ?? json["id"]?.GetValue<string>()?.Trim();
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    return value;
+                }
+            }
+        }
+        catch
+        {
+            // не json — пробуем строку запроса
+        }
+
+        try
+        {
+            foreach (var pair in (query ?? string.Empty).TrimStart('?')
+                         .Split('&', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var index = pair.IndexOf('=');
+                if (index <= 0)
+                {
+                    continue;
+                }
+
+                var key = pair[..index];
+                if (!key.Equals("theme", StringComparison.OrdinalIgnoreCase)
+                    && !key.Equals("code", StringComparison.OrdinalIgnoreCase)
+                    && !key.Equals("id", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                var value = Uri.UnescapeDataString(pair[(index + 1)..]).Trim();
+                if (value.Length > 0)
+                {
+                    return value;
+                }
+            }
+        }
+        catch
+        {
+            // битая строка запроса — оставляем текущую тему
+        }
+
+        return string.Empty;
+    }
+
+    private static void Log(string message)
+    {
+        try
+        {
+            var path = Path.Combine(AppContext.BaseDirectory, "SiaPLC-HMI-Mini.log");
+            File.AppendAllText(path, "[" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "] " + message + Environment.NewLine);
+        }
+        catch
+        {
+            // журнал — не повод падать
+        }
+    }
+
+    /// <summary>Строка списка проектов: папка (case), заголовок и полный путь.</summary>
+    public sealed record ProjectItem(string Case, string Title, string Path)
+    {
+        public override string ToString() => Title;
+    }
+}

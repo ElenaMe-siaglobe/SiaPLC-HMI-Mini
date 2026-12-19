@@ -1,0 +1,150 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<!-- SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-FREE -->
+<!DOCTYPE html>
+<html lang="ru" data-hmi-theme="qubit-11">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>SIA HMI — Редактор интерфейса</title>
+  <link rel="stylesheet" href="editor.css">
+  <link rel="stylesheet" href="themes.css">
+  <script src="js/error-report.js"></script>
+</head>
+<body>
+  <div class="warn-banner" id="file-warning">
+    Файл открыт локально (file://). Для загрузки виджетов из <code>widgets/*</code> запустите веб-сервер в папке проекта (например, <code>python -m http.server</code>) и откройте страницу по http://.
+  </div>
+
+  <!-- Панель 1: три зоны — инструменты слева, «Вписать в окно» и масштаб
+       ровно по центру, страницы проекта справа. -->
+  <div class="toolbar toolbar-commands" role="toolbar" aria-label="Команды редактирования">
+    <div class="tool-zone tool-left" id="tool-actions">
+      <button class="btn icon" id="btn-undo" type="button" title="Отменить действие (Ctrl+Z)" aria-label="Отменить действие" disabled>↶</button>
+      <button class="btn icon" id="btn-redo" type="button" title="Опять вернуть (Ctrl+Y / Ctrl+Shift+Z)" aria-label="Вернуть действие" disabled>↷</button>
+      <button class="btn" id="btn-links" type="button" title="Связи панели и схемы">Связи</button>
+    </div>
+
+    <div class="tool-zone tool-center">
+      <button class="btn fit-primary" id="zoom-fit" type="button" title="Вписать экран в окно">Вписать в окно</button>
+      <div class="zoom-control" role="group" aria-label="Масштаб холста">
+        <button class="btn icon sm" id="zoom-out" type="button" title="Уменьшить (Ctrl + колесо мыши)">−</button>
+        <span class="zoom-label" id="zoom-label" title="Текущий масштаб холста">100%</span>
+        <button class="btn icon sm" id="zoom-in" type="button" title="Увеличить (Ctrl + колесо мыши)">+</button>
+      </div>
+      <button class="btn" id="btn-more-settings" type="button" title="Доп. настройки холста" aria-expanded="false" aria-controls="settings-pop">Доп. настройки</button>
+    </div>
+
+    <!-- Страницы: выбор активной и действия с ней. Место рассчитано на 5+ вкладок. -->
+    <div class="tool-zone tool-right">
+      <div class="page-panel" id="page-panel" aria-label="Страницы панели">
+        <span class="pagebar-title">Страницы:</span>
+        <button class="page-arrow" id="page-prev" type="button" title="Предыдущие страницы" aria-label="Предыдущие страницы" disabled>‹</button>
+        <div class="page-tabs" id="page-tabs" aria-label="Страницы панели"></div>
+        <button class="page-arrow" id="page-next" type="button" title="Следующие страницы" aria-label="Следующие страницы" disabled>›</button>
+        <button class="btn small" id="page-add" type="button" title="Добавить страницу">+ Страница</button>
+        <button class="btn small" id="page-rename" type="button" title="Переименовать текущую страницу">Переименовать</button>
+        <button class="btn small danger" id="page-delete" type="button" title="Удалить текущую страницу">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Всплывающее окно «Доп. настройки»: лежит поверх холста и не сдвигает панели.
+       Открывается кнопкой в панели 1, закрывается повторным нажатием или кликом вне окна. -->
+  <div class="settings-pop" id="settings-pop" role="dialog" aria-label="Доп. настройки холста" hidden>
+    <div class="settings-pop-head">
+      <span>Доп. настройки</span>
+      <button class="settings-pop-close" id="settings-close" type="button" title="Закрыть" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="settings-pop-body">
+      <label class="toggle" title="Перемещение, добавление, удаление и изменение виджетов"><input id="edit-mode-toggle" type="checkbox" checked> Режим редактирования</label>
+      <label class="toggle" title="Показывать сетку на холсте"><input id="grid-toggle" type="checkbox" checked> Сетка</label>
+      <label class="toggle" title="Притягивать виджеты к сетке"><input id="snap-toggle" type="checkbox" checked> Привязка</label>
+      <label class="toggle step" title="Шаг сетки и привязки, px">
+        <span>Шаг</span>
+        <input id="grid-step" class="step-input" type="number" min="2" max="100" step="1" value="10">
+        <span>px</span>
+      </label>
+      <div class="settings-pop-sep"></div>
+      <button class="btn danger settings-clear" id="btn-clear" type="button" title="Очистить текущую страницу">Очистить холст</button>
+    </div>
+  </div>
+
+  <!-- Панель 2: слева просторные сообщения, справа выбор экрана. -->
+  <div class="toolbar toolbar-canvas" role="toolbar" aria-label="Параметры холста">
+    <div class="tool-messages" role="status" aria-live="polite">
+      <span class="tool-messages-label">Сообщения:</span>
+      <span class="status-message" id="status-message">Готово к работе</span>
+    </div>
+
+    <div class="tool-right">
+      <label class="theme-wrap" title="Тема оформления">
+        <span class="theme-label">Тема:</span>
+        <select id="theme-select" class="theme-select" aria-label="Тема оформления" title="Тема оформления">
+          <option value="qubit-11">QUBIT-11</option>
+          <option value="luma-1">LUMA-1</option>
+          <option value="vectra-9">VECTRA-9</option>
+          <option value="kiber-7">KIBER-7</option>
+        </select>
+      </label>
+      <label class="preset-wrap" title="Экран панели">
+        <span class="preset-label">Экран:</span>
+        <select id="preset-select" class="preset-select" aria-label="Экран панели" title="Экран панели"></select>
+      </label>
+    </div>
+  </div>
+
+  <!-- Тонкая полоса состояния: путь к файлу слева, компактный бейдж сохранения справа. -->
+  <div class="status-strip">
+    <span class="status-label">Панель:</span>
+    <span class="file-path" id="file-path" title="Полный путь к panel.json">—</span>
+    <span class="save-state" id="save-state" title="Сохранение панели в проект">—</span>
+  </div>
+
+  <div class="workspace">
+    <aside class="palette-bar" aria-label="Виджеты">
+      <div class="palette-head">
+        <div class="palette-head-row">
+          <span class="palette-title">Виджеты</span>
+          <div class="palette-tools">
+            <button id="groups-collapse-all" class="palette-tool" type="button"
+                    title="Свернуть все категории" aria-label="Свернуть все категории">⊟</button>
+            <button id="groups-expand-all" class="palette-tool" type="button"
+                    title="Развернуть все категории" aria-label="Развернуть все категории">⊞</button>
+          </div>
+        </div>
+        <span class="palette-hint">Нажмите, чтобы добавить на холст</span>
+      </div>
+      <div class="palette" id="palette"></div>
+    </aside>
+
+    <main class="center" id="center">
+      <div class="device-stage" id="device-stage">
+        <div class="device" id="device">
+          <div class="canvas" id="canvas" aria-label="Холст панели"></div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="sidebar-right inspector" aria-label="Параметры">
+      <div id="inspector"></div>
+    </aside>
+  </div>
+
+  <!-- Служебная кнопка: кнопка «Сохранить» в шапке окна зовёт её через API программы. -->
+  <button id="btn-save" type="button" hidden>Сохранить</button>
+
+  <!-- Стартовая плашка бета-тестирования: показывается один раз за запуск программы. -->
+  <div class="beta-notice" id="beta-notice" role="dialog" aria-modal="true" aria-labelledby="beta-notice-title" hidden>
+    <div class="beta-notice-card">
+      <div class="beta-badge">Бета</div>
+      <h2 id="beta-notice-title">Программа в бета-тестировании</h2>
+      <p>Идёт проверка и стандартизация всех виджетов. Мы приводим их к единому стандарту: некоторые виджеты могут получить новые названия, быть разделены на части или изменить набор параметров.</p>
+      <p>Поэтому панель, собранная в бета-версии, после обновления может потребоваться проверить и поправить. Это не значит, что изменится всё — затронуты будут только виджеты, которых коснулась стандартизация.</p>
+      <button class="btn beta-ok" id="beta-notice-ok" type="button">Понятно</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

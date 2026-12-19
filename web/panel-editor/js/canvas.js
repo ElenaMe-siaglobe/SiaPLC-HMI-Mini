@@ -1,0 +1,682 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+// Холст: отрисовка виджетов активной страницы + общего слоя, сетка, перемещение/своп
+import {
+  panel, MODES, PRESETS, WIDGET_TYPES, deepClone, savePanel, currentPreset,
+  getWidget, findWidgetEverywhere, getLayout, genId, ensureValidSettings, ensureModeLayout,
+  getActivePage, getCurrentWidgets, getSharedWidgets
+} from "./state.js";
+import { isEditMode, sendValuesToWidget, snapValue } from "./runtime.js";
+import { selection, getEffectiveSelection, updateSelectionUI, setSelection, setupMarquee, attachDragHandlers } from "./selection.js";
+
+export const frameMap = new Map();
+export const boxMap = new Map();
+export const badgeMap = new Map();
+
+let canvasEl, deviceEl, stageEl, centerEl, paletteEl, gridToggle, snapToggle, gridStepInput, editModeToggle;
+let ro = null;
+
+// ── Масштаб и панорамирование холста ───────────────────────────────────
+// Экран стоит на своём слое: масштаб и сдвиг — его transform. Панорама
+// не уводит экран из окна, а масштаб ограничен разумными пределами.
+const ZOOM_MIN = 0.2;
+const ZOOM_MAX = 3;
+const view = { zoom: 1, x: 0, y: 0, fit: true };
+let spaceDown = false;
+
+function clampZoom(value) {
+  return Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, value));
+}
+
+function syncStageSize() {
+  const m = currentPreset();
+  if (stageEl) {
+    stageEl.style.width = m.width + "px";
+    stageEl.style.height = m.height + "px";
+  }
+  if (deviceEl) {
+    deviceEl.style.width = m.width + "px";
+    deviceEl.style.height = m.height + "px";
+  }
+  if (canvasEl) canvasEl.style.height = m.height + "px";
+}
+
+export function initCanvas(dom) {
+  canvasEl = dom.canvas;
+  deviceEl = dom.device;
+  stageEl = dom.stage || document.getElementById("device-stage");
+  centerEl = dom.center || document.querySelector("main.center") || (stageEl ? stageEl.parentElement : deviceEl.parentElement);
+  paletteEl = dom.paletteEl;
+  gridToggle = dom.gridToggle;
+  snapToggle = dom.snapToggle;
+  gridStepInput = dom.gridStepInput;
+  editModeToggle = dom.editModeToggle;
+
+  selection.boxMap = boxMap;
+  selection.updateBoxPosition = updateBoxPosition;
+  selection.renderInspector = () => { if (dom.renderInspector) dom.renderInspector(); };
+  selection.syncInspectorGeometry = (w) => { if (dom.syncInspectorGeometry) dom.syncInspectorGeometry(w); };
+
+  setupMarquee(canvasEl);
+
+  if (centerEl && typeof ResizeObserver !== "undefined") {
+    ro = new ResizeObserver(() => { if (view.fit) fitDeviceToViewport(); else applyView(); });
+    ro.observe(centerEl);
+  }
+  window.addEventListener("resize", () => { if (view.fit) fitDeviceToViewport(); else applyView(); });
+  setupZoomAndPan();
+}
+
+export function applySettingsUI() {
+  ensureValidSettings();
+  const step = panel.settings.gridSize;
+  canvasEl.classList.toggle("show-grid", !!panel.settings.grid);
+  canvasEl.style.backgroundSize = step + "px " + step + "px";
+  canvasEl.classList.toggle("edit-mode", isEditMode());
+  if (editModeToggle) editModeToggle.checked = isEditMode();
+  if (gridToggle) gridToggle.checked = !!panel.settings.grid;
+  if (snapToggle) snapToggle.checked = !!panel.settings.snap;
+  if (gridStepInput && document.activeElement !== gridStepInput) gridStepInput.value = String(step);
+  // Экран выбирается списком пресетов (renderPresetSelect): здесь только
+  // держим выбранное значение в согласии с panel.mode.
+  const presetSelect = document.getElementById("preset-select");
+  if (presetSelect && panel.mode) presetSelect.value = panel.mode;
+  const autoSaveEl = document.getElementById("autosave-toggle");
+  if (autoSaveEl) autoSaveEl.checked = panel.settings.autoSave !== false;
+  const clearBtn = document.getElementById("btn-clear");
+  if (clearBtn) clearBtn.disabled = !isEditMode();
+  Array.from(paletteEl.querySelectorAll("button.palette-item")).forEach((b) => { b.disabled = !isEditMode(); });
+}
+
+/** Пересчитать положение слоя: масштаб и сдвиг, без выхода экрана из окна. */
+export function applyView() {
+  if (!stageEl || !deviceEl || !centerEl) return;
+  const m = currentPreset();
+  const sw = m.width * view.zoom;
+  const sh = m.height * view.zoom;
+  const cw = centerEl.clientWidth || sw;
+  const ch = centerEl.clientHeight || sh;
+  view.x = sw <= cw ? (cw - sw) / 2 : Math.min(0, Math.max(cw - sw, view.x));
+  view.y = sh <= ch ? (ch - sh) / 2 : Math.min(0, Math.max(ch - sh, view.y));
+  stageEl.style.transform = "translate(" + view.x + "px, " + view.y + "px) scale(" + view.zoom + ")";
+  const label = document.getElementById("zoom-label");
+  if (label) label.textContent = Math.round(view.zoom * 100) + "%";
+}
+
+/** «Вписать в окно»: экран целиком виден и стоит по центру. */
+export function fitDeviceToViewport() {
+  const m = currentPreset();
+  syncStageSize();
+  let next = 1;
+  if (centerEl && centerEl.clientWidth > 20 && centerEl.clientHeight > 20) {
+    next = Math.min(
+      (centerEl.clientWidth - 32) / m.width,
+      (centerEl.clientHeight - 32) / m.height
+    );
+  }
+  view.zoom = clampZoom(next);
+  view.fit = true;
+  applyView();
+}
+
+/** Шаг масштаба кнопками − и +: точка центра области остаётся на месте. */
+export function zoomBy(factor) {
+  if (!centerEl) {
+    view.zoom = clampZoom(view.zoom * factor);
+    applyView();
+    return;
+  }
+  zoomAt(centerEl.clientWidth / 2, centerEl.clientHeight / 2, view.zoom * factor);
+}
+
+function zoomAt(sx, sy, next) {
+  const z = clampZoom(next);
+  if (!centerEl) {
+    view.zoom = z;
+    applyView();
+    return;
+  }
+  // Точка под курсором остаётся на месте: сдвиг пересчитывается вместе с масштабом.
+  const px = (sx - view.x) / view.zoom;
+  const py = (sy - view.y) / view.zoom;
+  view.zoom = z;
+  view.x = sx - px * z;
+  view.y = sy - py * z;
+  view.fit = false;
+  applyView();
+}
+
+function setupZoomAndPan() {
+  if (!centerEl) return;
+
+  // Ctrl + колесо — масштаб вокруг курсора; обычное колесо страницу не трогает.
+  centerEl.addEventListener("wheel", (event) => {
+    if (!event.ctrlKey) return;
+    event.preventDefault();
+    const rect = centerEl.getBoundingClientRect();
+    const factor = event.deltaY < 0 ? 1.12 : 1 / 1.12;
+    zoomAt(event.clientX - rect.left, event.clientY - rect.top, view.zoom * factor);
+  }, { passive: false });
+
+  // Панорама: средняя кнопка мыши или пробел + левая кнопка.
+  let panning = false, panX = 0, panY = 0, fromX = 0, fromY = 0;
+
+  centerEl.addEventListener("pointerdown", (event) => {
+    const wantPan = event.button === 1 || (event.button === 0 && spaceDown);
+    if (!wantPan) return;
+    event.preventDefault();
+    event.stopPropagation();
+    panning = true;
+    fromX = event.clientX; fromY = event.clientY;
+    panX = view.x; panY = view.y;
+    view.fit = false;
+    centerEl.classList.add("panning");
+    try { centerEl.setPointerCapture(event.pointerId); } catch (_) {}
+  }, true);
+
+  centerEl.addEventListener("pointermove", (event) => {
+    if (!panning) return;
+    event.preventDefault();
+    view.x = panX + (event.clientX - fromX);
+    view.y = panY + (event.clientY - fromY);
+    applyView();
+  });
+
+  function stopPan(event) {
+    if (!panning) return;
+    panning = false;
+    centerEl.classList.remove("panning");
+    try { centerEl.releasePointerCapture(event.pointerId); } catch (_) {}
+  }
+  centerEl.addEventListener("pointerup", stopPan);
+  centerEl.addEventListener("pointercancel", stopPan);
+  centerEl.addEventListener("auxclick", (event) => { if (event.button === 1) event.preventDefault(); });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.code !== "Space") return;
+    const t = event.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+    spaceDown = true;
+    centerEl.classList.add("pan-ready");
+    event.preventDefault();
+  });
+  document.addEventListener("keyup", (event) => {
+    if (event.code !== "Space") return;
+    spaceDown = false;
+    centerEl.classList.remove("pan-ready");
+  });
+  window.addEventListener("blur", () => { spaceDown = false; centerEl.classList.remove("pan-ready"); });
+
+  // Двойной клик по пустому месту — вернуть вписанный вид.
+  centerEl.addEventListener("dblclick", (event) => {
+    if (event.target === centerEl || event.target === stageEl || event.target === deviceEl || event.target === canvasEl) {
+      fitDeviceToViewport();
+    }
+  });
+}
+
+export function applyDeviceMode() {
+  // Рамка устройства = ровно экран панели: холст чистый, без нижней подсказки.
+  syncStageSize();
+  applySettingsUI();
+  view.fit = true;
+  fitDeviceToViewport();
+}
+
+// Экран выбирается выпадающим списком: пресетов может быть десять и больше,
+// поэтому кнопки в панели не помещаются, а список — помещается всегда.
+export function renderPresetSelect() {
+  const select = document.getElementById("preset-select");
+  if (!select) return;
+  select.innerHTML = "";
+  PRESETS.forEach((preset) => {
+    const option = document.createElement("option");
+    option.value = preset.id;
+    option.textContent = preset.label + " — " + preset.width + "×" + preset.height;
+    select.appendChild(option);
+  });
+  if (PRESETS.length && !PRESETS.some((p) => p.id === panel.mode)) panel.mode = PRESETS[0].id;
+  select.value = panel.mode;
+  applySettingsUI();
+}
+
+// Старое имя оставлено для тех, кто ещё зовёт кнопки экранов.
+export const renderModeButtons = renderPresetSelect;
+
+export function updateBoxPosition(w) {
+  const box = boxMap.get(w.id);
+  const badge = badgeMap.get(w.id);
+  const l = getLayout(w);
+  if (box) {
+    box.style.left = l.x + "px";
+    box.style.top = l.y + "px";
+    box.style.width = l.w + "px";
+    box.style.height = l.h + "px";
+    markOutOfBounds(box, l);
+  }
+  if (badge) badge.textContent = "x:" + l.x + " y:" + l.y;
+}
+
+// Виджет, который из файла пришёл за границы экрана, виден сразу:
+// предупреждающая рамка вместо молча обрезанного угла.
+function markOutOfBounds(box, l) {
+  if (!box) return;
+  const m = currentPreset();
+  const out = l.x < 0 || l.y < 0 || l.x + l.w > m.width + 0.5 || l.y + l.h > m.height + 0.5;
+  box.classList.toggle("out-of-bounds", out);
+  box.title = out ? "Виджет выходит за границы экрана " + m.width + "×" + m.height : "";
+}
+
+function mountWidget(w) {
+  const typeDef = WIDGET_TYPES[w.type];
+  if (!typeDef) return;
+  const l = getLayout(w);
+  const box = document.createElement("div");
+  box.className = "widget-box";
+  box.dataset.id = w.id;
+  box.style.left = l.x + "px";
+  box.style.top = l.y + "px";
+  box.style.width = l.w + "px";
+  box.style.height = l.h + "px";
+  markOutOfBounds(box, l);
+  // Кнопка перехода — плавающий слой: она видна поверх остальных виджетов,
+  // и слой берётся из параметров панели, а не из порядка в списке.
+  if (w.type === "nav_button") {
+    const z = Number((w.props || {}).z);
+    box.style.zIndex = String(Number.isFinite(z) && z > 0 ? z : 50);
+  }
+
+  const params = new URLSearchParams();
+  Object.keys(w.props || {}).forEach((k) => {
+    const v = w.props[k];
+    if (v === undefined || v === null) return;
+    params.set(k, typeof v === "boolean" ? (v ? "1" : "0") : String(v));
+  });
+
+  const iframe = document.createElement("iframe");
+  iframe.setAttribute("allowtransparency", "true");
+  iframe.title = w.id;
+  // src ставим после frameMap.set и обработчика load: иначе локальный кадр
+  // успевает загрузиться раньше, чем появится регистрация, и первое сообщение
+  // со значениями (пункты tab_menu, активная страница) теряется.
+  iframe.addEventListener("load", () => {
+    sendValuesToWidget(w, frameMap);
+    // Часть виджетов (ползунок, табло) не читает query-параметры и ждёт только
+    // сообщение со значениями. Первое сообщение может обогнать регистрацию их
+    // обработчика — повторяем его, когда документ кадра точно готов.
+    setTimeout(() => sendValuesToWidget(w, frameMap), 250);
+    // Сообщаем live.js: кадр перезагрузился, дедупликацию первого пакета
+    // надо сбросить, иначе виджет остаётся с демо-значениями до смены данных.
+    try {
+      window.dispatchEvent(new CustomEvent("sia-frame-loaded", { detail: { id: w.id } }));
+    } catch (e) {}
+  });
+
+  const shield = document.createElement("div");
+  shield.className = "drag-shield";
+  shield.title = "Перетащите для перемещения (группой, если выделено несколько).";
+
+  const badge = document.createElement("div");
+  badge.className = "coords-badge";
+  badge.textContent = "x:" + l.x + " y:" + l.y;
+
+  const handleSE = document.createElement("div");
+  handleSE.className = "resize-handle se";
+  handleSE.title = "Изменить размер";
+
+  box.append(iframe, shield, badge, handleSE);
+  canvasEl.appendChild(box);
+  frameMap.set(w.id, iframe);
+  boxMap.set(w.id, box);
+  badgeMap.set(w.id, badge);
+  iframe.src = typeDef.dir + "/widget.html?" + params.toString();
+  // Первое сообщение сразу после монтирования; load-обработчик повторит его,
+  // когда документ кадра будет готов.
+  sendValuesToWidget(w, frameMap);
+
+  attachDragHandlers(w, { box, shield });
+  attachResizeHandler(w, box, handleSE);
+}
+
+function unmountWidget(id) {
+  const box = boxMap.get(id);
+  if (box && box.parentNode) box.parentNode.removeChild(box);
+  frameMap.delete(id); boxMap.delete(id); badgeMap.delete(id);
+}
+
+function attachResizeHandler(w, box, handle) {
+  let resizing = false, startX = 0, startY = 0, start = null;
+
+  function onMove(e) {
+    if (!resizing || !start) return;
+    const scale = (canvasEl && canvasEl.clientWidth) ? (canvasEl.getBoundingClientRect().width / canvasEl.clientWidth) : 1;
+    const dx = (e.clientX - startX) / scale;
+    const dy = (e.clientY - startY) / scale;
+    let right = start.x + start.w + dx;
+    let bottom = start.y + start.h + dy;
+    if (panel.settings.snap) {
+      right = snapValue(right);
+      bottom = snapValue(bottom);
+    }
+    let nw = right - start.x;
+    let nh = bottom - start.y;
+    const canvasW = canvasEl ? canvasEl.clientWidth : currentPreset().width;
+    const canvasH = canvasEl ? canvasEl.clientHeight : currentPreset().height;
+    const maxW = Math.max(40, canvasW - start.x);
+    const maxH = Math.max(30, canvasH - start.y);
+    nw = Math.max(40, Math.min(maxW, nw));
+    nh = Math.max(30, Math.min(maxH, nh));
+    const l = getLayout(w);
+    l.w = Math.round(nw);
+    l.h = Math.round(nh);
+    updateBoxPosition(w);
+    if (selection.syncInspectorGeometry) selection.syncInspectorGeometry(w);
+  }
+
+  function finish(e) {
+    if (!resizing) return;
+    resizing = false;
+    start = null;
+    box.classList.remove("resizing");
+    try { handle.releasePointerCapture(e.pointerId); } catch (_) {}
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", finish);
+    window.removeEventListener("pointercancel", finish);
+    savePanel();
+  }
+
+  handle.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    if (!isEditMode()) return;
+    const effective = getEffectiveSelection();
+    if (effective.length !== 1 || effective[0] !== w.id) return;
+    e.preventDefault();
+    e.stopPropagation();
+    resizing = true;
+    startX = e.clientX; startY = e.clientY;
+    const l = getLayout(w);
+    start = { x: l.x, y: l.y, w: l.w, h: l.h };
+    box.classList.add("resizing");
+    try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", finish);
+    window.addEventListener("pointercancel", finish);
+  });
+
+  handle.addEventListener("click", (e) => { e.stopPropagation(); });
+}
+
+export function renderAllWidgets() {
+  const marquee = canvasEl.querySelector(".selection-marquee");
+  canvasEl.innerHTML = "";
+  if (marquee) canvasEl.appendChild(marquee);
+  frameMap.clear(); boxMap.clear(); badgeMap.clear();
+  // сначала общий слой, затем виджеты активной страницы
+  getCurrentWidgets().forEach(mountWidget);
+  updateSelectionUI();
+}
+
+export function applyModeChange() {
+  applyDeviceMode();
+  // У панели, собранной под другой экран, раскладки для этого режима может не быть:
+  // заводим её копией ближайшей, иначе виджеты прыгают в левый верхний угол.
+  getCurrentWidgets().forEach((w) => { ensureModeLayout(w); updateBoxPosition(w); });
+  if (selection.syncInspectorGeometry) {
+    const sel = getWidget(panel.selectedId);
+    if (sel) selection.syncInspectorGeometry(sel);
+  }
+  // В карточке панели и в размещении подписан режим: после переключения он должен
+  // смениться сразу, иначе справа остаётся «планшет», а холст уже квадратный.
+  if (selection.renderInspector) selection.renderInspector();
+}
+
+export function syncNavigationState(pageId) {
+  getCurrentWidgets().forEach((w) => {
+    if (w.type !== "tab_menu" && w.type !== "settings_menu") return;
+    // Активная страница и список пунктов вычисляются в runtime.sendValuesToWidget
+    // из pages[] — в props ничего не пишем, чтобы не было второго источника.
+    sendValuesToWidget(w, frameMap);
+  });
+}
+
+export function addWidget(type) {
+  if (!isEditMode()) return;
+  const def = WIDGET_TYPES[type];
+  const page = getActivePage();
+  if (!def || !page) return;
+  if (!Array.isArray(page.widgets)) page.widgets = [];
+
+  const id = genId(type);
+  const idx = getCurrentWidgets().length;
+  const offset = (idx % 6) * 16;
+  // Раскладку считаем сразу для каждого режима: новый виджет появляется
+  // и на планшете, и на телефоне, и на квадратном экране — по границам своего экрана.
+  const layout = {};
+  Object.keys(MODES).forEach((mode) => {
+    const m = MODES[mode];
+    const w = Math.min(def.defaultSize.w, m.width - 24);
+    const h = Math.min(def.defaultSize.h, m.height - 90);
+    layout[mode] = {
+      x: Math.min(20 + offset, Math.max(0, m.width - w - 20)),
+      y: Math.min(20 + offset, Math.max(0, m.height - 58 - 30 - h - 10)),
+      w: Math.max(40, w),
+      h: Math.max(30, h)
+    };
+  });
+
+  const w = { id, type, props: deepClone(def.defaultProps), layout };
+  page.widgets.push(w);
+  mountWidget(w);
+  setSelection([id], id);
+  savePanel();
+}
+
+export function removeWidget(id) {
+  if (!isEditMode()) return;
+  const ids = Array.isArray(id) ? id : [id];
+  if (!ids.length) return;
+  ids.forEach((wid) => {
+    const loc = findWidgetEverywhere(wid);
+    if (loc) loc.list.splice(loc.index, 1);
+    unmountWidget(wid);
+    selection.selectedIds.delete(wid);
+  });
+  if (!selection.selectedIds.size) {
+    const visible = getCurrentWidgets();
+    panel.selectedId = visible.length ? visible[visible.length - 1].id : null;
+    if (panel.selectedId) selection.selectedIds.add(panel.selectedId);
+  } else if (!selection.selectedIds.has(panel.selectedId)) {
+    panel.selectedId = Array.from(selection.selectedIds).slice(-1)[0] || null;
+  }
+  updateSelectionUI();
+  selection.renderInspector();
+  savePanel();
+}
+
+export function duplicateWidget(id) {
+  if (!isEditMode()) return;
+  const loc = findWidgetEverywhere(id);
+  if (!loc) return;
+  const nid = genId(loc.widget.type);
+  const copy = deepClone(loc.widget);
+  copy.id = nid;
+  // Копию сдвигаем во всех раскладках, которые у виджета реально есть.
+  Object.keys(copy.layout).forEach(m => {
+    if (!MODES[m]) return;
+    copy.layout[m].x = Math.min(copy.layout[m].x + 20, Math.max(0, MODES[m].width - copy.layout[m].w - 10));
+    copy.layout[m].y = Math.min(copy.layout[m].y + 20, Math.max(0, MODES[m].height - 100));
+  });
+  loc.list.splice(loc.index + 1, 0, copy);
+  mountWidget(copy);
+  setSelection([nid], nid);
+  savePanel();
+}
+
+// ── Палитра: категории-«папки» и метка «Стандарт» ───────────────────────
+// Виджеты одной простынёй — долго искать. Собираем их по смыслу, как блоки
+// в редакторе схем: шапка с треугольником и счётчиком, список внутри.
+// Раскрытые категории запоминаются в профиле WebView2.
+const PALETTE_GROUPS_KEY = "hmi-palette-groups";
+
+const PALETTE_GROUPS = [
+  {
+    title: "Приборы и манометры",
+    hint: "Стрелки, шкалы и столбики — измеряемые величины",
+    ids: ["pressure_dial", "pressure_led", "pressure_arc", "pressure_vacuum",
+      "gauge_bar", "thermometer", "value_meter", "peak_meter"]
+  },
+  {
+    title: "Показания и индикация",
+    hint: "Крупные числа, подписи и лампы состояния",
+    ids: ["temperature_big", "info_value", "status_lamp"]
+  },
+  {
+    title: "Время и этапы",
+    hint: "Часы, шкала этапов и прогресс",
+    ids: ["segclock_small", "step_timeline", "progress_bar"]
+  },
+  {
+    title: "Матрицы и табло",
+    hint: "Точечные светодиодные экраны",
+    ids: ["matrix_64x8"]
+  },
+  {
+    title: "Управление",
+    hint: "Кнопки, режимы, уставки и переходы",
+    ids: ["action_button", "mode_selector", "slider_control", "number_field",
+      "nav_button", "tab_menu", "settings_menu"]
+  },
+  {
+    title: "Списки, таблицы и формы",
+    hint: "Журналы, очереди и формы HMI",
+    ids: ["hmi_list", "hmi_table", "hmi_form", "programs_board"]
+  },
+  {
+    title: "Настройки и данные",
+    hint: "Wi-Fi, стенд, автоклав и JSON проекта",
+    ids: ["wifi_setup", "bench_panel", "autoclave_settings", "json_view"]
+  }
+];
+
+const PALETTE_LAST_GROUP = "Прочее";
+
+// Метка «Стандарт»: список виджетов, прошедших приёмку. Источник —
+// Standards\widgets\STANDARD.json: программа отдаёт его по своему адресу.
+// Маленькие часы в эталон ещё не входят — метки у них нет.
+const STANDARD_URL = "/panel-editor/widget-standard.json";
+const STANDARD_EXCLUDE = new Set(["segclock_small"]);
+let standardWidgets = null;
+let paletteAddHandler = null;
+let paletteRendered = false;
+
+const expandedGroups = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem(PALETTE_GROUPS_KEY) || "null");
+  if (Array.isArray(saved) && saved.length) {
+    saved.forEach((name) => expandedGroups.add(String(name)));
+  } else {
+    PALETTE_GROUPS.slice(0, 2).forEach((group) => expandedGroups.add(group.title));
+  }
+} catch (_) {
+  PALETTE_GROUPS.slice(0, 2).forEach((group) => expandedGroups.add(group.title));
+}
+
+function saveExpandedGroups() {
+  try {
+    localStorage.setItem(PALETTE_GROUPS_KEY, JSON.stringify([...expandedGroups]));
+  } catch (_) { /* профиль недоступен — не критично */ }
+}
+
+function loadStandardWidgets() {
+  fetch(STANDARD_URL, { cache: "no-store" })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((data) => {
+      const list = Array.isArray(data) ? data : (data && Array.isArray(data.widgets) ? data.widgets : []);
+      standardWidgets = new Set(list.map(String).filter((id) => !STANDARD_EXCLUDE.has(id)));
+      if (paletteRendered) renderPalette(paletteAddHandler);
+    })
+    .catch(() => { standardWidgets = new Set(); });
+}
+
+loadStandardWidgets();
+
+// Категории в описанном порядке; виджеты вне списка не теряются — уходят в «Прочее».
+function paletteGroups() {
+  const present = new Set(Object.keys(WIDGET_TYPES));
+  const groups = PALETTE_GROUPS.map((group) => ({
+    title: group.title,
+    hint: group.hint,
+    ids: group.ids.filter((id) => present.has(id))
+  }));
+  const known = new Set(PALETTE_GROUPS.reduce((all, group) => all.concat(group.ids), []));
+  const extra = Object.keys(WIDGET_TYPES).filter((type) => !known.has(type));
+  if (extra.length) {
+    groups.push({ title: PALETTE_LAST_GROUP, hint: "Виджеты вне категорий", ids: extra });
+  }
+  return groups.filter((group) => group.ids.length > 0);
+}
+
+function paletteItem(type, onAdd) {
+  const def = WIDGET_TYPES[type];
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "palette-item";
+  const standard = standardWidgets ? standardWidgets.has(type) : false;
+  btn.innerHTML = '<span class="name">' + escapeHtml(def.name) + '</span>' +
+    '<span class="meta-line">' +
+      '<span class="meta">' + escapeHtml(type) + '</span>' +
+      (standard ? '<span class="std-badge" title="Прошёл приёмку в стандарте виджетов">Стандарт</span>' : '') +
+    '</span>' +
+    '<span class="add" title="Добавить на холст">+</span>';
+  btn.title = def.name + " — добавить на холст";
+  btn.addEventListener("click", () => { if (isEditMode()) (onAdd || addWidget)(type); });
+  btn.disabled = !isEditMode();
+  return btn;
+}
+
+export function renderPalette(onAdd) {
+  paletteAddHandler = onAdd || null;
+  paletteRendered = true;
+  paletteEl.innerHTML = "";
+  paletteGroups().forEach((group) => {
+    const open = expandedGroups.has(group.title);
+    const section = document.createElement("section");
+    section.className = "palette-group" + (open ? " open" : "");
+    section.dataset.group = group.title;
+
+    const head = document.createElement("button");
+    head.type = "button";
+    head.className = "palette-group-head";
+    head.setAttribute("aria-expanded", String(open));
+    head.title = group.hint || group.title;
+    head.innerHTML = '<span class="group-tw">' + (open ? "\u25BE" : "\u25B8") + '</span>' +
+      '<span class="group-name">' + escapeHtml(group.title) + '</span>' +
+      '<span class="group-count">' + group.ids.length + '</span>';
+    head.addEventListener("click", () => {
+      const isOpen = section.classList.toggle("open");
+      head.setAttribute("aria-expanded", String(isOpen));
+      const tw = head.querySelector(".group-tw");
+      if (tw) tw.textContent = isOpen ? "\u25BE" : "\u25B8";
+      if (isOpen) expandedGroups.add(group.title);
+      else expandedGroups.delete(group.title);
+      saveExpandedGroups();
+    });
+    section.appendChild(head);
+
+    const list = document.createElement("div");
+    list.className = "group-list";
+    group.ids.forEach((type) => list.appendChild(paletteItem(type, onAdd)));
+    section.appendChild(list);
+    paletteEl.appendChild(section);
+  });
+}
+
+export function setAllPaletteGroups(open) {
+  expandedGroups.clear();
+  if (open) paletteGroups().forEach((group) => expandedGroups.add(group.title));
+  saveExpandedGroups();
+  renderPalette(paletteAddHandler);
+}
+
+function escapeHtml(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}

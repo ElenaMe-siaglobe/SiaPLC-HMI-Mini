@@ -1,0 +1,101 @@
+{
+  "schema": "sia.showcase/1",
+  "id": "SiaPLC-HMI-Mini",
+  "lang": "en",
+  "title": "SiaPLC-HMI-Mini — operator panel editor",
+  "summary": "A desktop operator-screen editor for SiaPLC: build a live panel from ready-made widgets — gauges, lamps, buttons, tables and clocks. Multiple pages and screen presets, FBD scheme bindings and an open panel.json. Four themes: QUBIT-11, LUMA-1, VECTRA-9 and KIBER-7.",
+  "description": [
+    {
+      "title": "What it is",
+      "text": "SiaPLC-HMI-Mini is a standalone operator panel editor. The screen is assembled from ready-made widgets rather than drawn in code, and saved to an open panel.json. The result opens in SiaPLC-FBD-Mini on the Panel tab and on the board in a browser."
+    },
+    {
+      "title": "A live panel, not a picture",
+      "text": "Each widget is linked by a signal name (bind) to a web cube of the scheme: displays and gauges receive values, while buttons and switches send the press back to the scheme. That is why the panel and the scheme live in one project folder."
+    },
+    {
+      "title": "One screen, many devices",
+      "text": "Tablet, Smartphone, Square, Wide and Banner presets set the canvas size. Each widget has its own layout for every preset, so one panel looks differently at the operator's desk, on the cabinet and on a narrow banner."
+    },
+    {
+      "title": "Pages and shared layer",
+      "text": "A screen can contain several pages with a navigation menu. The header, menu and alarm bar live in the shared layer: change them once and they change on every page. The page order defines the tab order."
+    },
+    {
+      "title": "Three zones of the editor",
+      "text": "The widget palette grouped by category is on the left, the future screen canvas in the centre, and the selected widget's properties on the right: caption, font, colour, binding and sensitivity. The top holds commands and pages, plus the preset, zoom, grid and snapping."
+    },
+    {
+      "title": "Library and open files",
+      "text": "Widgets come from a library with passports and appearance files; approved ones carry the yellow Standard mark. Everything the editor does is kept in open files in the project folder — the panel can be read, compared and edited by hand."
+    }
+  ],
+  "features": [
+    {
+      "title": "Ready-made widgets",
+      "text": "Gauges and dials, readings and indicators, time and stages, controls, lists, tables and forms, settings and data."
+    },
+    {
+      "title": "Five screen presets",
+      "text": "Tablet, Smartphone, Square, Wide and Banner; every widget has a separate layout for each preset."
+    },
+    {
+      "title": "Pages and shared layer",
+      "text": "Multiple pages, a navigation menu, a header and an alarm bar shared by the whole screen."
+    },
+    {
+      "title": "Scheme binding",
+      "text": "A widget receives a value from a web cube and sends a command back; signal names on the scheme and the screen match."
+    },
+    {
+      "title": "Sensitive data",
+      "text": "Network and personal values are marked in properties and blurred on the panel by default; the eye in the header reveals them temporarily."
+    },
+    {
+      "title": "Undo and hotkeys",
+      "text": "Ctrl+Z and Ctrl+Y undo and redo edits; Ctrl+S saves, Ctrl+D duplicates a widget, arrow keys move it, F1 opens the help."
+    },
+    {
+      "title": "Standard mark",
+      "text": "The yellow mark shows that a widget has passed acceptance and is listed in the library standard."
+    },
+    {
+      "title": "Built-in help",
+      "text": "A clear manual with sections on the canvas, pages, widgets, bindings and answers to frequent questions."
+    },
+    {
+      "title": "Open format",
+      "text": "The panel is stored in panel.json in the sia-panel/2 format and can be read by the studio, the device page generator and a human."
+    },
+    {
+      "title": "Four themes",
+      "text": "QUBIT-11 — dark blue engineering, LUMA-1 — warm light, VECTRA-9 — dark tactical, KIBER-7 — light classroom. The theme changes the header, panels, fields and the whole editor interface; the choice is remembered."
+    }
+  ],
+  "themes": [
+    {
+      "id": "qubit-11",
+      "title": "QUBIT-11",
+      "preview": "preview-qubit-11.webp",
+      "screen": "screen-qubit-11.png"
+    },
+    {
+      "id": "luma-1",
+      "title": "LUMA-1",
+      "preview": "preview-luma-1.webp",
+      "screen": "screen-luma-1.png"
+    },
+    {
+      "id": "vectra-9",
+      "title": "VECTRA-9",
+      "preview": "preview-vectra-9.webp",
+      "screen": "screen-vectra-9.png"
+    },
+    {
+      "id": "kiber-7",
+      "title": "KIBER-7",
+      "preview": "preview-kiber-7.webp",
+      "screen": "screen-kiber-7.png"
+    }
+  ]
+}

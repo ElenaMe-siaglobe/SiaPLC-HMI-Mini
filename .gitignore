@@ -1,0 +1,22 @@
+# Сборки, кэши WebView2 и рабочие журналы — не исходники.
+publish/
+publish-debug/
+bin/
+obj/
+SiaPLC-HMI-Mini.exe.WebView2/
+*.exe
+*.dll
+*.pdb
+*.log
+*.bak
+*.tmp
+*.user
+
+# Личные настройки запуска.
+ui.json
+ui.json.bak
+last-project.txt
+
+# Сборочные отчёты, генерируемые обходом дерева.
+Standards/*-tree-report.txt
+Standards/widgets/tree-report.txt
