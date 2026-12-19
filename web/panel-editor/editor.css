@@ -334,6 +334,15 @@
     .palette-group .group-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
     .palette-group:not(.open) .group-list { display: none; }
 
+    /* Вложенные подразделы: отступ с направляющей, шапка спокойнее верхней. */
+    .palette-bar .palette-subgroup { margin-left: 5px; padding-left: 7px; border-left: 1px solid var(--border-soft); }
+    .palette-subgroup > .palette-group-head {
+      padding: 4px 7px; font-size: 10.5px; font-weight: 600;
+      letter-spacing: 0; text-transform: none;
+    }
+    .palette-subgroup > .group-list { margin-top: 4px; }
+    .palette-empty { padding: 8px 4px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+
     /* Строка «тип виджета + метка приёмки»: метка «Стандарт» — жёлтая, как стендовая. */
     .palette-bar .palette-item .meta-line {
       grid-column: 1; grid-row: 2;

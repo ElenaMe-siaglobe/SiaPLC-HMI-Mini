@@ -14,9 +14,9 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Description>SiaPLC-HMI-Mini — отдельный редактор панели оператора: panel.json и библиотека виджетов</Description>
     <FileDescription>SiaPLC-HMI-Mini — редактор панели оператора</FileDescription>
-    <Version>0.1.52</Version>
-    <FileVersion>0.1.52</FileVersion>
-    <AssemblyVersion>0.1.52</AssemblyVersion>
+    <Version>0.1.53</Version>
+    <FileVersion>0.1.53</FileVersion>
+    <AssemblyVersion>0.1.53</AssemblyVersion>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -68,6 +68,7 @@
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Controls\WindowChrome.cs" Link="Linked\WindowChrome.cs" />
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\UiSettings.cs" Link="Linked\UiSettings.cs" />
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Views\SettingsWindow.cs" Link="Linked\SettingsWindow.cs" />
+    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\UpdateCheck.cs" Link="Linked\UpdateCheck.cs" />
     <!-- Разворот окна до низа монитора — тот же код, что в FBD-Mini: своя копия разошлась бы. -->
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\WindowPlacement.cs" Link="Linked\WindowPlacement.cs" />
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\AtlasLink.cs" Link="Linked\AtlasLink.cs" />

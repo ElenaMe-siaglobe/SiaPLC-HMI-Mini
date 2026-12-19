@@ -509,63 +509,28 @@ export function duplicateWidget(id) {
   savePanel();
 }
 
-// ── Палитра: категории-«папки» и метка «Стандарт» ───────────────────────
-// Виджеты одной простынёй — долго искать. Собираем их по смыслу, как блоки
-// в редакторе схем: шапка с треугольником и счётчиком, список внутри.
-// При каждом запуске программы все категории СВЁРНУТЫ; пользователь раскрывает
-// нужную вручную в текущей сессии. Прошлое состояние не восстанавливаем.
+// ── Палитра: дерево разделов из фактического каталога и метка «Стандарт» ──
+// Палитра не хранит список категорий: разделы, подразделы и виджеты приходят
+// с сервера (/panel-editor/widgets-tree.json). Дерево строится из фактических
+// папок Standards\widgets; здесь только рисуем его — с треугольником,
+// счётчиком и вложенностью. При каждом запуске всё СВЁРНУТО: раскрывает
+// пользователь вручную, прошлое состояние в localStorage не сохраняем.
 
-const PALETTE_GROUPS = [
-  {
-    title: "Приборы и манометры",
-    hint: "Стрелки, шкалы и столбики — измеряемые величины",
-    ids: ["pressure_dial", "pressure_led", "pressure_arc", "pressure_vacuum",
-      "gauge_bar", "thermometer", "value_meter", "peak_meter"]
-  },
-  {
-    title: "Показания и индикация",
-    hint: "Крупные числа, подписи и лампы состояния",
-    ids: ["temperature_big", "info_value", "status_lamp"]
-  },
-  {
-    title: "Время и этапы",
-    hint: "Часы, шкала этапов и прогресс",
-    ids: ["segclock_small", "step_timeline", "progress_bar"]
-  },
-  {
-    title: "Матрицы и табло",
-    hint: "Точечные светодиодные экраны",
-    ids: ["matrix_64x8"]
-  },
-  {
-    title: "Управление",
-    hint: "Кнопки, режимы, уставки и переходы",
-    ids: ["action_button", "mode_selector", "slider_control", "number_field",
-      "nav_button", "tab_menu", "settings_menu"]
-  },
-  {
-    title: "Списки, таблицы и формы",
-    hint: "Журналы, очереди и формы HMI",
-    ids: ["hmi_list", "hmi_table", "hmi_form", "programs_board"]
-  },
-  {
-    title: "Настройки и данные",
-    hint: "Wi-Fi, стенд, автоклав и JSON проекта",
-    ids: ["wifi_setup", "bench_panel", "autoclave_settings", "json_view"]
-  }
-];
-
-const PALETTE_LAST_GROUP = "Прочее";
+const TREE_URL = "/panel-editor/widgets-tree.json";
 
 // Метка «Стандарт»: список виджетов, прошедших приёмку. Источник —
 // Standards\widgets\STANDARD.json: программа отдаёт его по своему адресу.
 // Маленькие часы в эталон ещё не входят — метки у них нет.
 const STANDARD_URL = "/panel-editor/widget-standard.json";
 const STANDARD_EXCLUDE = new Set(["segclock_small"]);
+
 let standardWidgets = null;
+let paletteTree = null;       // null — ещё грузится; массив — ответ сервера
+let paletteTreeFailed = false;
 let paletteAddHandler = null;
 let paletteRendered = false;
 
+// Ключи раскрытых разделов (путь папки). Только память текущей сессии.
 const expandedGroups = new Set();
 
 function loadStandardWidgets() {
@@ -579,22 +544,48 @@ function loadStandardWidgets() {
     .catch(() => { standardWidgets = new Set(); });
 }
 
-loadStandardWidgets();
+function loadPaletteTree() {
+  fetch(TREE_URL, { cache: "no-store" })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((data) => {
+      paletteTree = data && Array.isArray(data.tree) ? data.tree : [];
+      paletteTreeFailed = !paletteTree.length;
+      if (paletteRendered) renderPalette(paletteAddHandler);
+    })
+    .catch(() => {
+      paletteTree = [];
+      paletteTreeFailed = true;
+      if (paletteRendered) renderPalette(paletteAddHandler);
+    });
+}
 
-// Категории в описанном порядке; виджеты вне списка не теряются — уходят в «Прочее».
-function paletteGroups() {
-  const present = new Set(Object.keys(WIDGET_TYPES));
-  const groups = PALETTE_GROUPS.map((group) => ({
-    title: group.title,
-    hint: group.hint,
-    ids: group.ids.filter((id) => present.has(id))
-  }));
-  const known = new Set(PALETTE_GROUPS.reduce((all, group) => all.concat(group.ids), []));
-  const extra = Object.keys(WIDGET_TYPES).filter((type) => !known.has(type));
-  if (extra.length) {
-    groups.push({ title: PALETTE_LAST_GROUP, hint: "Виджеты вне категорий", ids: extra });
-  }
-  return groups.filter((group) => group.ids.length > 0);
+loadStandardWidgets();
+loadPaletteTree();
+
+// Дерево с сервера → дерево только из того, что редактор умеет добавить на холст.
+// Счётчики — по фактически доступным виджетам, включая все подразделы.
+function paletteNode(node) {
+  const children = (Array.isArray(node.children) ? node.children : [])
+    .map(paletteNode).filter(Boolean);
+  const widgets = (Array.isArray(node.widgets) ? node.widgets : [])
+    .map((item) => (item && typeof item === "object" ? item.id : item))
+    .filter((id) => typeof id === "string" && Object.prototype.hasOwnProperty.call(WIDGET_TYPES, id));
+  const count = widgets.length + children.reduce((sum, child) => sum + child.count, 0);
+  if (!count) return null;
+  const title = String(node.title || node.name || "Раздел");
+  const key = String(node.path || title);
+  return { title, hint: node.hint ? String(node.hint) : "", key, widgets, children, count };
+}
+
+function paletteRoots() {
+  if (paletteTree === null) return null; // дерево ещё грузится
+  const roots = paletteTree.map(paletteNode).filter(Boolean);
+  if (roots.length) return roots;
+  // Дерево не отдали — не оставляем без палитры: один плоский раздел из того,
+  // что редактор точно умеет добавлять. Это не жёсткая раскладка по смыслу.
+  return paletteTree.length === 0
+    ? [{ title: "Все виджеты", hint: "Дерево каталога недоступно — плоский список", key: "__all__", widgets: Object.keys(WIDGET_TYPES), children: [], count: Object.keys(WIDGET_TYPES).length }]
+    : [];
 }
 
 function paletteItem(type, onAdd) {
@@ -615,45 +606,81 @@ function paletteItem(type, onAdd) {
   return btn;
 }
 
+// Один узел дерева: шапка-«папка» с треугольником и счётчиком, внутри —
+// вложенные подразделы и/или сами виджеты.
+function paletteNodeElement(node, depth, onAdd) {
+  const open = expandedGroups.has(node.key);
+  const section = document.createElement("section");
+  section.className = "palette-group" + (depth > 0 ? " palette-subgroup" : "") + (open ? " open" : "");
+  section.dataset.group = node.key;
+  section.dataset.depth = String(depth);
+
+  const head = document.createElement("button");
+  head.type = "button";
+  head.className = "palette-group-head";
+  head.setAttribute("aria-expanded", String(open));
+  head.title = node.hint || node.title;
+  head.innerHTML = '<span class="group-tw">' + (open ? "\u25BE" : "\u25B8") + '</span>' +
+    '<span class="group-name">' + escapeHtml(node.title) + '</span>' +
+    '<span class="group-count" title="Виджетов в разделе">' + node.count + '</span>';
+  head.addEventListener("click", () => {
+    const isOpen = section.classList.toggle("open");
+    head.setAttribute("aria-expanded", String(isOpen));
+    const tw = head.querySelector(".group-tw");
+    if (tw) tw.textContent = isOpen ? "\u25BE" : "\u25B8";
+    if (isOpen) expandedGroups.add(node.key);
+    else expandedGroups.delete(node.key);
+  });
+  section.appendChild(head);
+
+  const list = document.createElement("div");
+  list.className = "group-list";
+  node.children.forEach((child) => list.appendChild(paletteNodeElement(child, depth + 1, onAdd)));
+  node.widgets.forEach((type) => list.appendChild(paletteItem(type, onAdd)));
+  section.appendChild(list);
+  return section;
+}
+
+function paletteMessage(text) {
+  const note = document.createElement("div");
+  note.className = "palette-empty";
+  note.textContent = text;
+  return note;
+}
+
 export function renderPalette(onAdd) {
   paletteAddHandler = onAdd || null;
   paletteRendered = true;
   paletteEl.innerHTML = "";
-  paletteGroups().forEach((group) => {
-    const open = expandedGroups.has(group.title);
-    const section = document.createElement("section");
-    section.className = "palette-group" + (open ? " open" : "");
-    section.dataset.group = group.title;
+  const roots = paletteRoots();
+  if (roots === null) {
+    paletteEl.appendChild(paletteMessage("Загрузка каталога виджетов…"));
+    return;
+  }
+  if (!roots.length) {
+    paletteEl.appendChild(paletteMessage("Каталог виджетов пуст: в Standards\\widgets нет widget.json."));
+    return;
+  }
+  roots.forEach((node) => paletteEl.appendChild(paletteNodeElement(node, 0, onAdd)));
+}
 
-    const head = document.createElement("button");
-    head.type = "button";
-    head.className = "palette-group-head";
-    head.setAttribute("aria-expanded", String(open));
-    head.title = group.hint || group.title;
-    head.innerHTML = '<span class="group-tw">' + (open ? "\u25BE" : "\u25B8") + '</span>' +
-      '<span class="group-name">' + escapeHtml(group.title) + '</span>' +
-      '<span class="group-count">' + group.ids.length + '</span>';
-    head.addEventListener("click", () => {
-      const isOpen = section.classList.toggle("open");
-      head.setAttribute("aria-expanded", String(isOpen));
-      const tw = head.querySelector(".group-tw");
-      if (tw) tw.textContent = isOpen ? "\u25BE" : "\u25B8";
-      if (isOpen) expandedGroups.add(group.title);
-      else expandedGroups.delete(group.title);
-    });
-    section.appendChild(head);
-
-    const list = document.createElement("div");
-    list.className = "group-list";
-    group.ids.forEach((type) => list.appendChild(paletteItem(type, onAdd)));
-    section.appendChild(list);
-    paletteEl.appendChild(section);
+function collectPaletteKeys(nodes, into) {
+  nodes.forEach((node) => {
+    into.push(node.key);
+    collectPaletteKeys(node.children, into);
   });
 }
 
 export function setAllPaletteGroups(open) {
   expandedGroups.clear();
-  if (open) paletteGroups().forEach((group) => expandedGroups.add(group.title));
+  if (open) {
+    const roots = paletteRoots();
+    if (roots) {
+      const keys = [];
+      collectPaletteKeys(roots, keys);
+      keys.forEach((key) => expandedGroups.add(key));
+    }
+  }
   renderPalette(paletteAddHandler);
 }
 

@@ -1,9 +1,9 @@
 {
   "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
-  "date": "2026-12-16",
+  "date": "2026-12-19",
   "title": "Стандарт виджетов SiaPLC-AiStudio",
   "widgets": [
-   "incubator",
+    "incubator",
     "action_button",
     "autoclave_settings",
     "bench_panel",
@@ -37,6 +37,46 @@
     "value_meter",
     "wifi_setup"
   ],
-  "version": "1.12.0",
-  "count": 32
+  "version": "1.13.0",
+  "count": 33,
+  "total": 35,
+  "paths": {
+    "incubator": "Приборы и измерения/Температура и нагрев/incubator",
+    "action_button": "Управление/Кнопки и переходы/action_button",
+    "autoclave_settings": "Оборудование и настройки/Автоклав/autoclave_settings",
+    "bench_panel": "Оборудование и настройки/Стенд/bench_panel",
+    "clock_settings": "Оборудование и настройки/Часы и матрица/clock_settings",
+    "gauge_bar": "Приборы и измерения/Шкалы и уровни/gauge_bar",
+    "hmi_form": "Данные и формы/Формы/hmi_form",
+    "hmi_list": "Данные и формы/Таблицы и списки/hmi_list",
+    "hmi_table": "Данные и формы/Таблицы и списки/hmi_table",
+    "info_value": "Приборы и измерения/Табло и индикация/info_value",
+    "json_view": "Данные и формы/Диагностика/json_view",
+    "matrix_64x8": "Приборы и измерения/Табло и индикация/matrix_64x8",
+    "matrix_probe_settings": "Оборудование и настройки/Часы и матрица/matrix_probe_settings",
+    "mode_selector": "Управление/Уставки и выбор/mode_selector",
+    "nav_button": "Управление/Кнопки и переходы/nav_button",
+    "number_field": "Управление/Уставки и выбор/number_field",
+    "peak_meter": "Приборы и измерения/Шкалы и уровни/peak_meter",
+    "pressure_arc": "Приборы и измерения/Давление и вакуум/pressure_arc",
+    "pressure_dial": "Приборы и измерения/Давление и вакуум/pressure_dial",
+    "pressure_led": "Приборы и измерения/Давление и вакуум/pressure_led",
+    "pressure_vacuum": "Приборы и измерения/Давление и вакуум/pressure_vacuum",
+    "programs_board": "Данные и формы/Программы/programs_board",
+    "progress_bar": "Приборы и измерения/Время и этапы/progress_bar",
+    "segclock_small": "Приборы и измерения/Время и этапы/segclock_small",
+    "settings_menu": "Управление/Меню и навигация/settings_menu",
+    "slider_control": "Управление/Уставки и выбор/slider_control",
+    "status_lamp": "Приборы и измерения/Табло и индикация/status_lamp",
+    "step_timeline": "Приборы и измерения/Время и этапы/step_timeline",
+    "tab_menu": "Управление/Меню и навигация/tab_menu",
+    "temperature_big": "Приборы и измерения/Температура и нагрев/temperature_big",
+    "thermometer": "Приборы и измерения/Температура и нагрев/thermometer",
+    "value_meter": "Приборы и измерения/Шкалы и уровни/value_meter",
+    "wifi_setup": "Оборудование и настройки/Сеть/wifi_setup"
+  },
+  "notInStandard": [
+    "web_header",
+    "widget.logic.and"
+  ]
 }

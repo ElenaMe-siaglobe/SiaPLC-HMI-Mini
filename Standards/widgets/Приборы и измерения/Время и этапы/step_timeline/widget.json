@@ -1,0 +1,15 @@
+{
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "id": "step_timeline",
+  "name": "Шкала этапов",
+  "category": "Приборы и измерения",
+  "purpose": "Показывает последовательность этапов процесса и текущий активный этап.",
+  "params": {
+    "steps": "Ожидание|Продувка|Нагрев|Стерилизация|Готово",
+    "active": "Ожидание",
+    "fault": false
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "group": "Время и этапы"
+}

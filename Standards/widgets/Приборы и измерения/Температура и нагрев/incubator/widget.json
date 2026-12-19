@@ -1,0 +1,17 @@
+{
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "id": "incubator",
+  "name": "Инкубатор",
+  "category": "Приборы и измерения",
+  "purpose": "Показывает состояние инкубатора: температура яйца, нагрев снизу, обдув вентилятором и свет.",
+  "params": {
+    "temp": 37.5,
+    "heat": 65,
+    "air": 40,
+    "light": true,
+    "target": 37.5
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "group": "Температура и нагрев"
+}
