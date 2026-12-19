@@ -4,8 +4,15 @@
 
 **Редактор панели оператора SiaPLC — часть экосистемы SiaGlobe.**
 
-Программа в бета-тестировании. Публичная release-сборка выходит в Store;
-исходники пока лежат в закрытом GitHub-репозитории и публично не отдаются.
+Программа в бета-тестировании. Публичная release-сборка выходит в Store,
+исходный код открыт на GitHub.
+
+## Скачать и исходный код
+
+- **Sia Store:** https://siaplc.ru/download/SiaPLC-HMI-Mini
+- **Страница программы:** https://siaplc.ru/Core/SiaPLC-HMI-Mini
+- **GitHub:** https://github.com/ElenaMe-siaglobe/SiaPLC-HMI-Mini
+- **Основные программы SiaGlobe:** https://siaplc.ru/core
 
 ## Что умеет
 
@@ -67,7 +74,7 @@
 Архив: `SiaPLC-HMI-Mini-0.1.56-release_19.12.2026_22-04.zip` в
 `Store\Core\SiaPLC-HMI-Mini`. Канал публичный (`mode: release`,
 `visibility: public`, `downloadable: true`), страница — `/Core/SiaPLC-HMI-Mini`.
-GitHub-репозиторий остаётся приватным; папка `docs/` в него не отдаётся.
+GitHub-репозиторий публичный; папка `docs/` в него не отдаётся.
 
 Нативное окно, настройки и темы HMI — на общем новом стеке FBD-Mini:
 `Controls\ChromeWindow`, `Services\ThemeManager`, `Services\UiSettingsStore`,
