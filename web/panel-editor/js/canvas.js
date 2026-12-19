@@ -22,6 +22,7 @@ const ZOOM_MIN = 0.2;
 const ZOOM_MAX = 3;
 const view = { zoom: 1, x: 0, y: 0, fit: true };
 let spaceDown = false;
+const PALETTE_MIME = "application/x-sia-hmi-widget";
 
 function clampZoom(value) {
   return Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, value));
@@ -64,6 +65,7 @@ export function initCanvas(dom) {
   }
   window.addEventListener("resize", () => { if (view.fit) fitDeviceToViewport(); else applyView(); });
   setupZoomAndPan();
+  setupPaletteDrop();
 }
 
 export function applySettingsUI() {
@@ -141,6 +143,58 @@ function zoomAt(sx, sy, next) {
   view.y = sy - py * z;
   view.fit = false;
   applyView();
+}
+
+// Точка drop в координатах активного экрана (независимо от zoom/pan).
+function dropPointFromEvent(event) {
+  if (!canvasEl) return null;
+  const rect = canvasEl.getBoundingClientRect();
+  const m = currentPreset();
+  if (rect.width <= 0 || rect.height <= 0) return null;
+  if (event.clientX < rect.left || event.clientX > rect.right
+    || event.clientY < rect.top || event.clientY > rect.bottom) return null;
+  return {
+    x: Math.max(0, Math.min(m.width, (event.clientX - rect.left) / rect.width * m.width)),
+    y: Math.max(0, Math.min(m.height, (event.clientY - rect.top) / rect.height * m.height))
+  };
+}
+
+function setupPaletteDrop() {
+  if (!centerEl) return;
+  const accepting = (event) => {
+    const dt = event.dataTransfer;
+    if (!isEditMode() || !dt) return null;
+    const types = Array.from(dt.types || []);
+    if (!types.includes(PALETTE_MIME)) return null; // только перетаскивание из нашей палитры
+    const point = dropPointFromEvent(event);
+    if (!point) return null;
+    event.preventDefault();
+    dt.dropEffect = "copy";
+    return point;
+  };
+  const clear = () => {
+    document.body.classList.remove("palette-dragging");
+    centerEl.classList.remove("palette-drop-target");
+  };
+  centerEl.addEventListener("dragover", (event) => {
+    const point = accepting(event);
+    centerEl.classList.toggle("palette-drop-target", !!point);
+  });
+  centerEl.addEventListener("dragleave", (event) => {
+    if (!event.relatedTarget || !centerEl.contains(event.relatedTarget)) {
+      centerEl.classList.remove("palette-drop-target");
+    }
+  });
+  centerEl.addEventListener("drop", (event) => {
+    const point = accepting(event);
+    clear();
+    if (!point) return;
+    const type = event.dataTransfer.getData(PALETTE_MIME) || event.dataTransfer.getData("text/plain");
+    if (!type || !WIDGET_TYPES[type]) return;
+    addWidget(type, point);
+  });
+  document.addEventListener("dragend", clear);
+  window.addEventListener("blur", clear);
 }
 
 function setupZoomAndPan() {
@@ -436,7 +490,7 @@ export function syncNavigationState(pageId) {
   });
 }
 
-export function addWidget(type) {
+export function addWidget(type, dropPoint) {
   if (!isEditMode()) return;
   const def = WIDGET_TYPES[type];
   const page = getActivePage();
@@ -453,12 +507,22 @@ export function addWidget(type) {
     const m = MODES[mode];
     const w = Math.min(def.defaultSize.w, m.width - 24);
     const h = Math.min(def.defaultSize.h, m.height - 90);
-    layout[mode] = {
-      x: Math.min(20 + offset, Math.max(0, m.width - w - 20)),
-      y: Math.min(20 + offset, Math.max(0, m.height - 58 - 30 - h - 10)),
-      w: Math.max(40, w),
-      h: Math.max(30, h)
-    };
+    const width = Math.max(40, w);
+    const height = Math.max(30, h);
+    let x = Math.min(20 + offset, Math.max(0, m.width - width - 20));
+    let y = Math.min(20 + offset, Math.max(0, m.height - 58 - 30 - height - 10));
+    if (dropPoint && Number.isFinite(dropPoint.x) && Number.isFinite(dropPoint.y)) {
+      // Бросаем центр виджета под курсор; на других пресетах сохраняем ту же
+      // относительную точку экрана и всегда зажимаем виджет внутри границ.
+      const source = MODES[panel.mode] || m;
+      const fx = Math.max(0, Math.min(1, dropPoint.x / Math.max(1, source.width)));
+      const fy = Math.max(0, Math.min(1, dropPoint.y / Math.max(1, source.height)));
+      x = snapValue(Math.round(m.width * fx - width / 2));
+      y = snapValue(Math.round(m.height * fy - height / 2));
+      x = Math.max(0, Math.min(m.width - width, x));
+      y = Math.max(0, Math.min(m.height - height, y));
+    }
+    layout[mode] = { x, y, w: width, h: height };
   });
 
   const w = { id, type, props: deepClone(def.defaultProps), layout };
@@ -617,15 +681,34 @@ function paletteItem(type, onAdd) {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "palette-item";
+  btn.draggable = true;
   const standard = standardWidgets ? standardWidgets.has(type) : false;
   btn.innerHTML = '<span class="name">' + escapeHtml(def.name) + '</span>' +
     '<span class="meta-line">' +
       '<span class="meta">' + escapeHtml(type) + '</span>' +
       (standard ? '<span class="std-badge" title="Прошёл приёмку в стандарте виджетов">Стандарт</span>' : '') +
     '</span>' +
-    '<span class="add" title="Добавить на холст">+</span>';
-  btn.title = def.name + " — добавить на холст";
-  btn.addEventListener("click", () => { if (isEditMode()) (onAdd || addWidget)(type); });
+    '<span class="add" title="Перетащите на холст" aria-hidden="true">⠿</span>';
+  btn.title = def.name + " — перетащите на холст";
+  btn.addEventListener("dragstart", (event) => {
+    if (!isEditMode() || !event.dataTransfer) { event.preventDefault(); return; }
+    event.dataTransfer.setData(PALETTE_MIME, type);
+    event.dataTransfer.setData("text/plain", type);
+    event.dataTransfer.effectAllowed = "copy";
+    document.body.classList.add("palette-dragging");
+  });
+  btn.addEventListener("dragend", () => {
+    document.body.classList.remove("palette-dragging");
+    if (centerEl) centerEl.classList.remove("palette-drop-target");
+  });
+  // Одиночный клик больше не добавляет виджет. Двойной — запасной способ,
+  // как в FBD: поставить в центр активного экрана.
+  btn.addEventListener("dblclick", (event) => {
+    event.preventDefault();
+    if (!isEditMode()) return;
+    const m = currentPreset();
+    (onAdd || addWidget)(type, { x: m.width / 2, y: m.height / 2 });
+  });
   btn.disabled = !isEditMode();
   return btn;
 }

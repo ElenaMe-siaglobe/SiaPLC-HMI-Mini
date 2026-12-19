@@ -302,10 +302,16 @@
     }
     .palette-item {
       background: var(--surface); color: var(--text); border: 1px solid var(--border-soft);
-      border-radius: 8px; cursor: pointer; font: inherit;
+      border-radius: 8px; cursor: grab; font: inherit; user-select: none;
     }
     .palette-item:hover { border-color: var(--accent); background: #132238; }
+    .palette-item:active { cursor: grabbing; }
     .palette-item:disabled { opacity: .45; cursor: not-allowed; }
+    .palette-item .add { pointer-events: none; letter-spacing: -2px; }
+    /* Во время перетаскивания из палитры пропускаем курсор сквозь iframe
+       виджетов, иначе drop не дошёл бы до холста. */
+    body.palette-dragging .widget-box iframe { pointer-events: none; }
+    .center.palette-drop-target .canvas { outline: 2px dashed var(--accent); outline-offset: -4px; }
     .palette-bar .palette-item {
       flex: 0 0 auto; width: auto; min-height: 0;
       display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto;
