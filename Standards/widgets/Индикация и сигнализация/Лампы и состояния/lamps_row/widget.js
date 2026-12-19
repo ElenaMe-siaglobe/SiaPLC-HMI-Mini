@@ -1,0 +1,2 @@
+/* MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT */
+(function(){var row=document.createElement("div");row.className="lamps";var ls=[];for(var i=0;i<3;i++){var s=document.createElement("div");s.className="lamp";row.appendChild(s);ls.push(s);}document.getElementById("wb").appendChild(row);var i=0;function show(){ls.forEach(function(s,k){s.classList.toggle("on",k===i);});}show();setInterval(function(){i=(i+1)%3;show();},1000);})();

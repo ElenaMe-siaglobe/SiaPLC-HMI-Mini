@@ -1,0 +1,131 @@
+/* MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT */
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: transparent;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  color: var(--sia-text, #e8f0ff);
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body.no-background {
+  background: transparent;
+}
+
+.status-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: min(760px, 94vw);
+  min-height: 52px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--sia-card, #0b1220);
+  border: 1px solid var(--sia-border, transparent);
+  
+}
+
+.status-card.no-card {
+  width: auto;
+  min-height: 0;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.status-card.align-center {
+  justify-content: center;
+}
+
+.status-card.align-right {
+  justify-content: flex-end;
+}
+
+.status-dot {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #64748b;
+  box-shadow: 0 0 0 4px rgba(100, 116, 139, 0.16);
+}
+
+.status-dot.hidden {
+  display: none;
+}
+
+.status-text {
+  min-width: 0;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--sia-muted, #8fa3c8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-text.wrap {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.status-text b {
+  font-weight: 700;
+  color: var(--sia-text, #e8f0ff);
+}
+
+.status-text .sep {
+  margin: 0 6px;
+  color: var(--sia-muted, #8fa3c8);
+}
+
+.status-card.tone-idle .status-dot {
+  background: #64748b;
+  box-shadow: 0 0 0 4px rgba(100, 116, 139, 0.16);
+}
+
+.status-card.tone-ready .status-dot {
+  background: #38bdf8;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.18);
+}
+
+.status-card.tone-ready .status-text b {
+  color: var(--sia-accent, #38bdf8);
+}
+
+.status-card.tone-warn .status-dot {
+  background: #f59e0b;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18);
+}
+
+.status-card.tone-warn .status-text b {
+  color: var(--sia-warn, #d8a84e);
+}
+
+.status-card.tone-ok .status-dot {
+  background: #34d399;
+  box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.18);
+}
+
+.status-card.tone-ok .status-text b {
+  color: var(--sia-good, #4ade80);
+}
+
+.status-card.tone-bad .status-dot {
+  background: #ef4444;
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.2);
+}
+
+.status-card.tone-bad .status-text b {
+  color: var(--sia-bad, #ff7b7b);
+}

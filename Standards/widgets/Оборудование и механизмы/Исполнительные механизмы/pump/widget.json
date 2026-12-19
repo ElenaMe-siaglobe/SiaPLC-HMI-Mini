@@ -1,0 +1,26 @@
+{
+  "id": "pump",
+  "name": "Насос",
+  "category": "Оборудование и механизмы",
+  "group": "Исполнительные механизмы",
+  "purpose": "Мнемоника насоса (крутится при работе).",
+  "how": "Колесо вращается, когда бит включён.",
+  "hint": "Поставь насос P1.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "tag": "pump",
+    "title": "Насос P1",
+    "type": "pump"
+  },
+  "display": [
+    "indicator",
+    "text"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

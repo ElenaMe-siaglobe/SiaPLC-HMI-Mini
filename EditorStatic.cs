@@ -298,6 +298,7 @@ internal static class EditorStatic
         public string Dir { get; set; } = "";
         public string Path { get; set; } = "";
         public string Status { get; set; } = "";
+        public JsonElement? Params { get; set; }
     }
 
     private static void LoadNodeMeta(string widgetsRoot, CatalogNode node)
@@ -325,7 +326,9 @@ internal static class EditorStatic
                 return;
             }
 
-            node.Title = ReadStringOr(root, "title", node.Title);
+            // Имя раздела — всегда имя фактической папки. _meta.json хранит
+            // только подсказку/порядок; после переименования папки в Проводнике
+            // старый title не должен перекрывать новое имя.
             node.Hint = ReadString(root, "hint");
             if (root.TryGetProperty("order", out var order) && order.ValueKind == JsonValueKind.Number
                 && order.TryGetInt32(out var number))
@@ -405,13 +408,21 @@ internal static class EditorStatic
                             continue; // дубль id в дерево не попадает
                         }
 
+                        JsonElement? widgetParams = null;
+                        if (doc.RootElement.TryGetProperty("params", out var paramsEl)
+                            && paramsEl.ValueKind == JsonValueKind.Object)
+                        {
+                            widgetParams = paramsEl.Clone();
+                        }
+
                         leaf = new WidgetLeaf
                         {
                             Id = id,
                             Name = ReadStringOr(doc.RootElement, "name", id),
                             Dir = "widgets/" + id,
                             Path = relativeFolder,
-                            Status = ReadString(doc.RootElement, "status")
+                            Status = ReadString(doc.RootElement, "status"),
+                            Params = widgetParams
                         };
                     }
                     catch (Exception)
@@ -444,6 +455,23 @@ internal static class EditorStatic
                     node.Widgets.Add(leaf);
                     total++;
                 }
+            }
+
+            // Виджет может лежать прямо в корне каталога (пользователь перетащил
+            // папку на верхний уровень). Не теряем его: показываем отдельной
+            // верхней группой «Без раздела».
+            if (root.Widgets.Count > 0)
+            {
+                var loose = new CatalogNode
+                {
+                    Path = "__root__",
+                    Title = "Без раздела",
+                    Hint = "Виджеты лежат прямо в Standards\\widgets",
+                    Order = 10000,
+                    Widgets = root.Widgets
+                };
+                root.Widgets = new List<WidgetLeaf>();
+                root.Children.Add(loose);
             }
 
             CountAndSort(root);

@@ -1,0 +1,25 @@
+{
+  "id": "lamps",
+  "name": "Лампы (набор)",
+  "category": "Индикация и сигнализация",
+  "group": "Лампы и состояния",
+  "purpose": "Плашка индикации включённого состояния.",
+  "how": "Короткая метка «вкл».",
+  "hint": "Покажи лампы.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "tag": "pump",
+    "title": "Лампы",
+    "type": "lamps"
+  },
+  "display": [
+    "indicator"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

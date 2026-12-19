@@ -1,0 +1,44 @@
+{
+  "id": "steps",
+  "name": "Шаги программы",
+  "category": "Время, программы и этапы",
+  "group": "Этапы и шаги",
+  "purpose": "Таблица шагов процесса с текущим шагом.",
+  "how": "Текущий шаг помечен ▶, остальные •.",
+  "hint": "Покажи шаги программы.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "current": 2,
+    "rows": [
+      {
+        "desc": "Нажмите «ПУСК»",
+        "name": "Ожидание"
+      },
+      {
+        "desc": "До температуры",
+        "name": "Нагрев"
+      },
+      {
+        "desc": "Держим температуру",
+        "name": "Выдержка"
+      },
+      {
+        "desc": "Остывание",
+        "name": "Завершение"
+      }
+    ],
+    "tag": "step",
+    "title": "Шаги программы",
+    "type": "steps"
+  },
+  "display": [
+    "text"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

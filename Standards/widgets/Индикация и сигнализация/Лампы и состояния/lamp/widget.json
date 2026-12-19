@@ -1,0 +1,25 @@
+{
+  "id": "lamp",
+  "name": "Лампа",
+  "category": "Индикация и сигнализация",
+  "group": "Лампы и состояния",
+  "purpose": "Одна лампочка-индикатор (бит).",
+  "how": "Светится по биту тега.",
+  "hint": "Покажи лампочку насоса.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "tag": "pump",
+    "title": "Насос",
+    "type": "lamp"
+  },
+  "display": [
+    "indicator"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

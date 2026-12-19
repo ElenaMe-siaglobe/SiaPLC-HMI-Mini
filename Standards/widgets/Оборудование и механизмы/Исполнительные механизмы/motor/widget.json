@@ -1,0 +1,26 @@
+{
+  "id": "motor",
+  "name": "Двигатель",
+  "category": "Оборудование и механизмы",
+  "group": "Исполнительные механизмы",
+  "purpose": "Мнемоника двигателя (крутится при работе).",
+  "how": "Вал и крыльчатка вращаются.",
+  "hint": "Поставь двигатель M1.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "tag": "motor",
+    "title": "Двигатель M1",
+    "type": "motor"
+  },
+  "display": [
+    "indicator",
+    "text"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

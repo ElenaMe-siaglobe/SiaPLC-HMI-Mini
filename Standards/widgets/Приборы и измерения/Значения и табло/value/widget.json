@@ -1,0 +1,26 @@
+{
+  "id": "value",
+  "name": "Значение",
+  "category": "Приборы и измерения",
+  "group": "Значения и табло",
+  "purpose": "Крупное значение с подписью (влажность, день недели, дата).",
+  "how": "Число или текст по тегу; можно во всю ширину.",
+  "hint": "Покажи значение с подписью.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "title": "Влажность",
+    "type": "value",
+    "unit": "%",
+    "value": 55
+  },
+  "display": [
+    "number"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

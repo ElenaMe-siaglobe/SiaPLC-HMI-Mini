@@ -1,0 +1,25 @@
+{
+  "id": "car_bigspd",
+  "name": "Крупная цифровая скорость",
+  "category": "Автомобильная панель",
+  "group": "Щиток приборов",
+  "purpose": "Большая цифра скорости.",
+  "how": "Крупное число км/ч, плавно меняется.",
+  "hint": "Покажи крупную цифровую скорость.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "display": [
+    "number"
+  ],
+  "preview": {
+    "orientation": "landscape",
+    "fixedAt": "2026-11-21T08:27:55+10:00",
+    "by": "inspector/0.1.31"
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

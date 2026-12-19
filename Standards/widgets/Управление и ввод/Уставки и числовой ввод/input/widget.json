@@ -1,0 +1,27 @@
+{
+  "id": "input",
+  "name": "Поле ввода",
+  "category": "Управление и ввод",
+  "group": "Уставки и числовой ввод",
+  "purpose": "Поле для ввода текста/числа.",
+  "how": "Одна строка ввода.",
+  "hint": "Поставь поле ввода.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "name": "name",
+    "title": "Имя",
+    "type": "input",
+    "value": "Значение"
+  },
+  "display": [
+    "control",
+    "text"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "car_speed",
+  "name": "Спидометр (стрелочный)",
+  "category": "Автомобильная панель",
+  "group": "Щиток приборов",
+  "purpose": "Спидометр со стрелкой и шкалой — как в Мультимедиа.",
+  "how": "Стрелка и дуга растут по скорости; в центре — число км/ч.",
+  "hint": "Покажи спидометр со стрелкой (как в Мультимедиа).",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "display": [
+    "number",
+    "gauge"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

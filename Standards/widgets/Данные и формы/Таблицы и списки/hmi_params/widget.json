@@ -1,0 +1,101 @@
+{
+  "id": "hmi_params",
+  "name": "Параметры (таблица)",
+  "category": "Данные и формы",
+  "group": "Таблицы и списки",
+  "purpose": "Таблица параметров процесса: значение, норма и статус.",
+  "how": "Строки задаются данными: параметр, значение, норма, статус и тон статуса.",
+  "hint": "Покажи параметры автоклава: температура, цель, этап, нагрев, реле, датчик, WiFi, защита.",
+  "version": "1.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "display": [
+    "text",
+    "indicator"
+  ],
+  "params": {
+    "title": "Параметры",
+    "source": "IR · live",
+    "card": true,
+    "background": true
+  },
+  "bindings": [
+    {
+      "tag": "table",
+      "direction": "read",
+      "type": "text"
+    }
+  ],
+  "events": [],
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "type": "hmi_params",
+    "title": "Параметры",
+    "source": "IR · live",
+    "card": true,
+    "background": true,
+    "rows": [
+      {
+        "label": "Температура",
+        "value": "22,0 °C",
+        "norm": "по уставке",
+        "status": "норма",
+        "tone": "ok"
+      },
+      {
+        "label": "Цель программы",
+        "value": "121 °C",
+        "norm": "по программе",
+        "status": "—",
+        "tone": "muted"
+      },
+      {
+        "label": "Этап",
+        "value": "Ожидание",
+        "norm": "IDLE → DONE",
+        "status": "ожидание",
+        "tone": "muted"
+      },
+      {
+        "label": "Нагрев",
+        "value": "выключен",
+        "norm": "по гистерезису",
+        "status": "выключен",
+        "tone": "muted"
+      },
+      {
+        "label": "Реле",
+        "value": "выкл",
+        "norm": "импульсный выход",
+        "status": "выкл",
+        "tone": "muted"
+      },
+      {
+        "label": "Датчик NTC",
+        "value": "NTC исправен",
+        "norm": "исправен",
+        "status": "исправен",
+        "tone": "ok"
+      },
+      {
+        "label": "WiFi",
+        "value": "STA · DHCP",
+        "norm": "STA или AP",
+        "status": "STA",
+        "tone": "ok"
+      },
+      {
+        "label": "Защита",
+        "value": "норма",
+        "norm": "≤ 140 °C",
+        "status": "норма",
+        "tone": "ok"
+      }
+    ]
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "row",
+  "name": "Ряд",
+  "category": "Оформление и оболочка",
+  "group": "Разметка",
+  "purpose": "Несколько виджетов в одном блоке рядом.",
+  "how": "Кнопки/элементы стоят в ряд.",
+  "hint": "Поставь кнопки A1 и A2 рядом.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "items": [
+      {
+        "action": "a1",
+        "title": "A1",
+        "type": "button"
+      },
+      {
+        "action": "a2",
+        "title": "A2",
+        "type": "button"
+      }
+    ],
+    "type": "row"
+  },
+  "display": [
+    "text"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

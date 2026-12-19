@@ -1,0 +1,21 @@
+{
+  "id": "car_warns",
+  "name": "Контрольные лампы",
+  "category": "Автомобильная панель",
+  "group": "Лампы и поворотники",
+  "purpose": "Ряд контрольных ламп панели.",
+  "how": "Лампы по случайности загораются.",
+  "hint": "Покажи контрольные лампы ABS/OIL/BAT/TEMP/DOOR/ESP.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "display": [
+    "text",
+    "indicator"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

@@ -1,0 +1,83 @@
+{
+  "id": "car_sensor",
+  "name": "Датчик-полоса (топливо/охлажд./АКБ)",
+  "category": "Автомобильная панель",
+  "group": "Щиток приборов",
+  "purpose": "Горизонтальная полоса датчика с предупреждением.",
+  "how": "Полоса заполняется; при перегреве краснеет.",
+  "hint": "Покажи датчик-полосу охлаждающей жидкости.",
+  "version": "1.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "display": [
+    "number"
+  ],
+  "params": {
+    "title": "ОХЛАЖД.",
+    "unit": "°C",
+    "min": 0,
+    "max": 120,
+    "warnHigh": 102,
+    "alarmHigh": 114,
+    "decimals": 0,
+    "surface": "card",
+    "accent": "auto"
+  },
+  "bindings": [
+    {
+      "tag": "coolant",
+      "direction": "read",
+      "type": "number"
+    }
+  ],
+  "events": [],
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "type": "sensor",
+    "title": "ОХЛАЖД.",
+    "value": 84,
+    "unit": "°C",
+    "min": 0,
+    "max": 120,
+    "decimals": 0,
+    "warn": 102,
+    "alarm": 114,
+    "live": true,
+    "liveFrom": 70,
+    "liveTo": 115
+  },
+  "sizes": {
+    "tablet": {
+      "w": 4,
+      "h": 2
+    },
+    "phone": {
+      "w": 2,
+      "h": 4
+    }
+  },
+  "minSize": {
+    "w": 2,
+    "h": 1
+  },
+  "sizesVersion": 2,
+  "phoneRows": 3,
+  "standard": "2.0",
+  "status": "draft",
+  "uid": "0a8bc0dbb68abcea",
+  "preview": {
+    "orientation": "landscape",
+    "strip": true,
+    "fixedAt": "2026-11-21T10:19:14+10:00",
+    "by": "inspector/0.1.56",
+    "notes": "Снизу показ данные цифры с градусом поставить справа от прогресс бара",
+    "noAutoScale": false,
+    "noProportionH": false,
+    "noProportionV": false
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

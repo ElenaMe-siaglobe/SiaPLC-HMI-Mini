@@ -1,0 +1,28 @@
+{
+  "id": "slider",
+  "name": "Слайдер",
+  "category": "Управление и ввод",
+  "group": "Уставки и числовой ввод",
+  "purpose": "Ползунок для уставки.",
+  "how": "Значение от min до max.",
+  "hint": "Поставь слайдер уставки 0…100.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "max": 100,
+    "min": 0,
+    "tag": "set",
+    "title": "Уставка",
+    "type": "slider",
+    "value": 60
+  },
+  "display": [
+    "control"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

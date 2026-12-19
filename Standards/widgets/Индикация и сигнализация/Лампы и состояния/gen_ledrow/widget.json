@@ -1,0 +1,20 @@
+{
+  "id": "gen_ledrow",
+  "name": "Ряд светодиодов",
+  "category": "Индикация и сигнализация",
+  "group": "Лампы и состояния",
+  "purpose": "Линейка индикаторов-точек.",
+  "how": "Одна точка поочерёдно загорается.",
+  "hint": "Покажи ряд светодиодов.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "display": [
+    "indicator"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

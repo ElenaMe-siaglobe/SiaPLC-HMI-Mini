@@ -1,0 +1,23 @@
+{
+  "id": "divider",
+  "name": "Черта (разделитель)",
+  "category": "Оформление и оболочка",
+  "group": "Разметка",
+  "purpose": "Горизонтальная черта во всю ширину.",
+  "how": "Разделяет блоки.",
+  "hint": "Отдели блоки чертой.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "type": "divider"
+  },
+  "display": [
+    "layout"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

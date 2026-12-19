@@ -1,0 +1,21 @@
+{
+  "id": "car_signals",
+  "name": "Поворотники",
+  "category": "Автомобильная панель",
+  "group": "Лампы и поворотники",
+  "purpose": "Мигающие поворотники.",
+  "how": "Стрелки мигают по стороне.",
+  "hint": "Покажи мигающие поворотники.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "display": [
+    "text",
+    "indicator"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

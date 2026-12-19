@@ -1,0 +1,27 @@
+{
+  "id": "flow",
+  "name": "Расход",
+  "category": "Приборы и измерения",
+  "group": "Уровень и расход",
+  "purpose": "Бегущая струя и значение расхода.",
+  "how": "Поток движется, рядом число.",
+  "hint": "Покажи расход м³/ч.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "tag": "flow",
+    "title": "Расход",
+    "type": "flow",
+    "unit": "м³/ч"
+  },
+  "display": [
+    "indicator",
+    "text"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

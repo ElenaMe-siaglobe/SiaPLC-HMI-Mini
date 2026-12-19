@@ -1,0 +1,124 @@
+{
+  "id": "program_list",
+  "name": "Программы (пресеты)",
+  "category": "Время, программы и этапы",
+  "group": "Программы и прогресс",
+  "purpose": "Список программ: номер, название, температура, время; активная подсвечена.",
+  "how": "Строки задаются данными; активная программа приходит по привязке.",
+  "hint": "Покажи список программ автоклава с активной P3.",
+  "version": "1.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "display": [
+    "text",
+    "control"
+  ],
+  "params": {
+    "title": "Программы",
+    "note": "10 программ",
+    "active": "p3",
+    "card": true,
+    "background": true
+  },
+  "bindings": [
+    {
+      "tag": "activePreset",
+      "direction": "read",
+      "type": "text"
+    }
+  ],
+  "events": [
+    {
+      "name": "select",
+      "payload": {
+        "id": "string"
+      }
+    }
+  ],
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "type": "program_list",
+    "title": "Программы",
+    "note": "10 программ",
+    "active": "p3",
+    "card": true,
+    "background": true,
+    "items": [
+      {
+        "id": "p1",
+        "no": 1,
+        "name": "Стандарт 121/20",
+        "temperature": "121 °C",
+        "duration": "20 мин"
+      },
+      {
+        "id": "p2",
+        "no": 2,
+        "name": "Стандарт 121/30",
+        "temperature": "121 °C",
+        "duration": "30 мин"
+      },
+      {
+        "id": "p3",
+        "no": 3,
+        "name": "Стандарт 121/40",
+        "temperature": "121 °C",
+        "duration": "40 мин"
+      },
+      {
+        "id": "p4",
+        "no": 4,
+        "name": "Быстрый 134/4",
+        "temperature": "134 °C",
+        "duration": "4 мин"
+      },
+      {
+        "id": "p5",
+        "no": 5,
+        "name": "Быстрый 134/18",
+        "temperature": "134 °C",
+        "duration": "18 мин"
+      },
+      {
+        "id": "p6",
+        "no": 6,
+        "name": "Щадящий 115/30",
+        "temperature": "115 °C",
+        "duration": "30 мин"
+      },
+      {
+        "id": "p7",
+        "no": 7,
+        "name": "Щадящий 110/60",
+        "temperature": "110 °C",
+        "duration": "60 мин"
+      },
+      {
+        "id": "p8",
+        "no": 8,
+        "name": "Низкий 105/60",
+        "temperature": "105 °C",
+        "duration": "60 мин"
+      },
+      {
+        "id": "p9",
+        "no": 9,
+        "name": "Низкий 100/30",
+        "temperature": "100 °C",
+        "duration": "30 мин"
+      },
+      {
+        "id": "p10",
+        "no": 10,
+        "name": "Долгий 121/60",
+        "temperature": "121 °C",
+        "duration": "60 мин"
+      }
+    ]
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

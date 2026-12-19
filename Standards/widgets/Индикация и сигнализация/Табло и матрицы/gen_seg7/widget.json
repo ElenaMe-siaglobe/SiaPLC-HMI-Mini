@@ -1,0 +1,22 @@
+{
+  "id": "gen_seg7",
+  "name": "Цифровое табло 7-сег",
+  "category": "Индикация и сигнализация",
+  "group": "Табло и матрицы",
+  "purpose": "Число на 7-сегментном табло (генератор).",
+  "how": "Оранжевые цифры, счёт увеличивается.",
+  "hint": "Покажи цифровое табло 7-сегмент.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "display": [
+    "number",
+    "seg7",
+    "text"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

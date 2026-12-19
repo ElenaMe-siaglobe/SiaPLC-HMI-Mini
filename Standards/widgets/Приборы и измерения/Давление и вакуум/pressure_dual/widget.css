@@ -1,0 +1,38 @@
+/* MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT */
+/* Манометр (вакуум двойная шкала) — прибор −1…9 бар: внешняя шкала бар,
+   внутренняя МПа, синяя зона вакуума, красная зона аварии, винты безеля. */
+:root{--mono:'Consolas','Courier New',monospace}
+.pgw{width:min(320px,92vw);margin:0 auto;padding:16px 14px 12px;border-radius:22px;text-align:center;
+  background:radial-gradient(circle at 50% 8%,#1b2537,#0b1220 74%);border:1px solid #243247;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.mhead{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:2px;color:#93a3c0;margin-bottom:8px}
+.mhead .mmod{color:#5b6b8c;font-weight:700;letter-spacing:1px}
+.vdial{width:100%;max-width:236px;display:block;margin:0 auto}
+.vbezel{fill:url(#vgBez);stroke:#070b12;stroke-width:2}
+.vface{fill:url(#vgFace);stroke:#3b4a63;stroke-width:1.5}
+.vzone{fill:none;stroke-width:5}
+.vz-b{stroke:#38bdf8}.vz-r{stroke:#ef4444}
+.vtickM{stroke:#dbe4f2;stroke-width:2.2;stroke-linecap:round}
+.vtickm{stroke:#8fa0bd;stroke-width:1;opacity:.75}
+.vticki{stroke:#54688c;stroke-width:1}
+.vnum{fill:#e8eefc;font-family:var(--mono);font-size:10.5px;font-weight:700}
+.vnum2{fill:#8ea3c8;font-family:var(--mono);font-size:8.5px;font-weight:700}
+.vlab{fill:#9fb0d0;font-family:var(--mono);font-size:10px;letter-spacing:2px;font-weight:700}
+.vlab2{fill:#64748b;font-family:var(--mono);font-size:8px;letter-spacing:1.5px}
+.vbrand2{fill:#46587a;font-family:var(--mono);font-size:6.5px;letter-spacing:1.6px}
+.vzonetxt{font-family:var(--mono);font-size:8px;font-weight:800;letter-spacing:1.2px}
+.vzonetxt.b{fill:#7dd3fc}.vzonetxt.r{fill:#fca5a5}
+.vscrew{fill:#5a677d;stroke:#0c1220;stroke-width:1}
+.vslot{stroke:#1b2334;stroke-width:1.2;stroke-linecap:round}
+.vneedle{fill:#f97316}
+.vneedle polygon{filter:drop-shadow(0 0 2px rgba(0,0,0,.6))}
+.vhub{fill:url(#vgHub);stroke:#0d1320;stroke-width:1.5}
+.vglare{fill:url(#vgGlare);opacity:.4;pointer-events:none}
+.vval{font-family:var(--mono);margin-top:2px}
+.vval .dv{font-size:28px;font-weight:900;color:#e2e8f0}
+.vval .u{font-size:13px;color:#94a3b8;margin-left:5px;font-weight:700}
+.vsub{font-family:var(--mono);font-size:12px;color:#8ea3c8;font-weight:700;margin-top:1px}
+.vchips{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.vchip{font-family:var(--mono);font-size:10px;font-weight:800;letter-spacing:.5px;padding:2px 8px;border-radius:6px;border:1px solid}
+.vchip.vac{color:#7dd3fc;border-color:#155e75;background:#0a2530}
+.vchip.alm{color:#fca5a5;border-color:#7f1d1d;background:#2a0d0d}
+.dlab{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:#64748b;margin-top:8px}

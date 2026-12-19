@@ -1,0 +1,106 @@
+/* MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT */
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: transparent;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  color: var(--sia-text, #e8f0ff);
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body.no-background {
+  background: transparent;
+}
+
+.log-card {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(560px, 94vw);
+  border-radius: 16px;
+  border: 1px solid var(--sia-border, transparent);
+  background: var(--sia-card, #0b1220);
+  
+  overflow: hidden;
+}
+
+.log-card.no-card {
+  width: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.log-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-bottom: 1px solid #1a2740;
+}
+
+.log-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sia-text, #e8f0ff);
+}
+
+.log-note {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #6f86aa;
+  white-space: nowrap;
+}
+
+.log-list {
+  list-style: none;
+  margin: 0;
+  padding: 2px 0;
+}
+
+.log-row {
+  display: grid;
+  grid-template-columns: 58px 44px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 14px;
+  border-bottom: 1px solid #16223a;
+}
+
+.log-row:last-child {
+  border-bottom: 0;
+}
+
+.log-time {
+  font-family: "Consolas", "Courier New", ui-monospace, monospace;
+  font-size: 10.5px;
+  color: #6f86aa;
+}
+
+.log-level {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8ea3c2;
+}
+
+.log-row.warn .log-level { color: #f59e0b; }
+.log-row.error .log-level { color: #ef4444; }
+
+.log-text {
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #b7c7e2;
+  overflow-wrap: anywhere;
+}

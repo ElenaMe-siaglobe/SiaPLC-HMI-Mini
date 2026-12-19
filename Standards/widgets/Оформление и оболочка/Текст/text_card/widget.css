@@ -1,0 +1,58 @@
+/* MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT */
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: transparent;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  color: var(--sia-text, #e8f0ff);
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body.no-background {
+  background: transparent;
+}
+
+.text-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: min(210px, 92vw);
+  padding: 18px;
+  border-radius: 22px;
+  background: var(--sia-card, #0b1220);
+  border: 1px solid var(--sia-border, transparent);
+  
+  text-align: center;
+}
+
+.text-card.horizontal {
+  width: min(320px, 92vw);
+  padding: 16px 20px;
+}
+
+.text-card.no-card {
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.text-value {
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: var(--sia-text, #e8f0ff);
+  overflow-wrap: anywhere;
+}

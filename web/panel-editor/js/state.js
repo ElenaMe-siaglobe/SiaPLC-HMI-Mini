@@ -1,6 +1,7 @@
 /* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
 // Состояние проекта (sia-panel/2): страницы + общий слой виджетов
 const CASE_ID = (new URLSearchParams(window.location.search || "").get("case") || "demo").trim();
+import { WIDGET_TYPES_EXTRA } from "./widget-extra.js";
 export const STORAGE_KEY = "sia_panel_editor_v1:" + CASE_ID;
 export const FORMAT = "sia-panel/2";
 
@@ -581,6 +582,11 @@ export const WIDGET_TYPES = {
     ]
   }
 };
+
+// Виджеты, собранные из прежнего каталога SiaWidgetInspector. Их описатели
+// интерфейса сгенерированы из widget.json; готовность к данным HMI остаётся
+// отдельным статусом каждого виджета и не выдаётся за приёмку.
+Object.assign(WIDGET_TYPES, WIDGET_TYPES_EXTRA);
 
 export function deepClone(v) { return JSON.parse(JSON.stringify(v)); }
 export function num(v, fb) { const n = Number(v); return Number.isFinite(n) ? n : fb; }

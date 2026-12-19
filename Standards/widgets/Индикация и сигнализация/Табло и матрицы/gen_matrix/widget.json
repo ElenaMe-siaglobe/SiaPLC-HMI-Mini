@@ -1,0 +1,21 @@
+{
+  "id": "gen_matrix",
+  "name": "Матрица ячеек",
+  "category": "Индикация и сигнализация",
+  "group": "Табло и матрицы",
+  "purpose": "Сетка ячеек со случайной подсветкой.",
+  "how": "Ячейки зажигаются и гаснут.",
+  "hint": "Покажи матрицу ячеек.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "display": [
+    "number",
+    "chart"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

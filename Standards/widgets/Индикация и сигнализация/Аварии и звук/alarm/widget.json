@@ -1,0 +1,26 @@
+{
+  "id": "alarm",
+  "name": "Авария (звонок)",
+  "category": "Индикация и сигнализация",
+  "group": "Аварии и звук",
+  "purpose": "Сигнал аварии.",
+  "how": "Красная метка «авария».",
+  "hint": "Покажи аварию.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "tag": "alarm",
+    "title": "Авария",
+    "type": "alarm"
+  },
+  "display": [
+    "indicator",
+    "text"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

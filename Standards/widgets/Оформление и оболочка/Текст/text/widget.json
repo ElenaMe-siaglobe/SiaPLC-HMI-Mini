@@ -1,0 +1,24 @@
+{
+  "id": "text",
+  "name": "Текст / заголовок",
+  "category": "Оформление и оболочка",
+  "group": "Текст",
+  "purpose": "Подпись или заголовок блока.",
+  "how": "Просто текст.",
+  "hint": "Поставь заголовок «Линия №1».",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "text": "Линия №1",
+    "type": "text"
+  },
+  "display": [
+    "text"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

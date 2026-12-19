@@ -1,0 +1,21 @@
+{
+  "id": "gen_knob",
+  "name": "Круглая ручка (регулятор)",
+  "category": "Управление и ввод",
+  "group": "Уставки и числовой ввод",
+  "purpose": "Круглая ручка-регулятор с числом.",
+  "how": "Дуга и указатель крутятся по значению.",
+  "hint": "Поставь круглую ручку-регулятор.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "display": [
+    "number",
+    "control"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

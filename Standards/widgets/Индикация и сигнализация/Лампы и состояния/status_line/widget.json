@@ -1,0 +1,49 @@
+{
+  "id": "status_line",
+  "name": "Строка состояния",
+  "category": "Индикация и сигнализация",
+  "group": "Лампы и состояния",
+  "purpose": "Одна строка состояния процесса: готовность, программа, цель и время.",
+  "how": "Текст с разделителями ·, цвет по состоянию (ожидание, нагрев, готово, авария), точка-индикатор.",
+  "hint": "Покажи готовность к пуску: программа, цель и время одной строкой.",
+  "version": "1.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "display": [
+    "text",
+    "indicator"
+  ],
+  "params": {
+    "text": "Готов к пуску · Стандарт 121/40 · 121 °C · 40 мин",
+    "tone": "auto",
+    "dot": true,
+    "align": "left",
+    "wrap": false,
+    "card": true,
+    "background": true
+  },
+  "bindings": [
+    {
+      "tag": "hint",
+      "direction": "read",
+      "type": "text"
+    }
+  ],
+  "events": [],
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "type": "status_line",
+    "text": "Готов к пуску · Стандарт 121/40 · 121 °C · 40 мин",
+    "tone": "auto",
+    "dot": true,
+    "align": "left",
+    "wrap": false,
+    "card": true,
+    "background": true
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "siren",
+  "name": "Сирена",
+  "category": "Индикация и сигнализация",
+  "group": "Аварии и звук",
+  "purpose": "Сирена/зуммер с расходящимися волнами.",
+  "how": "Волны при срабатывании.",
+  "hint": "Поставь сирену.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "tag": "siren",
+    "title": "Сирена",
+    "type": "siren"
+  },
+  "display": [
+    "indicator",
+    "text"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

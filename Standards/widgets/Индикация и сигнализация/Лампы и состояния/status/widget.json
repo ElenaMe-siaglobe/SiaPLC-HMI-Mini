@@ -1,0 +1,25 @@
+{
+  "id": "status",
+  "name": "Состояние (статус)",
+  "category": "Индикация и сигнализация",
+  "group": "Лампы и состояния",
+  "purpose": "Плашка состояния процесса.",
+  "how": "Слова «авария/стоп» — красный, «ожидание» — жёлтый, иначе зелёный.",
+  "hint": "Покажи плашку состояния.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "title": "Состояние",
+    "type": "status",
+    "value": "РАБОТА"
+  },
+  "display": [
+    "text"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

@@ -27,6 +27,6 @@
     }
   },
   "artifacts": [ "SiaPLC-HMI-Mini.exe", "av_libglesv2.dll", "libHarfBuzzSharp.dll", "libSkiaSharp.dll", "WebView2Loader.dll", "web", "Standards" ],
-  "allow": [ "*.txt" ],
+  "allow": [ "*.txt", "*.md" ],
   "create_zip": true
 }

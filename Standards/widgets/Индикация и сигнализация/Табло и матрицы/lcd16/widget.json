@@ -1,0 +1,20 @@
+{
+  "id": "lcd16",
+  "name": "LCD 16×2",
+  "category": "Индикация и сигнализация",
+  "group": "Табло и матрицы",
+  "purpose": "Двухстрочный LCD-экран (16 символов × 2 строки).",
+  "how": "Верхняя строка — время, нижняя — день недели и дата.",
+  "hint": "Поставь LCD 16×2 с днём недели и временем.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "display": [
+    "text"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

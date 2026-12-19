@@ -1,0 +1,62 @@
+{
+  "id": "gauge",
+  "name": "Прибор (полоса)",
+  "category": "Приборы и измерения",
+  "group": "Шкалы и стрелочные указатели",
+  "purpose": "Линейный прибор со шкалой и числом.",
+  "how": "Число и полоса заполнения по значению.",
+  "hint": "Поставь прибор со шкалой 0…100.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "max": 100,
+    "min": 0,
+    "tag": "load",
+    "title": "Загрузка",
+    "type": "gauge",
+    "unit": "%"
+  },
+  "display": [
+    "number",
+    "gauge"
+  ],
+  "sizes": {
+    "tablet": {
+      "w": 6,
+      "h": 2
+    },
+    "phone": {
+      "w": 2,
+      "h": 2
+    }
+  },
+  "minSize": {
+    "w": 2,
+    "h": 2
+  },
+  "sizesVersion": 2,
+  "phoneRows": 3,
+  "status": "approved",
+  "params": {
+    "title": "Загрузка",
+    "unit": "%",
+    "min": 0,
+    "max": 100,
+    "warnHigh": null,
+    "alarmHigh": null,
+    "decimals": 0,
+    "surface": "card",
+    "accent": "auto"
+  },
+  "uid": "730a35ff546abaff",
+  "version": "1.0",
+  "standard": "2.0",
+  "approvedHash": "29380767d61c6b94",
+  "approvedAt": "2026-11-19 15:40",
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

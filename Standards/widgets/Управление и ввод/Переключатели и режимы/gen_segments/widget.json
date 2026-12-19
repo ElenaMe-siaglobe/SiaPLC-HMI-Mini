@@ -1,0 +1,20 @@
+{
+  "id": "gen_segments",
+  "name": "Сегментный переключатель",
+  "category": "Управление и ввод",
+  "group": "Переключатели и режимы",
+  "purpose": "Переключатель режимов из сегментов.",
+  "how": "Активный сегмент подсвечен.",
+  "hint": "Поставь переключатель режимов Авто/Ручной/Стоп.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "display": [
+    "control"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

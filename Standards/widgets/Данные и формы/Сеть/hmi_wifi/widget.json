@@ -1,0 +1,75 @@
+{
+  "id": "hmi_wifi",
+  "name": "WiFi (состояние)",
+  "category": "Данные и формы",
+  "group": "Сеть",
+  "purpose": "Состояние сети: режим, SSID, адрес, сигнал и резерв.",
+  "how": "Пять строк состояния; значения приходят из HMI по привязке.",
+  "hint": "Покажи WiFi: STA, сеть, IP, сигнал, резерв.",
+  "version": "1.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "display": [
+    "text",
+    "indicator"
+  ],
+  "params": {
+    "title": "WiFi",
+    "note": "STA · DHCP",
+    "card": true,
+    "background": true
+  },
+  "bindings": [
+    {
+      "tag": "wifiText",
+      "direction": "read",
+      "type": "text"
+    }
+  ],
+  "events": [],
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "type": "hmi_wifi",
+    "title": "WiFi",
+    "note": "STA · DHCP",
+    "card": true,
+    "background": true,
+    "rows": [
+      {
+        "id": "mode",
+        "label": "Режим",
+        "value": "STA",
+        "tone": "ok"
+      },
+      {
+        "id": "ssid",
+        "label": "Сеть",
+        "value": "—",
+        "tone": "muted"
+      },
+      {
+        "id": "ip",
+        "label": "Адрес",
+        "value": "DHCP",
+        "tone": "muted"
+      },
+      {
+        "id": "rssi",
+        "label": "Сигнал",
+        "value": "—",
+        "tone": "muted"
+      },
+      {
+        "id": "fallback",
+        "label": "Резерв AP",
+        "value": "—",
+        "tone": "muted"
+      }
+    ]
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

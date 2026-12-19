@@ -1,0 +1,68 @@
+{
+  "id": "list",
+  "name": "Список",
+  "category": "Данные и формы",
+  "group": "Таблицы и списки",
+  "purpose": "Список с колонками, кнопками и правкой строк.",
+  "how": "Колонки, строки-записи, действия.",
+  "hint": "Сделай список программ с кнопками добавления и правки.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "actions": [
+      {
+        "action": "add",
+        "label": "➕"
+      }
+    ],
+    "columns": [
+      {
+        "key": "name",
+        "label": "Название"
+      },
+      {
+        "key": "on",
+        "label": "Вкл"
+      },
+      {
+        "key": "hi",
+        "label": "Верх"
+      },
+      {
+        "key": "tmr",
+        "label": "Таймер"
+      }
+    ],
+    "rowActions": [
+      {
+        "action": "edit",
+        "label": "✎"
+      },
+      {
+        "action": "del",
+        "label": "🗑"
+      }
+    ],
+    "rows": [
+      {
+        "record": {
+          "hi": "30,5",
+          "name": "Стандартная",
+          "on": "да",
+          "tmr": "0:03:00"
+        }
+      }
+    ],
+    "title": "Программы",
+    "type": "list"
+  },
+  "display": [
+    "text"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

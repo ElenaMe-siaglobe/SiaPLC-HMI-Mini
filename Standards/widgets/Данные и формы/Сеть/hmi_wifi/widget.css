@@ -1,0 +1,97 @@
+/* MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT */
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: #0e1424;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  color: #e6eefc;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body.no-background {
+  background: transparent;
+}
+
+.wifi-card {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(520px, 94vw);
+  border-radius: 16px;
+  border: 1px solid #243247;
+  background: radial-gradient(circle at 50% 0%, #16202f, #0b1220 78%);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34);
+  overflow: hidden;
+}
+
+.wifi-card.no-card {
+  width: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.wifi-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-bottom: 1px solid #1a2740;
+}
+
+.wifi-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.wifi-note {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #6f86aa;
+}
+
+.wifi-list {
+  display: flex;
+  flex-direction: column;
+  padding: 2px 0;
+}
+
+.wifi-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 7px 14px;
+  border-bottom: 1px solid #16223a;
+}
+
+.wifi-row:last-child {
+  border-bottom: 0;
+}
+
+.wifi-label {
+  font-size: 11.5px;
+  color: #93a5c4;
+}
+
+.wifi-value {
+  font-size: 12px;
+  font-weight: 700;
+  color: #e6eefc;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.wifi-value.ok { color: #34d399; }
+.wifi-value.warn { color: #f59e0b; }
+.wifi-value.bad { color: #ef4444; }
+.wifi-value.muted { color: #8ea3c2; }

@@ -1,0 +1,21 @@
+{
+  "id": "gen_daynight",
+  "name": "Переключатель День/Ночь (двойной)",
+  "category": "Управление и ввод",
+  "group": "Переключатели и режимы",
+  "purpose": "Двойной переключатель из двух положений (день/ночь).",
+  "how": "Как сегментный переключатель, но всего два сегмента; активный подсвечен.",
+  "hint": "Поставь двойной переключатель ДЕНЬ/НОЧЬ.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "display": [
+    "control",
+    "text"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

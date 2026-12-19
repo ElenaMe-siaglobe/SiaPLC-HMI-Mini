@@ -1,0 +1,27 @@
+{
+  "id": "segclock",
+  "name": "7 сег Часы секунды большие",
+  "category": "Время, программы и этапы",
+  "group": "Часы",
+  "purpose": "Часы на 7-сегментном табло; секунды — крупным блоком, без точек слева.",
+  "how": "Показывают HH:MM и секунды сегментами. Слева от секунд точек нет — вместо них отступ; секунды в общем ряду, того же размера.",
+  "hint": "Покажи 7-сегментные часы с крупными секундами.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "format": "HH:MM:SS",
+    "title": "Часы (секунды большие)",
+    "type": "segclock"
+  },
+  "display": [
+    "number",
+    "seg7",
+    "text"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

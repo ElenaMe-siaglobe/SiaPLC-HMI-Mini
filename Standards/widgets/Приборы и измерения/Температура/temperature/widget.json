@@ -1,0 +1,42 @@
+{
+  "id": "temperature",
+  "name": "Датчик температуры (термометр)",
+  "category": "Приборы и измерения",
+  "group": "Температура",
+  "purpose": "Термометр с заполнением.",
+  "how": "Столбик ртути по значению, число и °C.",
+  "hint": "Покажи температуру 0…120 °C.",
+  "version": "1.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "params": {
+    "min": 0,
+    "max": 140,
+    "unit": "°C"
+  },
+  "bindings": [
+    {
+      "tag": "temp",
+      "direction": "read",
+      "type": "number"
+    }
+  ],
+  "events": [],
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "max": 120,
+    "min": 0,
+    "tag": "temp",
+    "title": "Температура",
+    "type": "temperature",
+    "unit": "°C"
+  },
+  "display": [
+    "number"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

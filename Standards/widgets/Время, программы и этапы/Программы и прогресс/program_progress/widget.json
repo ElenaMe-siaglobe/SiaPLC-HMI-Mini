@@ -1,0 +1,53 @@
+{
+  "id": "program_progress",
+  "name": "Программа (прогресс)",
+  "category": "Время, программы и этапы",
+  "group": "Программы и прогресс",
+  "purpose": "Название программы, процент выполнения и полоса прогресса.",
+  "how": "Слева текст программы, справа процент, под ними полоса. Полосу можно отключить.",
+  "hint": "Покажи программу P3 и прогресс 0% с полосой.",
+  "version": "1.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "display": [
+    "text",
+    "number",
+    "chart"
+  ],
+  "params": {
+    "label": "P3 · Стандарт 121/40",
+    "value": 0,
+    "decimals": 0,
+    "showBar": true,
+    "card": true,
+    "background": true
+  },
+  "bindings": [
+    {
+      "tag": "programLabel",
+      "direction": "read",
+      "type": "text"
+    },
+    {
+      "tag": "progress",
+      "direction": "read",
+      "type": "number"
+    }
+  ],
+  "events": [],
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "type": "program_progress",
+    "label": "P3 · Стандарт 121/40",
+    "value": 0,
+    "decimals": 0,
+    "showBar": true,
+    "card": true,
+    "background": true
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "heater",
+  "name": "Нагреватель (ТЭН/реле)",
+  "category": "Оборудование и механизмы",
+  "group": "Исполнительные механизмы",
+  "purpose": "Мнемоника нагрева.",
+  "how": "Свечение при нагреве.",
+  "hint": "Поставь ТЭН.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "tag": "heat",
+    "title": "ТЭН",
+    "type": "heater"
+  },
+  "display": [
+    "indicator",
+    "text"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

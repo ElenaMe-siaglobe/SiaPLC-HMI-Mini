@@ -1,0 +1,31 @@
+{
+  "id": "select",
+  "name": "Выпадающий список",
+  "category": "Управление и ввод",
+  "group": "Уставки и числовой ввод",
+  "purpose": "Выбор из вариантов.",
+  "how": "Список вариантов.",
+  "hint": "Поставь выбор режима.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "name": "mode",
+    "options": [
+      "Авто",
+      "Ручной"
+    ],
+    "title": "Режим",
+    "type": "select",
+    "value": "Авто"
+  },
+  "display": [
+    "control",
+    "text"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

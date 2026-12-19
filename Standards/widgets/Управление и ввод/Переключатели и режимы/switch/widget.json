@@ -1,0 +1,25 @@
+{
+  "id": "switch",
+  "name": "Переключатель",
+  "category": "Управление и ввод",
+  "group": "Переключатели и режимы",
+  "purpose": "Выключатель вкл/выкл.",
+  "how": "Тумблер по биту тега.",
+  "hint": "Поставь переключатель насоса.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "tag": "pump",
+    "title": "Насос",
+    "type": "switch"
+  },
+  "display": [
+    "control"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

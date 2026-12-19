@@ -1,0 +1,20 @@
+{
+  "id": "gen_joystick",
+  "name": "Джойстик",
+  "category": "Управление и ввод",
+  "group": "Уставки и числовой ввод",
+  "purpose": "Виртуальный стик с точкой.",
+  "how": "Точка гуляет по площадке.",
+  "hint": "Поставь джойстик.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "display": [
+    "control"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

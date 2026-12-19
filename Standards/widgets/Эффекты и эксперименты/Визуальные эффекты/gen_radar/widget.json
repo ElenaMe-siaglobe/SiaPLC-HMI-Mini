@@ -1,0 +1,21 @@
+{
+  "id": "gen_radar",
+  "name": "Радар (сканер)",
+  "category": "Эффекты и эксперименты",
+  "group": "Визуальные эффекты",
+  "purpose": "Радар с вращающимся лучом и меткми.",
+  "how": "Луч вращается, метки мигают.",
+  "hint": "Покажи радар-сканер.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "display": [
+    "number",
+    "chart"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

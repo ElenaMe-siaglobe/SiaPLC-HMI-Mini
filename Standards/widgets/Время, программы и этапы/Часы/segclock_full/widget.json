@@ -1,0 +1,33 @@
+{
+  "id": "segclock_full",
+  "name": "7 сег Часы (полные)",
+  "category": "Время, программы и этапы",
+  "group": "Часы",
+  "purpose": "Полноценные 7-сегментные часы: HH:MM + секунды (без точек перед секундами), AM/PM, дата, темы, тест сегментов.",
+  "how": "Табло 6 цифр со «стеклом» и наклоном, время из часов браузера (как NTP на ESP32). Секунды идут без точек-разделителя слева. Кнопки: 24/12 ч, секунды вкл/выкл и их размер, мигание двоеточия; удержание «Тест» зажигает 888888; 5 цветовых тем.",
+  "hint": "Покажи полные 7-сегментные часы с датой и темами.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "type": "segclock_full",
+    "title": "Часы 7-сег (полные)",
+    "format": "24h",
+    "seconds": true,
+    "seconds_small": false,
+    "blink": true,
+    "theme": "amber",
+    "show_date": true,
+    "show_stats": true
+  },
+  "display": [
+    "number",
+    "seg7",
+    "text"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

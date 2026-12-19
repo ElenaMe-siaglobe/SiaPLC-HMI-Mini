@@ -1,0 +1,21 @@
+{
+  "id": "gen_core",
+  "name": "Энергоядро (реактор)",
+  "category": "Эффекты и эксперименты",
+  "group": "Визуальные эффекты",
+  "purpose": "Ядро-реактор со свечением и числом.",
+  "how": "Шар пульсирует, кольцо вращается.",
+  "hint": "Покажи энергоядро.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "display": [
+    "number",
+    "chart"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

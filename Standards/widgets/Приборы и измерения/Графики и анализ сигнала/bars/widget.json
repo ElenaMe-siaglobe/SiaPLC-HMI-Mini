@@ -1,0 +1,42 @@
+{
+  "id": "bars",
+  "name": "Столбчатая диаграмма",
+  "category": "Приборы и измерения",
+  "group": "Графики и анализ сигнала",
+  "purpose": "Сравнение величин столбиками (смена, статистика).",
+  "how": "Столбики с подписями и значениями.",
+  "hint": "Покажи диаграмму за смену: работа, простой, авария.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "items": [
+      {
+        "color": "#22c55e",
+        "label": "Работа",
+        "value": 6
+      },
+      {
+        "color": "#f59e0b",
+        "label": "Простой",
+        "value": 2
+      },
+      {
+        "color": "#ef4444",
+        "label": "Авария",
+        "value": 1
+      }
+    ],
+    "title": "Смена",
+    "type": "bars"
+  },
+  "display": [
+    "number",
+    "chart"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

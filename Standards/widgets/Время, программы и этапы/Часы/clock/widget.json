@@ -1,0 +1,26 @@
+{
+  "id": "clock",
+  "name": "Цифровые часы",
+  "category": "Время, программы и этапы",
+  "group": "Часы",
+  "purpose": "Часы на панели оператора.",
+  "how": "Показывают время форматом HH:MM или HH:MM:SS.",
+  "hint": "Поставь часы.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "format": "HH:MM:SS",
+    "title": "Время",
+    "type": "clock"
+  },
+  "display": [
+    "number",
+    "text"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

@@ -1,0 +1,66 @@
+{
+  "id": "form",
+  "name": "Форма",
+  "category": "Данные и формы",
+  "group": "Формы и настройки",
+  "purpose": "Форма редактирования с полями и кнопкой.",
+  "how": "Поля разных типов, два поля рядом — half.",
+  "hint": "Сделай форму программы с полями и кнопкой Сохранить.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "fields": [
+      {
+        "label": "Название",
+        "name": "name",
+        "type": "text",
+        "value": "Стандартная"
+      },
+      {
+        "label": "Включена",
+        "name": "on",
+        "type": "bool",
+        "value": true
+      },
+      {
+        "half": true,
+        "label": "Верхний гистерезис (°C)",
+        "name": "hi",
+        "type": "number",
+        "value": "30,5"
+      },
+      {
+        "half": true,
+        "label": "Нижний гистерезис (°C)",
+        "name": "lo",
+        "type": "number",
+        "value": "29,5"
+      },
+      {
+        "label": "Минуты таймера",
+        "name": "tm",
+        "type": "number",
+        "value": 3
+      }
+    ],
+    "submit": {
+      "action": "save",
+      "cancel": {
+        "action": "cancel",
+        "label": "Отмена"
+      },
+      "label": "💾 Сохранить"
+    },
+    "title": "Программа",
+    "type": "form"
+  },
+  "display": [
+    "text"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

@@ -1,7 +1,7 @@
 {
   "title": "Данные и формы",
-  "hint": "Таблицы, формы, программы и диагностика",
-  "order": 30,
+  "hint": "Таблицы, списки, формы, журналы и сеть",
+  "order": 60,
   "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
   "author": "Elena Me · https://vk.ru/siaplc",
   "company": "SiaGlobe · https://siaplc.ru"

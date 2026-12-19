@@ -1,0 +1,53 @@
+{
+  "id": "menu_tabs",
+  "name": "Меню",
+  "category": "Управление и ввод",
+  "group": "Меню",
+  "purpose": "Меню экранов с квадратиком, который переезжает на выбранный пункт.",
+  "how": "Список пунктов через |, выбранный по имени или номеру; квадратик скользит под ним.",
+  "hint": "Покажи меню: состояние, программы, настройки, WiFi, журнал.",
+  "version": "1.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "display": [
+    "control",
+    "text"
+  ],
+  "params": {
+    "items": "Состояние|Программы|Настройки|WiFi|Журнал",
+    "current": "0",
+    "compact": false,
+    "card": false,
+    "background": true
+  },
+  "bindings": [
+    {
+      "tag": "view",
+      "direction": "write",
+      "type": "text"
+    }
+  ],
+  "events": [
+    {
+      "name": "select",
+      "payload": {
+        "index": "number",
+        "item": "string"
+      }
+    }
+  ],
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "type": "menu_tabs",
+    "items": "Состояние|Программы|Настройки|WiFi|Журнал",
+    "current": "0",
+    "compact": false,
+    "card": false,
+    "background": true
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

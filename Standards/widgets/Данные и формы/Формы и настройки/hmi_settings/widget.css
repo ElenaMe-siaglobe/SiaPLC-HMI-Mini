@@ -1,0 +1,150 @@
+/* MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT */
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: #0e1424;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  color: #e6eefc;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body.no-background {
+  background: transparent;
+}
+
+.settings-card {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(620px, 94vw);
+  border-radius: 16px;
+  border: 1px solid #243247;
+  background: radial-gradient(circle at 50% 0%, #16202f, #0b1220 78%);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34);
+  overflow: hidden;
+}
+
+.settings-card.no-card {
+  width: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.settings-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-bottom: 1px solid #1a2740;
+}
+
+.settings-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.settings-note {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #6f86aa;
+}
+
+.settings-body {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0 6px;
+}
+
+.settings-group {
+  padding: 6px 14px 2px;
+}
+
+.settings-group-title {
+  margin: 4px 0 4px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6f86aa;
+}
+
+.settings-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px auto;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 0;
+}
+
+.settings-field label {
+  font-size: 11.5px;
+  color: #b7c7e2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 5px 8px;
+  border: 1px solid #2a3d5e;
+  border-radius: 7px;
+  background: #0b1220;
+  color: #e6eefc;
+  font-size: 12px;
+  font-family: inherit;
+}
+
+.settings-field input:focus {
+  outline: none;
+  border-color: #38bdf8;
+}
+
+.settings-unit {
+  font-size: 10.5px;
+  color: #6f86aa;
+  min-width: 20px;
+}
+
+.settings-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px 12px;
+  border-top: 1px solid #1a2740;
+}
+
+.settings-status {
+  font-size: 10.5px;
+  color: #8ea3c2;
+}
+
+.settings-status.ok { color: #34d399; }
+.settings-status.bad { color: #ff7b7b; }
+
+.settings-save {
+  padding: 7px 14px;
+  border: 1px solid #1d4ed8;
+  border-radius: 9px;
+  background: #1d4ed8;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.settings-save:hover {
+  background: #2563eb;
+}

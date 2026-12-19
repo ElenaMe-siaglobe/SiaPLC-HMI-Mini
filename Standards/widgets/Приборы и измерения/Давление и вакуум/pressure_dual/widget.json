@@ -1,0 +1,21 @@
+{
+  "id": "pressure_dual",
+  "name": "Манометр (вакуум двойная шкала)",
+  "category": "Приборы и измерения",
+  "group": "Давление и вакуум",
+  "purpose": "Вакуумметр-манометр с двойной шкалой (бар и МПа).",
+  "how": "Внешняя шкала −1…9 бар, внутренняя −0,1…0,9 МПа; синяя зона вакуума, красная зона аварии; значение с пересчётом в МПа.",
+  "hint": "Покажи вакуумметр с двойной шкалой бар/МПа.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "display": [
+    "number",
+    "gauge"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

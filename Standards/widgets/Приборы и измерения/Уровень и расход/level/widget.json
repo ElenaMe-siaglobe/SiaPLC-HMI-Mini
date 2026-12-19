@@ -1,0 +1,28 @@
+{
+  "id": "level",
+  "name": "Датчик уровня",
+  "category": "Приборы и измерения",
+  "group": "Уровень и расход",
+  "purpose": "Вертикальный бак с заполнением.",
+  "how": "Столбик уровня и число.",
+  "hint": "Покажи датчик уровня бака.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "max": 100,
+    "min": 0,
+    "tag": "level",
+    "title": "Бак",
+    "type": "level",
+    "unit": "%"
+  },
+  "display": [
+    "number"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "pressure",
+  "name": "Датчик давления (манометр)",
+  "category": "Приборы и измерения",
+  "group": "Давление и вакуум",
+  "purpose": "Стрелочный манометр со шкалой.",
+  "how": "Стрелка по значению, рядом число и бар.",
+  "hint": "Покажи датчик давления 0…10 бар.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "max": 10,
+    "min": 0,
+    "tag": "press",
+    "title": "Давление",
+    "type": "pressure",
+    "unit": "бар"
+  },
+  "display": [
+    "number",
+    "gauge"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

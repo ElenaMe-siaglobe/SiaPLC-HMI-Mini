@@ -1,0 +1,5 @@
+/* MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT */
+var NS="http://www.w3.org/2000/svg";
+function svg(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function rand(n){return Math.floor(Math.random()*n);}(function(){var g=document.createElement("div");g.className="gear";["P","R","N","D"].forEach(function(x){var s=document.createElement("span");s.textContent=x;g.appendChild(s);});document.getElementById("wb").appendChild(g);setInterval(function(){var i=rand(4);g.querySelectorAll("span").forEach(function(s,k){s.classList.toggle("on",k===i);});},1200);})();

@@ -1,0 +1,83 @@
+:root{--acc:#22d3ee;--mono:'Consolas','Courier New',monospace}
+/* MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT */
+/* media.css — страница «Мультимедиа · приборная панель» (/arduino/media).
+   Базовая обвязка — generator.css/operator.css; здесь — сама приборная панель. */
+
+.media-cluster{background:radial-gradient(circle at 50% 15%,#101a2e,#05080f);border:2px solid #1e293b;border-radius:22px;
+  padding:16px 18px;color:#e5e7eb;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.media-cluster::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px);pointer-events:none}
+.cl-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:12px;letter-spacing:1.5px;color:#64748b;margin-bottom:10px}
+.cl-top .brand{color:var(--acc);font-weight:900}
+.cl-main{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:14px;align-items:center}
+.cl-center{display:flex;flex-direction:column;gap:10px}
+@media(max-width:640px){.cl-main{grid-template-columns:1fr!important}}
+
+/* варианты компоновки */
+.layout-twin .part-bigspd,.layout-twin .part-shift{display:none}
+.layout-digital .part-speed,.layout-digital .part-rpm,.layout-digital .part-shift{display:none}
+.layout-sport .part-speed{display:none}
+.layout-sport .cl-main{grid-template-columns:1fr}
+.layout-eco .part-rpm{display:none}
+.layout-eco .cl-main{grid-template-columns:1fr 1fr}
+
+/* круговая шкала */
+.dialw{position:relative;text-align:center}
+.dial{width:100%;max-width:210px;display:block;margin:0 auto}
+.dtrack{fill:none;stroke:#1e293b;stroke-width:11;stroke-linecap:round}
+.dval{fill:none;stroke:var(--acc);stroke-width:11;stroke-linecap:round;transition:stroke-dashoffset .3s;filter:drop-shadow(0 0 7px var(--acc))}
+.dred{fill:none;stroke:#ef4444;stroke-width:8;stroke-linecap:round;opacity:.85}
+.dtick{stroke:#475569;stroke-width:2}
+.dnum{fill:#94a3b8;font-family:var(--mono);font-size:11px;font-weight:700}
+.dneedle polygon{fill:#f97316}
+.dcap{fill:#0b1220;stroke:#334155;stroke-width:2}
+.dnum2{position:absolute;left:0;right:0;top:54%;font-family:var(--mono);font-weight:900;pointer-events:none}
+.dnum2 .dv{font-size:30px;color:#fff}
+.dnum2 .du{font-size:12px;color:#94a3b8;margin-left:3px}
+.dlab{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:#64748b;margin-top:-6px}
+
+/* цифровая скорость */
+.bigspd{text-align:center;font-family:var(--mono)}
+.bigspd .n{font-size:62px;font-weight:900;color:#fff;line-height:1;text-shadow:0 0 16px var(--acc)}
+.bigspd .u{font-size:13px;color:#94a3b8;letter-spacing:2px}
+
+/* медиацентр */
+.media{background:#0a101d;border:1px solid #1e293b;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:9px;min-height:158px}
+.m-track{font-family:var(--mono);font-weight:800;color:#22d3ee;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-eq{display:flex;align-items:flex-end;gap:3px;height:48px}
+.m-eq span{flex:1;background:linear-gradient(180deg,var(--acc),#0ea5e9);border-radius:2px;min-height:3px;transition:height .25s}
+.m-row{display:flex;gap:10px;justify-content:center}
+.mbtn{font-size:16px;padding:5px 15px;border-radius:10px;border:1px solid #334155;background:#111827;color:#e5e7eb;cursor:pointer}
+.mbtn:hover{border-color:var(--acc);color:var(--acc)}
+.m-map{height:52px;border-radius:10px;border:1px solid #1e293b;position:relative;overflow:hidden;
+  background-image:repeating-linear-gradient(90deg,#152036 0 1px,transparent 1px 22px),repeating-linear-gradient(0deg,#152036 0 1px,transparent 1px 22px);background-color:#0b1220}
+.m-map::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc);animation:mapmove 7s linear infinite}
+@keyframes mapmove{0%{left:15%;top:60%}25%{left:45%;top:28%}50%{left:76%;top:64%}75%{left:52%;top:38%}100%{left:15%;top:60%}}
+
+/* передача */
+.gear{display:flex;gap:8px;justify-content:center}
+.gear span{font-family:var(--mono);font-weight:900;font-size:18px;color:#475569;padding:2px 9px;border-radius:6px;transition:.15s}
+.gear span.on{color:#05080f;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+
+/* поворотники */
+.sig{display:flex;justify-content:space-between;font-size:26px;color:#334155;padding:0 6px;min-width:96px}
+.sig .sl.on,.sig .sr.on{color:#22c55e;text-shadow:0 0 12px #22c55e}
+
+/* контрольные лампы */
+.warns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.warns .wl{font-family:var(--mono);font-size:11px;font-weight:800;color:#475569;border:1px solid #1e293b;border-radius:6px;padding:3px 7px;transition:.2s}
+.warns .wl.on{color:#f59e0b;border-color:#f59e0b;box-shadow:0 0 8px rgba(245,158,11,.5)}
+
+/* малые датчики */
+.sg{display:flex;flex-direction:column;gap:4px;min-width:96px}
+.sg-cap{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:#64748b}
+.sg-bar{height:10px;background:#1e293b;border-radius:999px;overflow:hidden}
+.sg-fill{height:100%;width:50%;background:var(--acc);transition:width .4s}
+.sg-val{font-family:var(--mono);font-weight:900;color:#e5e7eb;font-size:14px}
+.sg-val .u{font-size:11px;color:#64748b}
+.cl-bottom{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-top:12px;border-top:1px solid #1e293b;padding-top:12px}
+
+/* лампы переключения (sport) */
+.shift{display:flex;gap:5px;justify-content:center;margin-bottom:8px}
+.shift span{width:16px;height:8px;border-radius:3px;background:#1e293b;transition:.15s}
+.shift span.on{background:#22c55e;box-shadow:0 0 8px #22c55e}
+.shift span.red.on{background:#ef4444;box-shadow:0 0 8px #ef4444}

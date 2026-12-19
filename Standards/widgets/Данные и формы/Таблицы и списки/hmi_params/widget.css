@@ -1,0 +1,114 @@
+/* MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SiaPLC. Source: http://siaplc.ru · Part of SIA GLOBE Ecosystem. · MANIFEST-CODE-MIT */
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: transparent;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  color: var(--sia-text, #e8f0ff);
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body.no-background {
+  background: transparent;
+}
+
+.params-card {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(560px, 94vw);
+  border-radius: 16px;
+  border: 1px solid var(--sia-border, transparent);
+  background: var(--sia-card, #0b1220);
+  
+  overflow: hidden;
+}
+
+.params-card.no-card {
+  width: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.params-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-bottom: 1px solid #1a2740;
+}
+
+.params-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sia-text, #e8f0ff);
+}
+
+.params-source {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #6f86aa;
+  text-transform: uppercase;
+}
+
+.params-scroll {
+  overflow-x: hidden;
+}
+
+.params-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.params-table th {
+  padding: 8px 14px 6px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  color: #6f86aa;
+  white-space: nowrap;
+}
+
+.params-table th:nth-child(1) { width: 30%; }
+.params-table th:nth-child(2) { width: 22%; }
+.params-table th:nth-child(3) { width: 28%; }
+.params-table th:nth-child(4) { width: 20%; }
+
+.params-table td {
+  padding: 7px 14px;
+  border-top: 1px solid #16223a;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--sia-muted, #8fa3c8);
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.params-table td.value {
+  font-weight: 700;
+  color: var(--sia-text, #e8f0ff);
+}
+
+.params-table td.status {
+  font-weight: 700;
+  color: #7f93b5;
+  white-space: nowrap;
+}
+
+.params-table td.status.ok { color: #34d399; }
+.params-table td.status.warn { color: #f59e0b; }
+.params-table td.status.bad { color: #ef4444; }
+.params-table td.status.muted { color: #7f93b5; }

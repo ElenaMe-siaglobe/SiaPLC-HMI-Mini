@@ -1,0 +1,79 @@
+{
+  "id": "progress",
+  "name": "Прогресс-бар",
+  "category": "Время, программы и этапы",
+  "group": "Программы и прогресс",
+  "purpose": "Линейный индикатор загрузки/прогресса.",
+  "how": "Полоса заполнения и проценты.",
+  "hint": "Поставь прогресс-бар загрузки.",
+  "version": "1.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "display": [
+    "number",
+    "progress"
+  ],
+  "params": {
+    "title": "Программа",
+    "value": 47,
+    "unit": "%",
+    "min": 0,
+    "max": 100,
+    "decimals": 0,
+    "warnHigh": null,
+    "alarmHigh": null,
+    "surface": "card",
+    "accent": "auto",
+    "hint": "ожидание"
+  },
+  "bindings": [
+    {
+      "tag": "progress",
+      "direction": "read",
+      "type": "number"
+    }
+  ],
+  "events": [],
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "type": "progress",
+    "title": "Программа",
+    "value": 47,
+    "unit": "%",
+    "min": 0,
+    "max": 100,
+    "hint": "ожидание"
+  },
+  "sizes": {
+    "tablet": {
+      "w": 4,
+      "h": 2
+    },
+    "phone": {
+      "w": 2,
+      "h": 4
+    }
+  },
+  "minSize": {
+    "w": 2,
+    "h": 1
+  },
+  "sizesVersion": 2,
+  "phoneRows": 3,
+  "standard": "2.0",
+  "status": "draft",
+  "uid": "3bc054df444d1312",
+  "preview": {
+    "clip": true,
+    "rules": [
+      "R04"
+    ],
+    "fixedAt": "2026-11-21T09:08:37+10:00",
+    "by": "inspector/0.1.41"
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "car_shift",
+  "name": "Лампы переключения",
+  "category": "Автомобильная панель",
+  "group": "Лампы и поворотники",
+  "purpose": "Полоса ламп переключения (спорт-режим).",
+  "how": "Лампы поочерёдно загораются, крайние — красные.",
+  "hint": "Покажи лампы переключения.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "display": [
+    "text",
+    "indicator"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "gen_chart",
+  "name": "Столбики (чарт)",
+  "category": "Приборы и измерения",
+  "group": "Графики и анализ сигнала",
+  "purpose": "Гистограмма-чарт значений.",
+  "how": "Столбики бегут влево-вправо.",
+  "hint": "Покажи чарт столбиками.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "display": [
+    "number",
+    "chart"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

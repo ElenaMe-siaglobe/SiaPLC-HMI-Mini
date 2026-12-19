@@ -1,0 +1,50 @@
+{
+  "id": "stage_timeline",
+  "name": "Этапы процесса",
+  "category": "Время, программы и этапы",
+  "group": "Этапы и шаги",
+  "purpose": "Полоса этапов: пройдено, текущий этап, впереди.",
+  "how": "Список этапов через |, активный по имени или номеру; число этапов любое.",
+  "hint": "Покажи этапы: ожидание, продувка, нагрев, стерилизация, готово.",
+  "version": "1.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "display": [
+    "text",
+    "indicator",
+    "chart"
+  ],
+  "params": {
+    "stages": "Ожидание|Продувка|Нагрев|Стерилизация|Готово",
+    "ids": "",
+    "current": "0",
+    "fault": false,
+    "wrap": false,
+    "card": true,
+    "background": true
+  },
+  "bindings": [
+    {
+      "tag": "stage",
+      "direction": "read",
+      "type": "text"
+    }
+  ],
+  "events": [],
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "type": "stage_timeline",
+    "stages": "Ожидание|Продувка|Нагрев|Стерилизация|Готово",
+    "ids": "",
+    "current": "0",
+    "fault": false,
+    "wrap": false,
+    "card": true,
+    "background": true
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

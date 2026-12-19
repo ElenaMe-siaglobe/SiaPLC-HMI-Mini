@@ -1,0 +1,29 @@
+{
+  "id": "estop",
+  "name": "Аварийный стоп",
+  "category": "Управление и ввод",
+  "group": "Команды и останов",
+  "purpose": "Большая кнопка аварийного останова (всегда во всю ширину).",
+  "how": "При нажатии выключает критические регистры (с подтверждением).",
+  "hint": "Поставь большую кнопку АВАРИЙНЫЙ СТОП.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "tags": [
+      "pump",
+      "heat"
+    ],
+    "title": "⚠ АВАРИЙНЫЙ СТОП",
+    "type": "estop",
+    "wide": true
+  },
+  "display": [
+    "control"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

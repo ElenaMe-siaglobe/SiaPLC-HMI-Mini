@@ -561,6 +561,10 @@ function loadPaletteTree() {
 
 loadStandardWidgets();
 loadPaletteTree();
+// Пользователь может перетасовать папки в Проводнике при открытой HMI.
+// При возврате в окно перечитываем фактическое дерево, не сбрасывая панель.
+window.addEventListener("focus", () => { if (!document.hidden) loadPaletteTree(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) loadPaletteTree(); });
 
 // Дерево с сервера → дерево только из того, что редактор умеет добавить на холст.
 // Счётчики — по фактически доступным виджетам, включая все подразделы.
@@ -568,8 +572,28 @@ function paletteNode(node) {
   const children = (Array.isArray(node.children) ? node.children : [])
     .map(paletteNode).filter(Boolean);
   const widgets = (Array.isArray(node.widgets) ? node.widgets : [])
-    .map((item) => (item && typeof item === "object" ? item.id : item))
-    .filter((id) => typeof id === "string" && Object.prototype.hasOwnProperty.call(WIDGET_TYPES, id));
+    .map((item) => {
+      if (item && typeof item === "object") {
+        const id = item.id;
+        if (typeof id !== "string" || !id) return null;
+        // Новый виджет, папку которого пользователь сам положил в каталог:
+        // делаем минимальный описатель из живого widget.json, чтобы он был
+        // виден и добавлялся без правки state.js.
+        if (!Object.prototype.hasOwnProperty.call(WIDGET_TYPES, id)) {
+          const props = item.params && typeof item.params === "object" && !Array.isArray(item.params) ? item.params : {};
+          WIDGET_TYPES[id] = {
+            name: String(item.name || id),
+            dir: String(item.dir || ("widgets/" + id)),
+            defaultSize: { w: 260, h: 140 },
+            defaultProps: props,
+            schema: []
+          };
+        }
+        return id;
+      }
+      return typeof item === "string" && Object.prototype.hasOwnProperty.call(WIDGET_TYPES, item) ? item : null;
+    })
+    .filter(Boolean);
   const count = widgets.length + children.reduce((sum, child) => sum + child.count, 0);
   if (!count) return null;
   const title = String(node.title || node.name || "Раздел");
@@ -581,9 +605,9 @@ function paletteRoots() {
   if (paletteTree === null) return null; // дерево ещё грузится
   const roots = paletteTree.map(paletteNode).filter(Boolean);
   if (roots.length) return roots;
-  // Дерево не отдали — не оставляем без палитры: один плоский раздел из того,
-  // что редактор точно умеет добавлять. Это не жёсткая раскладка по смыслу.
-  return paletteTree.length === 0
+  // Плоский список — только при сетевой ошибке. Успешный пустой каталог
+  // означает, что папок действительно нет: удалённые виджеты не воскрешаем.
+  return paletteTreeFailed
     ? [{ title: "Все виджеты", hint: "Дерево каталога недоступно — плоский список", key: "__all__", widgets: Object.keys(WIDGET_TYPES), children: [], count: Object.keys(WIDGET_TYPES).length }]
     : [];
 }

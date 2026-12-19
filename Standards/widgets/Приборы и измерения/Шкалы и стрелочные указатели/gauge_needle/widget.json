@@ -1,0 +1,49 @@
+{
+  "id": "gauge_needle",
+  "name": "Прибор стрелочный",
+  "category": "Приборы и измерения",
+  "group": "Шкалы и стрелочные указатели",
+  "purpose": "Круговой стрелочный прибор со шкалой.",
+  "how": "Стрелка ходит по дуге; есть зоны warn/alarm (зелёно-жёлто-красная шкала).",
+  "hint": "Сделай стрелочный прибор давления 0…10 бар с зонами предупреждения.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "alarm": 9,
+    "max": 10,
+    "min": 0,
+    "style": "needle",
+    "tag": "press",
+    "title": "Давление",
+    "type": "gauge",
+    "unit": "бар",
+    "warn": 7
+  },
+  "display": [
+    "number",
+    "gauge"
+  ],
+  "sizes": {
+    "tablet": {
+      "w": 12,
+      "h": 2
+    },
+    "phone": {
+      "w": 6,
+      "h": 2
+    }
+  },
+  "sizesVersion": 2,
+  "minSize": {
+    "w": 6,
+    "h": 2
+  },
+  "phoneRows": 1,
+  "status": "ready",
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

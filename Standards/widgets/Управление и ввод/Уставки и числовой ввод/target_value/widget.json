@@ -1,0 +1,73 @@
+{
+  "id": "target_value",
+  "name": "Цель (значение)",
+  "category": "Управление и ввод",
+  "group": "Уставки и числовой ввод",
+  "purpose": "Компактная плашка уставки: подпись, число и единица.",
+  "how": "Подпись сверху, крупное значение и °C; плашку и фон можно отключить.",
+  "hint": "Покажи цель 121 °C компактной плашкой.",
+  "version": "1.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "display": [
+    "number",
+    "text"
+  ],
+  "params": {
+    "label": "Цель",
+    "value": 121,
+    "unit": "°C",
+    "decimals": 0,
+    "card": true,
+    "background": true,
+    "title": "Цель (значение)",
+    "min": 0,
+    "max": 100,
+    "warnHigh": null,
+    "alarmHigh": null,
+    "surface": "card",
+    "accent": "auto"
+  },
+  "bindings": [
+    {
+      "tag": "target",
+      "direction": "read",
+      "type": "number"
+    }
+  ],
+  "events": [],
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "type": "target_value",
+    "label": "Цель",
+    "value": 121,
+    "unit": "°C",
+    "decimals": 0,
+    "card": true,
+    "background": true
+  },
+  "uid": "4884062acee46a2e",
+  "standard": "1.0",
+  "status": "draft",
+  "sizes": {
+    "tablet": {
+      "w": 4,
+      "h": 2
+    },
+    "phone": {
+      "w": 2,
+      "h": 2
+    }
+  },
+  "sizesVersion": 2,
+  "minSize": {
+    "w": 2,
+    "h": 2
+  },
+  "phoneRows": 3,
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

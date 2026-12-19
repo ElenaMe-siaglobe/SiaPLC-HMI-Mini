@@ -1,0 +1,20 @@
+{
+  "id": "car_gear",
+  "name": "Передача P R N D",
+  "category": "Автомобильная панель",
+  "group": "Щиток приборов",
+  "purpose": "Индикатор передачи.",
+  "how": "Подсвечивается одна из P R N D.",
+  "hint": "Покажи индикатор передачи P R N D.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "display": [
+    "text"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

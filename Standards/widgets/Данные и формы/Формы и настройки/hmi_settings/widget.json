@@ -1,0 +1,121 @@
+{
+  "id": "hmi_settings",
+  "name": "Настройки (поля)",
+  "category": "Данные и формы",
+  "group": "Формы и настройки",
+  "purpose": "Поля настроек процесса с кнопкой «Сохранить».",
+  "how": "Группы полей с числами; значения приходят из HMI, сохранение уходит командой settings.save.",
+  "hint": "Покажи настройки: гистерезис, продувка, реле, защита.",
+  "version": "1.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "display": [
+    "text",
+    "control"
+  ],
+  "params": {
+    "title": "Настройки",
+    "note": "сохраняются в HMI",
+    "card": true,
+    "background": true
+  },
+  "bindings": [
+    {
+      "tag": "settings",
+      "direction": "read",
+      "type": "text"
+    }
+  ],
+  "events": [
+    {
+      "name": "save",
+      "payload": {
+        "values": "object"
+      }
+    }
+  ],
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "type": "hmi_settings",
+    "title": "Настройки",
+    "note": "сохраняются в HMI",
+    "card": true,
+    "background": true,
+    "groups": [
+      {
+        "title": "Регулирование",
+        "fields": [
+          {
+            "id": "filter.alpha",
+            "label": "Фильтр α",
+            "unit": "",
+            "value": 0.25
+          },
+          {
+            "id": "hysteresis.lowerOffsetC",
+            "label": "Гистерезис: нижний",
+            "unit": "°C",
+            "value": 1
+          },
+          {
+            "id": "hysteresis.upperOffsetC",
+            "label": "Гистерезис: верхний",
+            "unit": "°C",
+            "value": 1
+          },
+          {
+            "id": "relay.pulseOnMs",
+            "label": "Импульс: включение",
+            "unit": "мс",
+            "value": 400
+          },
+          {
+            "id": "relay.pulseOffMs",
+            "label": "Импульс: пауза",
+            "unit": "мс",
+            "value": 600
+          },
+          {
+            "id": "calibration.offsetC",
+            "label": "Калибровка",
+            "unit": "°C",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "title": "Продувка",
+        "fields": [
+          {
+            "id": "purge.targetC",
+            "label": "Продувка до",
+            "unit": "°C",
+            "value": 100
+          },
+          {
+            "id": "purge.holdSeconds",
+            "label": "Выдержка продувки",
+            "unit": "с",
+            "value": 30
+          }
+        ]
+      },
+      {
+        "title": "Безопасность",
+        "fields": [
+          {
+            "id": "safety.maxTemperatureC",
+            "label": "Максимум температуры",
+            "unit": "°C",
+            "value": 140
+          }
+        ]
+      }
+    ]
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

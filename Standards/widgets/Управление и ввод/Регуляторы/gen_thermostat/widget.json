@@ -1,0 +1,21 @@
+{
+  "id": "gen_thermostat",
+  "name": "Термостат",
+  "category": "Управление и ввод",
+  "group": "Регуляторы",
+  "purpose": "Круглый термостат: задано и текущее.",
+  "how": "Дуга показывает текущую температуру к заданной.",
+  "hint": "Поставь термостат с заданной температурой.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "display": [
+    "number",
+    "control"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

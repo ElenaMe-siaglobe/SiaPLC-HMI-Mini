@@ -1,0 +1,79 @@
+<!-- SIA GLOBE © 2026 · Сайт: http://siaplc.ru · Разработчик: Elena Me, SiaGlobe · Лицензия: Free · MANIFEST-FOOTER-FREE -->
+<!-- Демо на основе project-2.html: табло HH:MM:SS, AM/PM, дата, темы, тест сегментов. -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>7-сегментные часы (полные)</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+<main class="app">
+  <section class="display-wrap" aria-label="Текущее время на 7-сегментном индикаторе">
+    <div class="display" id="display">
+      <div class="group" id="g-hh">
+        <div class="digit" data-i="0"></div>
+        <div class="digit" data-i="1"></div>
+      </div>
+      <div class="colon" id="c1" aria-hidden="true"><i></i><i></i></div>
+      <div class="group" id="g-mm">
+        <div class="digit" data-i="2"></div>
+        <div class="digit" data-i="3"></div>
+      </div>
+      <div class="group" id="g-ss">
+        <div class="digit" data-i="4"></div>
+        <div class="digit" data-i="5"></div>
+      </div>
+      <div class="ampm" id="ampm" aria-hidden="true">
+        <span data-ampm="am">AM</span>
+        <span data-ampm="pm">PM</span>
+      </div>
+    </div>
+    <div class="date-row">
+      <span id="dow">—</span>
+      <span id="date">—</span>
+    </div>
+  </section>
+
+  <section class="controls" aria-label="Настройки часов">
+    <button id="btn-format" class="btn" type="button">24-часовой</button>
+    <button id="btn-seconds" class="btn" type="button">Секунды: вкл</button>
+    <button id="btn-secsize" class="btn" type="button">Размер секунд: обычные</button>
+    <button id="btn-blink" class="btn" type="button">Двоеточие: мигает</button>
+    <button id="btn-test" class="btn accent" type="button">Тест сегментов (удерживайте)</button>
+    <label class="select-wrap">Цвет
+      <select id="theme">
+        <option value="amber">Янтарь</option>
+        <option value="green">Зелёный</option>
+        <option value="ice">Лёд</option>
+        <option value="red">Красный</option>
+        <option value="violet">Фиолет</option>
+      </select>
+    </label>
+  </section>
+
+  <section class="panel">
+    <div class="stat">
+      <span class="label">Unix-время, с</span>
+      <code id="unix">—</code>
+    </div>
+    <div class="stat">
+      <span class="label">Часовой пояс</span>
+      <code id="tz">—</code>
+    </div>
+    <div class="stat">
+      <span class="label">Смещение</span>
+      <code id="offset">—</code>
+    </div>
+  </section>
+
+  <footer class="note">
+    Время берётся из часов браузера — как на ESP32 после успешного
+    configTime() / configTzTime(). Сегменты цифр нарисованы CSS clip-path:
+    у каждой цифры 7 сегментов a–g, зажигаются по карте SEG_MAP, как в прошивке индикатора.
+  </footer>
+</main>
+<script src="widget.js"></script>
+</body>
+</html>

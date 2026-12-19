@@ -1,0 +1,21 @@
+{
+  "id": "gen_hud",
+  "name": "HUD (вектор)",
+  "category": "Эффекты и эксперименты",
+  "group": "Визуальные эффекты",
+  "purpose": "HUD-прицел с движущейся точкой.",
+  "how": "Точка ходит по перекрестью.",
+  "hint": "Покажи HUD-вектор.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "display": [
+    "number",
+    "chart"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

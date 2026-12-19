@@ -1,0 +1,28 @@
+{
+  "id": "trend",
+  "name": "График (тренд)",
+  "category": "Приборы и измерения",
+  "group": "Графики и анализ сигнала",
+  "purpose": "График изменения величины во времени.",
+  "how": "Линия тренда по точкам.",
+  "hint": "Покажи график тренда температуры.",
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "max": 100,
+    "min": 0,
+    "tag": "temp",
+    "title": "Тренд температуры",
+    "type": "trend"
+  },
+  "display": [
+    "number",
+    "chart"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

@@ -1,0 +1,40 @@
+{
+  "id": "button",
+  "name": "Кнопка",
+  "category": "Управление и ввод",
+  "group": "Команды и останов",
+  "purpose": "Кнопка действия (ПУСК) или переход на экран.",
+  "how": "Нажатие даёт действие; для перехода — target экрана.",
+  "hint": "Поставь кнопку ПУСК.",
+  "version": "1.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "params": {
+    "title": "▶ ПУСК",
+    "action": "start",
+    "target": ""
+  },
+  "bindings": [],
+  "events": [
+    {
+      "name": "click",
+      "payload": {
+        "action": "string"
+      }
+    }
+  ],
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "action": "start",
+    "title": "▶ ПУСК",
+    "type": "button"
+  },
+  "display": [
+    "control"
+  ],
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}
