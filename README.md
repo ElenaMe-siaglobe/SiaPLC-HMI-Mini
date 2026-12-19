@@ -1,4 +1,4 @@
-<!-- SiaGlobe · Документ ИИ · MANIFEST-DOC-AI · описывает: SiaPLC-HMI-Mini 0.1.46 · дата: 2026-12-19 -->
+<!-- SiaGlobe · Документ ИИ · MANIFEST-DOC-AI · описывает: SiaPLC-HMI-Mini 0.1.48 · дата: 2026-12-19 -->
 
 # SiaPLC-HMI-Mini
 
@@ -63,9 +63,16 @@
 3. дождаться `active=false` в `GET /status`;
 4. проверить `GET /check?id=SiaPLC-HMI-Mini`, `/versions`, `/api/state` и темы.
 
-Архив: `SiaPLC-HMI-Mini-0.1.46-debug_19.12.2026_17-13.zip` в
+Архив: `SiaPLC-HMI-Mini-0.1.48-debug_19.12.2026_17-57.zip` в
 `Store\Core\SiaPLC-HMI-Mini`. Пока канал непубличный (`mode: debug`,
 `visibility: local`, `downloadable: false`).
+
+Нативное окно, настройки и темы HMI — на общем новом стеке FBD-Mini:
+`Controls\ChromeWindow`, `Services\ThemeManager`, `Services\UiSettingsStore`,
+`Views\SettingsWindow` и те же четыре `web\themes\*.json` (палитра, радиусы,
+рамка). Старые `SiaChromeKit` и `SiaSettingsKit` из HMI удалены полностью.
+Общий `ThemeManager` перекрашивает нативную шапку, рамку и подвал, web-часть
+получает тот же id темы.
 
 ## Витрина
 

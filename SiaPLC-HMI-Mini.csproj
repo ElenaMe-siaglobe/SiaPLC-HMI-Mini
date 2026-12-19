@@ -14,9 +14,9 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Description>SiaPLC-HMI-Mini — отдельный редактор панели оператора: panel.json и библиотека виджетов</Description>
     <FileDescription>SiaPLC-HMI-Mini — редактор панели оператора</FileDescription>
-    <Version>0.1.46</Version>
-    <FileVersion>0.1.46</FileVersion>
-    <AssemblyVersion>0.1.46</AssemblyVersion>
+    <Version>0.1.48</Version>
+    <FileVersion>0.1.48</FileVersion>
+    <AssemblyVersion>0.1.48</AssemblyVersion>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -44,8 +44,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\SiaKitsLab\Kits\SiaChromeKit\SiaChromeKit.csproj" />
-    <ProjectReference Include="..\..\SiaKitsLab\Kits\SiaSettingsKit\SiaSettingsKit.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -64,6 +62,16 @@
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\HelpService.cs" Link="Linked\HelpService.cs" />
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\UiLocalizer.cs" Link="Linked\UiLocalizer.cs" />
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\UserStandart.cs" Link="Linked\UserStandart.cs" />
+    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Models\ThemeSpec.cs" Link="Linked\ThemeSpec.cs" />
+    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\ThemeManager.cs" Link="Linked\ThemeManager.cs" />
+    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Controls\ChromeOptions.cs" Link="Linked\ChromeOptions.cs" />
+    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Controls\ChromeWindow.cs" Link="Linked\ChromeWindow.cs" />
+    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Controls\PanelSwitch.cs" Link="Linked\PanelSwitch.cs" />
+    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Controls\IChromeInteractive.cs" Link="Linked\IChromeInteractive.cs" />
+    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Controls\ThemeCard.cs" Link="Linked\ThemeCard.cs" />
+    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Controls\WindowChrome.cs" Link="Linked\WindowChrome.cs" />
+    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\UiSettings.cs" Link="Linked\UiSettings.cs" />
+    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Views\SettingsWindow.cs" Link="Linked\SettingsWindow.cs" />
     <!-- Разворот окна до низа монитора — тот же код, что в FBD-Mini: своя копия разошлась бы. -->
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\WindowPlacement.cs" Link="Linked\WindowPlacement.cs" />
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Views\HelpWindow.cs" Link="Linked\HelpWindow.cs" />

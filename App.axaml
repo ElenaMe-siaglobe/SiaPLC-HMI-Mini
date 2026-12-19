@@ -4,5 +4,6 @@
              RequestedThemeVariant="Dark">
   <Application.Styles>
     <FluentTheme />
+    <StyleInclude Source="avares://SiaPLC-HMI-Mini/Views/SettingsTheme.axaml" />
   </Application.Styles>
 </Application>

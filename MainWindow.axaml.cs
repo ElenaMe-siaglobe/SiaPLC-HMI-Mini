@@ -9,15 +9,15 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
-using SiaChromeKit;
 using SiaPLC.FbdMini;
+using SiaPLC.FbdMini.Controls;
 using SiaPLC.FbdMini.Services;
-using SiaSettingsKit;
+using SiaPLC.FbdMini.Views;
 
 namespace SiaPLC.HmiMini;
 
 /// <summary>
-/// Отдельный редактор панели оператора: своя панель окна (SiaChromeKit),
+    /// Отдельный редактор панели оператора: своя панель окна FBD ChromeWindow,
 /// страница /panel-editor/ в WebView2 и локальный API.
 /// Проекты общие с SiaPLC-FBD-Mini — панель и схема лежат в одной папке проекта.
 /// </summary>
@@ -67,7 +67,7 @@ public partial class MainWindow : ChromeWindow
 
         Loc.Init(_root);
         ConfigurePanel();
-        ApplyKitLook(SettingsKit.Current);
+        ApplyKitLook(UiSettingsStore.Current);
         BuildFooter();
         ApplyHmiTheme(_themeId);
 
@@ -156,22 +156,23 @@ public partial class MainWindow : ChromeWindow
         ChromeOptions.PanelHeight = 46;
         ChromeOptions.SetButtons();
 
-        var kit = SettingsKit.Load(_root);
-        SettingsKit.ApplyToWindow(this, kit);
+        UiSettingsStore.Load(_root);
+        var kit = UiSettingsStore.Current;
+        UiSettingsStore.ApplyToWindow(this, kit);
         ApplyKitLook(kit);
-        SettingsKit.Changed += ui => Dispatcher.UIThread.Post(() =>
+        UiSettingsStore.Changed += () => Dispatcher.UIThread.Post(() =>
         {
             try
             {
-                SettingsKit.ApplyToWindow(this, ui);
-                ApplyKitLook(ui);
+                UiSettingsStore.ApplyToWindow(this);
+                ApplyKitLook(UiSettingsStore.Current);
             }
             catch (Exception ex)
             {
                 Log("кит настроек: " + ex.Message);
             }
         });
-        SettingsUpdated += ui => Dispatcher.UIThread.Post(() => ApplyKitLook(ui));
+        SettingsUpdated += () => Dispatcher.UIThread.Post(() => ApplyKitLook(UiSettingsStore.Current));
 
         // Слева: значок «S», имя программы и роль. Текущий проект живёт в подвале,
         // в синей панели его название больше не дублируется.
@@ -188,7 +189,7 @@ public partial class MainWindow : ChromeWindow
             Width = 24,
             Height = 24,
             CornerRadius = new CornerRadius(12),
-            Background = Brush.Parse("#E8EFFB"),
+            Background = ThemeManager.Br("ThAccentBrush"),
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(0, 0, 8, 0),
             Child = new TextBlock
@@ -196,7 +197,7 @@ public partial class MainWindow : ChromeWindow
                 Text = "S",
                 FontSize = 15,
                 FontWeight = FontWeight.Black,
-                Foreground = Brush.Parse("#173D6E"),
+                Foreground = ThemeManager.Br("ThLogoFgBrush"),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
             }
@@ -370,12 +371,12 @@ public partial class MainWindow : ChromeWindow
             WebHost.ZoomFactor = zoom;
         }
 
-        // Текст и значки шапки живут на фоне панели: на светлой панели они тёмные,
-        // на тёмной — светлые. Иначе «Светлая» тема даёт белое на белом.
-        var panelColor = SettingsKit.Brush(ui.PanelBackgroundColor, "#3568B0").Color;
-        var panelText = new SolidColorBrush(SettingsKit.ContrastFor(panelColor));
+        // Шапка HMI теперь живёт на тех же ресурсах, что шапка FBD-Mini:
+        // цвет текста и кнопок берём из активной ThemeManager, а не из старого кита.
+        var panelText = ThemeManager.Br("ThHeaderTextBrush");
         Resources["KitPanelText"] = panelText;
-        Resources["KitButtonText"] = SettingsKit.Brush(ui.ButtonTextColor, "#FFFFFF");
+        Resources["PanelButtonText"] = panelText;
+        Resources["KitButtonText"] = ThemeManager.Br("ThPrimaryFgBrush");
         if (_brandText is not null)
         {
             _brandText.Foreground = panelText;
@@ -389,29 +390,19 @@ public partial class MainWindow : ChromeWindow
 
     /// <summary>
     /// Тема HMI — одна палитра на всё: шапка и подвал окна, холст, палитра
-    /// виджетов, инспектор, поля, журналы и диалоги. Цвета кладём в общий
-    /// SiaSettingsKit, чтобы нативная шапка перекрасилась тем же пресетом;
-    /// выбранный id храним в config.json и отдаём web-части через /api/theme.
+    /// виджетов, инспектор, поля, журналы и диалоги. Нативная шапка, рамка и
+    /// подвал перекрашиваются общим FBD ThemeManager; выбранный id храним в
+    /// config.json и отдаём web-части через /api/theme.
     /// </summary>
     private void ApplyHmiTheme(string id)
     {
         var theme = HmiThemeCatalog.Find(id);
         _themeId = theme.Id;
-        var ui = SettingsKit.Current;
-        ui.BackgroundColor = theme.Background;
-        ui.PanelBackgroundColor = theme.Panel;
-        ui.ButtonColor = theme.Button;
-        ui.ButtonTextColor = theme.ButtonText;
-        ui.TextColor = theme.Text;
-        ui.HeadingColor = theme.Heading;
-        ui.MutedTextColor = theme.Muted;
-        ui.AccentColor = theme.Accent;
-        ui.CardBackgroundColor = theme.Card;
-        ui.CardBorderColor = theme.CardBorder;
-        ui.SliderThumbColor = theme.Accent;
-        ui.SliderTrackColor = theme.CardBorder;
-        ui.ThemeName = UiThemes.Custom;
-        SettingsKit.Save();
+        if (ThemeManager.Has(theme.Id))
+        {
+            // Один источник палитры — web/themes/*.json из FBD-Mini.
+            ThemeManager.Apply(theme.Id, persist: false);
+        }
         SaveThemeToConfig(theme.Id);
         if (WebHost is not null && WebHost.IsReady)
         {
@@ -672,7 +663,7 @@ public partial class MainWindow : ChromeWindow
         {
             Text = value,
             FontSize = 12,
-            Foreground = Brush.Parse("#C7D3E6"),
+            Foreground = ThemeManager.Br("ThTextBrush"),
             VerticalAlignment = VerticalAlignment.Center
         });
 
@@ -685,7 +676,7 @@ public partial class MainWindow : ChromeWindow
                 Padding = new Thickness(0),
                 Background = Brushes.Transparent,
                 BorderThickness = new Thickness(0),
-                Foreground = Brush.Parse("#7FB2FF"),
+                Foreground = ThemeManager.Br("ThAccentBrush"),
                 Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand),
                 VerticalAlignment = VerticalAlignment.Center
             };
@@ -709,7 +700,7 @@ public partial class MainWindow : ChromeWindow
         Link(SiteUrl);
         Text(" · Разработчик: Elena Me · Лицензия: MIT");
 
-        BuildStampText.Text = AppInfo.Version + "+" + AppInfo.BuildMode + " · " + DateTime.Now.ToString("HH:mm");
+        BuildStampText.Text = AppConfig.Version + "+" + CurrentBuildMode + " · " + DateTime.Now.ToString("HH:mm");
     }
 
     // ── проект и страница ──────────────────────────────────────────────────
@@ -787,11 +778,34 @@ public partial class MainWindow : ChromeWindow
     {
         try
         {
-            OpenSettings("SiaPLC-HMI-Mini");
+            var context = new SettingsContext
+            {
+                ProgramId = AppConfig.ProgramId,
+                ProgramName = AppConfig.ProgramName,
+                Version = AppConfig.Version,
+                Mode = CurrentBuildMode,
+                ProgramDir = AppContext.BaseDirectory
+            };
+            context.GeneralRows.Add(("Режим сборки", CurrentBuildMode));
+            context.GeneralRows.Add(("Тема", ThemeManager.Current.DisplayName));
+            context.GeneralRows.Add(("Панель окна", "ChromeWindow FBD · 46 px"));
+            SettingsWindow.ShowSettings(this, context);
         }
         catch (Exception ex)
         {
             Log("настройки: " + ex.Message);
+        }
+    }
+
+    private static string CurrentBuildMode
+    {
+        get
+        {
+#if DEBUG
+            return "debug";
+#else
+            return "release";
+#endif
         }
     }
 

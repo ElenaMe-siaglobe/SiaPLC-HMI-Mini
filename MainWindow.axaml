@@ -1,14 +1,14 @@
 <!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-HMI-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
 <chrome:ChromeWindow xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:chrome="using:SiaChromeKit"
+        xmlns:chrome="using:SiaPLC.FbdMini.Controls"
         xmlns:ctl="using:SiaPLC.FbdMini.Controls"
         x:Class="SiaPLC.HmiMini.MainWindow"
         Title="SiaPLC-HMI-Mini"
         Width="1500" Height="950"
         MinWidth="1000" MinHeight="650"
         WindowStartupLocation="CenterScreen"
-        Background="#070B14"
+        Background="{DynamicResource ThBgBrush}"
         FontSize="14"
         FontFamily="Segoe UI">
 
@@ -20,24 +20,28 @@
     <Style Selector="TextBlock">
       <Setter Property="Foreground" Value="{DynamicResource KitPanelText}" />
     </Style>
-    <!-- Кнопки панели кита: текст контрастен фону панели (белый на тёмной, тёмный на светлой). -->
+    <!-- Кнопки шапки — на тех же ресурсах FBD-темы, что и в SiaPLC-FBD-Mini. -->
     <Style Selector="Button.panelbar">
-      <Setter Property="Background" Value="#22FFFFFF" />
-      <Setter Property="Foreground" Value="{DynamicResource KitPanelText}" />
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource PanelButtonText}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ThButtonRadius}" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.panelbar:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#3DFFFFFF" />
-      <Setter Property="TextElement.Foreground" Value="{DynamicResource KitPanelText}" />
+      <Setter Property="Background" Value="{DynamicResource ThAccentSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ThAccentBrush}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource ThAccentBrush}" />
     </Style>
     <Style Selector="Button.panelbar:pressed /template/ ContentPresenter">
-      <Setter Property="Background" Value="#55FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource ThAccentBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ThAccentBrush}" />
+      <Setter Property="TextElement.Foreground" Value="#FFFFFF" />
     </Style>
     <Style Selector="Button.panelbar /template/ ContentPresenter">
-      <Setter Property="TextElement.Foreground" Value="{DynamicResource KitPanelText}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource PanelButtonText}" />
     </Style>
   </Window.Styles>
 
@@ -49,23 +53,23 @@
 
       <!-- Подвал окна: проект слева, лицензия строго по центру, версия справа.
            Колонки *,Auto,* держат центр посередине окна при любой ширине. -->
-      <Border Grid.Row="1" x:Name="StatusFooter" Height="30" Background="#060C15"
-              BorderBrush="#22314D" BorderThickness="0,1,0,0">
+      <Border Grid.Row="1" x:Name="StatusFooter" Height="30" Background="{DynamicResource ThPanelAltBrush}"
+              BorderBrush="{DynamicResource ThLineBrush}" BorderThickness="0,1,0,0">
         <Grid ColumnDefinitions="*,Auto,*" Margin="10,0">
           <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10"
                       VerticalAlignment="Center" HorizontalAlignment="Left">
             <Button x:Name="FooterProject" FontSize="12" Padding="0" Height="22"
-                    Background="Transparent" BorderThickness="0" Foreground="#8FA1C2"
+                    Background="Transparent" BorderThickness="0" Foreground="{DynamicResource ThMutedBrush}"
                     Cursor="Hand" VerticalAlignment="Center" />
             <TextBlock x:Name="FooterStatus" FontSize="12"
-                       Foreground="#8FA1C2" VerticalAlignment="Center"
+                       Foreground="{DynamicResource ThMutedBrush}" VerticalAlignment="Center"
                        TextTrimming="CharacterEllipsis" MaxWidth="280" />
           </StackPanel>
           <StackPanel Grid.Column="1" x:Name="FooterCenter" Orientation="Horizontal"
                       Spacing="4" VerticalAlignment="Center" Margin="12,0"
                       HorizontalAlignment="Center" />
           <TextBlock Grid.Column="2" x:Name="BuildStampText" FontFamily="Consolas"
-                     FontWeight="SemiBold" Foreground="#E8EEFB" FontSize="13"
+                     FontWeight="SemiBold" Foreground="{DynamicResource ThTextBrush}" FontSize="13"
                      HorizontalAlignment="Right" VerticalAlignment="Center"
                      TextTrimming="CharacterEllipsis" />
         </Grid>

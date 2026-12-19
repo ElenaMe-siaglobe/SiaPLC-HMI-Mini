@@ -2,6 +2,8 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using System.IO;
+using SiaPLC.FbdMini.Services;
 
 namespace SiaPLC.HmiMini;
 
@@ -10,15 +12,17 @@ public partial class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
-
-        // Фирменная панель окна вместо системного заголовка — как в SiaPLC-FBD-Mini.
-        SiaChromeKit.ChromeOptions.Use(this);
     }
 
     public override void OnFrameworkInitializationCompleted()
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            // Та же тема и та же шапка, что в SiaPLC-FBD-Mini: цвета — из общих
+            // web/themes/*.json, панель окна — собственный ChromeWindow FBD.
+            UiSettingsStore.Load(AppContext.BaseDirectory);
+            ThemeManager.Initialize(Path.Combine(AppContext.BaseDirectory, "web", "themes"));
+            ThemeManager.Apply(AppConfig.ReadTheme(AppContext.BaseDirectory));
             desktop.MainWindow = new MainWindow();
         }
 
