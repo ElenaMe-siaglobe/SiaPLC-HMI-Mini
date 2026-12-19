@@ -17,6 +17,10 @@ ui.json
 ui.json.bak
 last-project.txt
 
+# Документация не отдаётся в GitHub — только локально/в архиве поставки.
+docs/
+**/docs/
+
 # Сборочные отчёты, генерируемые обходом дерева.
 Standards/*-tree-report.txt
 Standards/widgets/tree-report.txt
