@@ -1,4 +1,4 @@
-<!-- SiaGlobe · Документ ИИ · MANIFEST-DOC-AI · описывает: SiaPLC-HMI-Mini 0.1.60 · дата: 2026-12-20 -->
+<!-- SiaGlobe · Документ ИИ · MANIFEST-DOC-AI · описывает: SiaPLC-HMI-Mini 0.1.61 · дата: 2026-12-20 -->
 
 # SiaPLC-HMI-Mini
 
@@ -27,6 +27,10 @@
   `sia-scene:values` с общим снимком `scene` (значения, журнал, программы, настройки),
   показывают реальные данные без случайных демо-чисел; 75 бывших демо из SiaWidgetInspector
   переписаны, управляющие отправляют действия оператора в `/api/hmi/command`;
+- живой предпросмотр на ПК теперь по-настоящему stateful: `HmiDemoBackend` исполняет
+  `set`, `setNumber`, `setBool`, `toggle`, `mode`, `pulse`, `start/stop/reset`, `selectPreset`,
+  `settings.save`, `settings.reset`, `bench.*`, `wifi.save` и др., меняет значения/настройки
+  и сразу возвращает обновлённое состояние панели; состояние изолировано по проекту;
 - пять пресетов экрана: планшет, смартфон, квадрат, широкий, баннер;
 - страницы панели и общий слой для шапки, меню и тревог;
 - привязка виджетов к веб-кубикам схемы SiaPLC-FBD-Mini;
@@ -80,7 +84,7 @@
 3. дождаться `active=false` в `GET /status`;
 4. проверить `GET /check?id=SiaPLC-HMI-Mini`, `/versions`, `/api/state` и темы.
 
-Архив: `SiaPLC-HMI-Mini-0.1.60-release_20.12.2026_00-23.zip` в
+Архив: `SiaPLC-HMI-Mini-0.1.61-release_20.12.2026_00-37.zip` в
 `Store\Core\SiaPLC-HMI-Mini`. Канал публичный (`mode: release`,
 `visibility: public`, `downloadable: true`), страница — `/Core/SiaPLC-HMI-Mini`.
 GitHub-репозиторий публичный; папка `docs/` в него не отдаётся.

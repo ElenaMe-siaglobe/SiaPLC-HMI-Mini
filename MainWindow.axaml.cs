@@ -30,6 +30,7 @@ public partial class MainWindow : ChromeWindow
     private string _themeId = HmiThemeCatalog.Default.Id;
     private MiniApi? _server;
     private PanelEditorApi? _panelApi;
+    private readonly HmiDemoBackend _hmiDemo = new();
 
     private TextBlock _brandText = null!;
     private TextBlock _roleText = null!;
@@ -1049,7 +1050,20 @@ public partial class MainWindow : ChromeWindow
         // демо-состояние с ПК по тому же контракту, что пульт и плата.
         if (path.StartsWith("/api/hmi/", StringComparison.OrdinalIgnoreCase))
         {
-            return HmiDemo(path);
+            return HmiDemo(path, query, body);
+        }
+
+        // bench_panel и mode_selector сами опрашивают /api/state (и /hmi/api/state);
+        // в редакторе HMI это тот же живой демо-снимок, что и /api/hmi/state.
+        if (path.Equals("/api/state", StringComparison.OrdinalIgnoreCase)
+            || path.Equals("/hmi/api/state", StringComparison.OrdinalIgnoreCase))
+        {
+            var demoCase = RequestedCase(query, string.Empty);
+            if (demoCase.Length == 0)
+            {
+                demoCase = _case;
+            }
+            return MiniResponse.Json(_hmiDemo.GetState(demoCase));
         }
 
         var answer = _panelApi?.Handle(method, path, query, body);
@@ -1110,63 +1124,29 @@ public partial class MainWindow : ChromeWindow
 
     /// <summary>
     /// Демо-состояние для живого предпросмотра: платы нет, но виджеты панели
-    /// должны показывать числа и статусы, а не пустоту. Контракт тот же,
-    /// что у пульта и платы: GET /api/hmi/state, POST /api/hmi/command.
+    /// показывают числа и статусы, а команды меняют state в памяти на каждый case.
+    /// Контракт тот же, что у пульта и платы: GET /api/hmi/state, POST /api/hmi/command.
     /// </summary>
-    private MiniResponse HmiDemo(string path)
+    private MiniResponse HmiDemo(string path, string query, string body)
     {
+        var caseId = RequestedCase(query, string.Empty);
+        if (caseId.Length == 0)
+        {
+            caseId = _case;
+        }
+
         if (path.StartsWith("/api/hmi/command", StringComparison.OrdinalIgnoreCase))
         {
-            return MiniResponse.Json("{\"ok\":true}");
+            var reply = _hmiDemo.Command(caseId, body);
+            return MiniResponse.Json(reply.Status, reply.Json);
         }
 
         if (path.StartsWith("/api/hmi/simulation", StringComparison.OrdinalIgnoreCase))
         {
-            return MiniResponse.Json("{\"ok\":true,\"sim\":true}");
+            return MiniResponse.Json(_hmiDemo.GetSimulation(caseId));
         }
 
-        var name = _case.Length == 0 ? "демо" : _case;
-        var slash = name.LastIndexOf('/');
-        if (slash >= 0 && slash + 1 < name.Length)
-        {
-            name = name[(slash + 1)..];
-        }
-
-        var json = new JsonObject
-        {
-            ["ok"] = true,
-            ["sim"] = true,
-            ["project"] = name,
-            ["device"] = "ESP32-S3 · демо на ПК",
-            ["temperature"] = 24.5,
-            ["humidity"] = 46,
-            ["setpoint"] = 22,
-            ["heater"] = false,
-            ["power"] = 0,
-            ["progress"] = 0,
-            ["ip"] = "127.0.0.1",
-            ["wifiText"] = "демо на ПК",
-            ["sensorText"] = "24,5",
-            ["hint"] = "Демо-данные ПК: плата не подключена",
-            ["canStop"] = false,
-            ["bench"] = new JsonObject
-            {
-                ["enabled"] = false,
-                ["sensors"] = new JsonArray
-                {
-                    new JsonObject
-                    {
-                        ["id"] = "temp",
-                        ["name"] = "Температура NTC",
-                        ["unit"] = "°C",
-                        ["value"] = 24.5,
-                        ["fault"] = false
-                    }
-                }
-            }
-        };
-
-        return MiniResponse.Json(json.ToJsonString());
+        return MiniResponse.Json(_hmiDemo.GetState(caseId));
     }
 
     private static string RequestedCase(string query, string body)    {
