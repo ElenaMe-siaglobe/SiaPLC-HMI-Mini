@@ -60,6 +60,13 @@
     .tool-right { display: flex; align-items: center; gap: 10px; flex: 0 1 auto; margin-left: auto; justify-content: flex-end; min-width: 0; }
     .spacer { flex: 1 1 auto; }
     .sep { flex: 0 0 auto; width: 1px; height: 24px; background: var(--border-soft); }
+    /* Режим редактирования — рядом с масштабом на второй панели, а не в «Доп. настройках». */
+    .toolbar-edit-mode {
+      margin-left: 2px;
+      padding-left: 11px;
+      min-height: 24px;
+      border-left: 1px solid var(--border-soft);
+    }
 
     .btn {
       background: #172640; color: var(--text); border: 1px solid #29416b;
