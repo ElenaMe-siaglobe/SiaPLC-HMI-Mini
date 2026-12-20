@@ -179,7 +179,14 @@
       .catch(function () { startObserver(); });
   }
 
-  window.SiaI18n = { set: set, get: function () { return current; }, apply: apply };
+  // t(value) — перевод строки по текущему словарю/шаблонам. Нужен динамическим
+  // подписям (счётчики поиска и т.п.), которых нет в HTML на момент загрузки.
+  function translate(value) {
+    if (value == null) return "";
+    return translateText(String(value));
+  }
+
+  window.SiaI18n = { set: set, get: function () { return current; }, apply: apply, t: translate };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

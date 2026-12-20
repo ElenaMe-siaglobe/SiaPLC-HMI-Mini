@@ -66,6 +66,7 @@ export function initCanvas(dom) {
   window.addEventListener("resize", () => { if (view.fit) fitDeviceToViewport(); else applyView(); });
   setupZoomAndPan();
   setupPaletteDrop();
+  initPaletteSearch();
 }
 
 export function applySettingsUI() {
@@ -597,6 +598,27 @@ let paletteRendered = false;
 // Ключи раскрытых разделов (путь папки). Только память текущей сессии.
 const expandedGroups = new Set();
 
+// Поиск по палитре. Строка запроса и временно свёрнутые результаты поиска
+// живут отдельно от expandedGroups, чтобы очистка вернула прежний вид дерева.
+let paletteQuery = "";
+let searchCollapsedGroups = new Set();
+let paletteSearchInput = null;
+let paletteSearchButton = null;
+let paletteSearchClear = null;
+let paletteSearchStatus = null;
+
+// Метаданные widget.json для поиска по описанию/назначению/подсказкам/display.
+// Дерево от сервера несёт только id и name, поэтому недостающие поля читаем
+// из /panel-editor/widgets/<папка>/widget.json (путь берём из самого дерева).
+const paletteWidgetMeta = new Map();      // id → поля widget.json
+const paletteWidgetPaths = new Map();     // id → фактическая папка в Standards/widgets
+const paletteMetaLoaded = new Set();
+const paletteMetaLoading = new Set();
+const paletteMetaQueue = [];
+let paletteMetaActive = 0;
+let paletteSearchRefreshTimer = 0;
+const PALETTE_META_CONCURRENCY = 8;
+
 function loadStandardWidgets() {
   fetch(STANDARD_URL, { cache: "no-store" })
     .then((response) => (response.ok ? response.json() : null))
@@ -640,6 +662,8 @@ function paletteNode(node) {
       if (item && typeof item === "object") {
         const id = item.id;
         if (typeof id !== "string" || !id) return null;
+        if (typeof item.path === "string" && item.path) paletteWidgetPaths.set(id, item.path);
+        rememberPaletteMeta(id, item);
         // Новый виджет, папку которого пользователь сам положил в каталог:
         // делаем минимальный описатель из живого widget.json, чтобы он был
         // виден и добавлялся без правки state.js.
@@ -714,9 +738,10 @@ function paletteItem(type, onAdd) {
 }
 
 // Один узел дерева: шапка-«папка» с треугольником и счётчиком, внутри —
-// вложенные подразделы и/или сами виджеты.
-function paletteNodeElement(node, depth, onAdd) {
-  const open = expandedGroups.has(node.key);
+// вложенные подразделы и/или сами виджеты. Во время поиска (searching) ветка
+// раскрыта автоматически, а счётчик показывает число найденных виджетов.
+function paletteNodeElement(node, depth, onAdd, searching) {
+  const open = searching ? !searchCollapsedGroups.has(node.key) : expandedGroups.has(node.key);
   const section = document.createElement("section");
   section.className = "palette-group" + (depth > 0 ? " palette-subgroup" : "") + (open ? " open" : "");
   section.dataset.group = node.key;
@@ -729,20 +754,26 @@ function paletteNodeElement(node, depth, onAdd) {
   head.title = node.hint || node.title;
   head.innerHTML = '<span class="group-tw">' + (open ? "\u25BE" : "\u25B8") + '</span>' +
     '<span class="group-name">' + escapeHtml(node.title) + '</span>' +
-    '<span class="group-count" title="Виджетов в разделе">' + node.count + '</span>';
+    '<span class="group-count" title="' + escapeHtml(tr(searching ? "Найдено в разделе" : "Виджетов в разделе")) + '">' + node.count + '</span>';
   head.addEventListener("click", () => {
     const isOpen = section.classList.toggle("open");
     head.setAttribute("aria-expanded", String(isOpen));
     const tw = head.querySelector(".group-tw");
     if (tw) tw.textContent = isOpen ? "\u25BE" : "\u25B8";
-    if (isOpen) expandedGroups.add(node.key);
-    else expandedGroups.delete(node.key);
+    if (searching) {
+      if (isOpen) searchCollapsedGroups.delete(node.key);
+      else searchCollapsedGroups.add(node.key);
+    } else if (isOpen) {
+      expandedGroups.add(node.key);
+    } else {
+      expandedGroups.delete(node.key);
+    }
   });
   section.appendChild(head);
 
   const list = document.createElement("div");
   list.className = "group-list";
-  node.children.forEach((child) => list.appendChild(paletteNodeElement(child, depth + 1, onAdd)));
+  node.children.forEach((child) => list.appendChild(paletteNodeElement(child, depth + 1, onAdd, searching)));
   node.widgets.forEach((type) => list.appendChild(paletteItem(type, onAdd)));
   section.appendChild(list);
   return section;
@@ -755,20 +786,318 @@ function paletteMessage(text) {
   return note;
 }
 
+// ── Поиск виджетов в палитре ──────────────────────────────────────────
+// Поле ввода и #palette — разные узлы: при вводе перерисовывается только
+// дерево, поэтому фокус и курсор в поле поиска не теряются.
+
+function tr(text) {
+  const source = String(text == null ? "" : text);
+  try {
+    const i18n = window.SiaI18n;
+    if (i18n && typeof i18n.t === "function") return i18n.t(source);
+  } catch (_) { /* без словаря показываем исходную строку */ }
+  return source;
+}
+
+// Регистр, ё/е и разделители не должны мешать поиску по id и названиям.
+function normalizePaletteSearch(value) {
+  let text = String(value == null ? "" : value);
+  try { text = text.normalize("NFKD").replace(/[\u0300-\u036f]/g, ""); } catch (_) { /* старый движок */ }
+  return text
+    .toLowerCase()
+    .replace(/ё/g, "е")
+    .replace(/[_\-./\\]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function paletteQueryTokens() {
+  const normalized = normalizePaletteSearch(paletteQuery);
+  return normalized ? normalized.split(" ") : [];
+}
+
+function rememberPaletteMeta(id, item) {
+  if (!item || typeof item !== "object") return;
+  const keys = ["name", "purpose", "how", "hint", "description", "keywords", "display", "category", "group"];
+  const next = Object.assign({}, paletteWidgetMeta.get(id) || {});
+  let hasDescriptive = false;
+  keys.forEach((key) => {
+    if (item[key] == null || item[key] === "") return;
+    next[key] = item[key];
+    if (key !== "name") hasDescriptive = true;
+  });
+  if (Object.keys(next).length) paletteWidgetMeta.set(id, next);
+  // Обогащённое дерево (если сервер уже отдаёт описания) не требует догрузки.
+  if (hasDescriptive) paletteMetaLoaded.add(id);
+}
+
+function collectPaletteMetaValues(value, into) {
+  if (value == null) return;
+  if (Array.isArray(value)) {
+    value.forEach((item) => collectPaletteMetaValues(item, into));
+  } else if (typeof value === "object") {
+    Object.keys(value).forEach((key) => collectPaletteMetaValues(value[key], into));
+  } else {
+    into.push(String(value));
+  }
+}
+
+const PALETTE_META_SEARCH_KEYS = [
+  "purpose", "how", "hint", "description", "keywords", "display",
+  "category", "group", "title", "tags", "aliases", "i18n", "locales", "names", "translations"
+];
+
+function paletteWidgetSearchText(type, ancestors) {
+  const def = WIDGET_TYPES[type] || {};
+  const meta = paletteWidgetMeta.get(type) || {};
+  const parts = [type, def.dir || "", paletteWidgetPaths.get(type) || ""];
+  if (def.name) {
+    parts.push(def.name);
+    parts.push(tr(def.name)); // название на текущем языке (если словарь его переводит)
+  }
+  if (meta.name) {
+    parts.push(meta.name);
+    parts.push(tr(meta.name));
+  }
+  PALETTE_META_SEARCH_KEYS.forEach((key) => {
+    if (meta[key] != null) collectPaletteMetaValues(meta[key], parts);
+  });
+  ancestors.forEach((node) => {
+    parts.push(node.title, node.hint, node.key);
+    parts.push(tr(node.title), tr(node.hint));
+  });
+  return normalizePaletteSearch(parts.join(" "));
+}
+
+function paletteWidgetMatches(type, tokens, ancestors) {
+  const haystack = paletteWidgetSearchText(type, ancestors);
+  for (let i = 0; i < tokens.length; i += 1) {
+    if (haystack.indexOf(tokens[i]) < 0) return false;
+  }
+  return true;
+}
+
+function filterPaletteNode(node, tokens, ancestors) {
+  const pathNodes = ancestors.concat(node);
+  const widgets = node.widgets.filter((type) => paletteWidgetMatches(type, tokens, pathNodes));
+  const children = [];
+  let count = widgets.length;
+  node.children.forEach((child) => {
+    const filtered = filterPaletteNode(child, tokens, pathNodes);
+    if (filtered) {
+      children.push(filtered);
+      count += filtered.count;
+    }
+  });
+  if (!count) return null;
+  return { title: node.title, hint: node.hint, key: node.key, widgets, children, count };
+}
+
+function filteredPaletteRoots(roots, tokens) {
+  return roots.map((node) => filterPaletteNode(node, tokens, [])).filter(Boolean);
+}
+
+function collectPaletteWidgetIds(nodes, into) {
+  nodes.forEach((node) => {
+    node.widgets.forEach((type) => into.push(type));
+    collectPaletteWidgetIds(node.children, into);
+  });
+}
+
+function paletteMetaPending() {
+  return paletteMetaLoading.size > 0;
+}
+
+function schedulePaletteSearchRefresh() {
+  if (!paletteQueryTokens().length || paletteSearchRefreshTimer) return;
+  paletteSearchRefreshTimer = setTimeout(() => {
+    paletteSearchRefreshTimer = 0;
+    if (paletteQueryTokens().length) renderPalette(paletteAddHandler);
+  }, 30);
+}
+
+function pumpPaletteMetaQueue() {
+  while (paletteMetaActive < PALETTE_META_CONCURRENCY && paletteMetaQueue.length) {
+    const id = paletteMetaQueue.shift();
+    paletteMetaActive += 1;
+    const path = paletteWidgetPaths.get(id) || id;
+    const url = "/panel-editor/widgets/" + String(path).split("/").map(encodeURIComponent).join("/") + "/widget.json";
+    fetch(url, { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        const prev = paletteWidgetMeta.get(id) || {};
+        if (data && typeof data === "object" && !Array.isArray(data)) {
+          paletteWidgetMeta.set(id, Object.assign({}, data, prev));
+        } else if (!paletteWidgetMeta.has(id)) {
+          paletteWidgetMeta.set(id, {});
+        }
+      })
+      .catch(() => { if (!paletteWidgetMeta.has(id)) paletteWidgetMeta.set(id, {}); })
+      .then(() => {
+        paletteMetaLoaded.add(id);
+        paletteMetaLoading.delete(id);
+        paletteMetaActive -= 1;
+        schedulePaletteSearchRefresh();
+        pumpPaletteMetaQueue();
+      });
+  }
+}
+
+function ensurePaletteMetadata(roots) {
+  const ids = [];
+  collectPaletteWidgetIds(roots, ids);
+  let queued = false;
+  ids.forEach((id) => {
+    if (paletteMetaLoaded.has(id) || paletteMetaLoading.has(id)) return;
+    paletteMetaLoading.add(id);
+    paletteMetaQueue.push(id);
+    queued = true;
+  });
+  if (queued) pumpPaletteMetaQueue();
+}
+
+function updatePaletteSearchClear() {
+  if (paletteSearchClear) paletteSearchClear.hidden = !(paletteSearchInput && paletteSearchInput.value.length > 0);
+}
+
+export function focusPaletteSearch(select) {
+  if (!paletteSearchInput) return false;
+  try { paletteSearchInput.focus({ preventScroll: true }); } catch (_) { paletteSearchInput.focus(); }
+  if (select && typeof paletteSearchInput.select === "function") paletteSearchInput.select();
+  return true;
+}
+
+function clearPaletteSearch(focusInput) {
+  const had = (paletteSearchInput && paletteSearchInput.value.length > 0) || paletteQuery.length > 0;
+  if (paletteSearchInput) paletteSearchInput.value = "";
+  paletteQuery = "";
+  searchCollapsedGroups.clear();
+  updatePaletteSearchClear();
+  if (had) renderPalette(paletteAddHandler);
+  if (paletteEl) paletteEl.scrollTop = 0;
+  if (focusInput) focusPaletteSearch(true);
+}
+
+function onPaletteSearchInput() {
+  const next = paletteSearchInput.value || "";
+  if (next === paletteQuery) { updatePaletteSearchClear(); return; }
+  paletteQuery = next;
+  searchCollapsedGroups.clear();
+  updatePaletteSearchClear();
+  if (paletteEl) paletteEl.scrollTop = 0;
+  renderPalette(paletteAddHandler);
+}
+
+function initPaletteSearch() {
+  paletteSearchInput = document.getElementById("palette-search");
+  paletteSearchButton = document.getElementById("palette-search-btn");
+  paletteSearchClear = document.getElementById("palette-search-clear");
+  paletteSearchStatus = document.getElementById("palette-search-status");
+  if (!paletteSearchInput) return;
+
+  paletteSearchInput.addEventListener("input", onPaletteSearchInput);
+  paletteSearchInput.addEventListener("keydown", (event) => {
+    // Глобальные горячие клавиши (Delete, Ctrl+Z/C, Ctrl+S, пробел-панорама,
+    // Escape настроек) не должны срабатывать при наборе в поле поиска.
+    event.stopPropagation();
+    if (event.key === "Escape" && paletteSearchInput.value.length > 0) {
+      event.preventDefault();
+      clearPaletteSearch(true);
+    }
+  });
+  paletteSearchInput.addEventListener("keyup", (event) => event.stopPropagation());
+
+  if (paletteSearchButton) {
+    paletteSearchButton.addEventListener("click", () => {
+      focusPaletteSearch(false);
+      const end = paletteSearchInput.value.length;
+      try { paletteSearchInput.setSelectionRange(end, end); } catch (_) {}
+    });
+  }
+  if (paletteSearchClear) paletteSearchClear.addEventListener("click", () => clearPaletteSearch(true));
+
+  // Ctrl+F / Cmd+F в фазе захвата: поле поиска виджетов получает приоритет над
+  // любыми прежними глобальными обработчиками; в русской раскладке ловим code.
+  window.addEventListener("keydown", (event) => {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+    const key = String(event.key || "").toLowerCase();
+    if (key !== "f" && event.code !== "KeyF") return;
+    event.preventDefault();
+    event.stopPropagation();
+    focusPaletteSearch(true);
+  }, true);
+
+  updatePaletteSearchClear();
+}
+
 export function renderPalette(onAdd) {
   paletteAddHandler = onAdd || null;
   paletteRendered = true;
+  if (paletteSearchRefreshTimer) { clearTimeout(paletteSearchRefreshTimer); paletteSearchRefreshTimer = 0; }
   paletteEl.innerHTML = "";
+
+  const tokens = paletteQueryTokens();
+  const searching = tokens.length > 0;
+  paletteEl.classList.toggle("is-searching", searching);
+  updatePaletteSearchClear();
+  if (paletteSearchStatus) {
+    paletteSearchStatus.hidden = !searching;
+    paletteSearchStatus.classList.remove("empty");
+    paletteSearchStatus.textContent = "";
+  }
+
   const roots = paletteRoots();
   if (roots === null) {
     paletteEl.appendChild(paletteMessage("Загрузка каталога виджетов…"));
+    if (paletteSearchStatus) paletteSearchStatus.hidden = true;
     return;
   }
   if (!roots.length) {
     paletteEl.appendChild(paletteMessage("Каталог виджетов пуст: в Standards\\widgets нет widget.json."));
+    if (paletteSearchStatus) paletteSearchStatus.hidden = true;
     return;
   }
-  roots.forEach((node) => paletteEl.appendChild(paletteNodeElement(node, 0, onAdd)));
+  ensurePaletteMetadata(roots);
+  if (!searching) {
+    roots.forEach((node) => paletteEl.appendChild(paletteNodeElement(node, 0, onAdd, false)));
+    return;
+  }
+
+  const filtered = filteredPaletteRoots(roots, tokens);
+  const total = roots.reduce((sum, node) => sum + node.count, 0);
+  const found = filtered.reduce((sum, node) => sum + node.count, 0);
+
+  // Пока описания widget.json догружаются, не показываем ложное «не найдено».
+  if (paletteMetaPending()) {
+    if (paletteSearchStatus) paletteSearchStatus.hidden = true;
+    filtered.forEach((node) => paletteEl.appendChild(paletteNodeElement(node, 0, onAdd, true)));
+    if (!found) paletteEl.appendChild(paletteMessage(tr("Загрузка описаний виджетов…")));
+    return;
+  }
+
+  if (paletteSearchStatus) {
+    paletteSearchStatus.hidden = false;
+    paletteSearchStatus.textContent = tr("Найдено: " + found + " из " + total);
+    paletteSearchStatus.classList.toggle("empty", found === 0);
+  }
+  if (!found) {
+    const empty = document.createElement("div");
+    empty.className = "palette-empty-state";
+    const title = document.createElement("div");
+    title.className = "palette-empty-title";
+    title.textContent = tr("Ничего не найдено");
+    const hint = document.createElement("div");
+    hint.textContent = tr("Попробуйте изменить запрос или очистите поиск.");
+    const clear = document.createElement("button");
+    clear.type = "button";
+    clear.className = "palette-empty-clear";
+    clear.textContent = tr("Очистить поиск");
+    clear.addEventListener("click", () => clearPaletteSearch(true));
+    empty.append(title, hint, clear);
+    paletteEl.appendChild(empty);
+    return;
+  }
+  filtered.forEach((node) => paletteEl.appendChild(paletteNodeElement(node, 0, onAdd, true)));
 }
 
 function collectPaletteKeys(nodes, into) {
@@ -779,6 +1108,22 @@ function collectPaletteKeys(nodes, into) {
 }
 
 export function setAllPaletteGroups(open) {
+  const tokens = paletteQueryTokens();
+  if (tokens.length) {
+    // Во время поиска кнопки сворачивают/раскрывают только результаты и не
+    // трогают запомненное состояние обычного дерева (expandedGroups).
+    searchCollapsedGroups.clear();
+    if (!open) {
+      const roots = paletteRoots();
+      if (roots) {
+        const keys = [];
+        collectPaletteKeys(filteredPaletteRoots(roots, tokens), keys);
+        keys.forEach((key) => searchCollapsedGroups.add(key));
+      }
+    }
+    renderPalette(paletteAddHandler);
+    return;
+  }
   expandedGroups.clear();
   if (open) {
     const roots = paletteRoots();

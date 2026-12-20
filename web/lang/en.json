@@ -181,9 +181,23 @@
       "Проверьте подключение к интернету и попробуйте ещё раз.": "Check your internet connection and try again.",
       "Не удалось проверить часть источников. Показаны только доступные варианты.": "Some sources could not be checked. Only the available options are shown.",
       "Скачать с сайта": "Download from website",
-      "Скачать с GitHub": "Download from GitHub"
+      "Скачать с GitHub": "Download from GitHub",
+      "Поиск виджетов…": "Search widgets…",
+      "Поиск виджетов": "Search widgets",
+      "Искать виджеты": "Find widgets",
+      "Искать виджеты (Ctrl+F)": "Find widgets (Ctrl+F)",
+      "Очистить поиск": "Clear search",
+      "Очистить поиск (Esc)": "Clear search (Esc)",
+      "Ничего не найдено": "Nothing found",
+      "Попробуйте изменить запрос или очистите поиск.": "Try a different query or clear the search.",
+      "Найдено в разделе": "Matches in this section",
+      "Загрузка описаний виджетов…": "Loading widget descriptions…"
   },
   "patterns": [
+    {
+      "re": "^Найдено: (\\d+) из (\\d+)$",
+      "repl": "Found: $1 of $2"
+    },
     {
       "re": "^Выбрано: (\\d+)$",
       "repl": "Selected: $1"

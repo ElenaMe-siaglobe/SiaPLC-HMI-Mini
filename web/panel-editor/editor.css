@@ -296,6 +296,61 @@
     .palette-tool:hover { border-color: var(--accent); color: var(--text); }
     .palette-title { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
     .palette-hint { font-size: 10.5px; color: var(--text-2); }
+
+    /* Поиск по палитре: постоянное поле над деревом, цвета — из темы. */
+    .palette-search { flex: 0 0 auto; min-width: 0; }
+    .palette-search-box {
+      display: flex; align-items: center; min-width: 0;
+      border: 1px solid var(--control-border, var(--border-soft));
+      border-radius: 9px;
+      background: var(--input-bg, #091526);
+      transition: border-color .12s ease, box-shadow .12s ease;
+    }
+    .palette-search-box:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-ring, rgba(47, 123, 255, .28));
+    }
+    .palette-search-btn,
+    .palette-search-clear {
+      flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+      padding: 0; border: 0; background: transparent; color: var(--muted); cursor: pointer;
+    }
+    .palette-search-btn { width: 28px; height: 30px; border-radius: 8px 0 0 8px; }
+    .palette-search-btn:hover { color: var(--accent); background: var(--hover, rgba(127, 127, 127, .14)); }
+    .palette-search-btn svg { display: block; width: 15px; height: 15px; pointer-events: none; }
+    .palette-search-input {
+      flex: 1 1 auto; width: 100%; min-width: 0; height: 30px;
+      padding: 0 2px; border: 0; outline: 0; background: transparent;
+      color: var(--text); font: inherit; font-size: 12px; line-height: 1.2;
+    }
+    .palette-search-input::placeholder { color: var(--muted); opacity: .82; }
+    .palette-search-input::-webkit-search-cancel-button,
+    .palette-search-input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+    .palette-search-clear { width: 24px; height: 24px; margin-right: 3px; border-radius: 6px; }
+    .palette-search-clear[hidden] { display: none; }
+    .palette-search-clear:hover { color: var(--text); background: var(--hover, rgba(127, 127, 127, .16)); }
+    .palette-search-clear svg { display: block; width: 12px; height: 12px; pointer-events: none; }
+    .palette-search-btn:focus-visible,
+    .palette-search-clear:focus-visible,
+    .palette-empty-clear:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .palette-search-status {
+      flex: 0 0 auto; padding: 0 2px; margin-top: -2px;
+      color: var(--muted); font-size: 10.5px; line-height: 1.35;
+    }
+    .palette-search-status[hidden] { display: none; }
+    .palette-search-status.empty { color: var(--warn, var(--muted)); }
+    .palette-empty-state {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 7px;
+      padding: 12px 10px; border: 1px dashed var(--border-soft); border-radius: 9px;
+      color: var(--muted); font-size: 11.5px; line-height: 1.45;
+    }
+    .palette-empty-state .palette-empty-title { color: var(--text-2); font-size: 12px; font-weight: 600; }
+    .palette-empty-clear {
+      padding: 4px 10px; border: 1px solid var(--accent); border-radius: 7px;
+      background: var(--accent-soft, transparent); color: var(--text);
+      font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .palette-empty-clear:hover { background: var(--hover, rgba(127, 127, 127, .16)); }
     .palette-bar .palette {
       display: flex; flex-direction: column; flex: 1 1 auto; gap: 6px; min-height: 0;
       overflow-y: auto; overflow-x: hidden; padding: 2px 2px 6px; scrollbar-width: thin;
