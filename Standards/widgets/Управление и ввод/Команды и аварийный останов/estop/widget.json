@@ -1,0 +1,89 @@
+{
+ "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+ "id": "estop",
+ "name": "Аварийный стоп",
+ "category": "Управление и ввод",
+ "group": "Команды и аварийный останов",
+ "purpose": "Большая кнопка аварийного останова: подтверждённая команда останова и снятие критических регистров.",
+ "how": "Первый клик взводит кнопку, второй в течение confirmMs (по умолчанию 4000 мс) — отправляет команды. Каждому ключу из tags уходит action set {key, value: 0}, затем основной action (по умолчанию stop) с payload {key: targetKey, value: 1}. confirm = false отключает подтверждение. В live значение bind подсвечивает кнопку как аварийное состояние.",
+ "hint": "Поставь большую кнопку АВАРИЙНЫЙ СТОП. tags — список ключей, которые нужно снять (0).",
+ "version": "1.1.0",
+ "display": [
+  "control"
+ ],
+ "params": {
+  "title": "⚠ АВАРИЙНЫЙ СТОП",
+  "action": "stop",
+  "targetKey": "",
+  "bind": "",
+  "tags": [],
+  "confirm": true,
+  "confirmMs": 4000,
+  "disabled": false,
+  "hint": ""
+ },
+ "bindings": [
+  {
+   "tag": "bind",
+   "direction": "read",
+   "type": "bool"
+  },
+  {
+   "tag": "tags",
+   "direction": "write",
+   "type": "list"
+  }
+ ],
+ "events": [
+  {
+   "type": "set",
+   "payload": {
+    "key": "string",
+    "value": "number"
+   }
+  },
+  {
+   "type": "stop",
+   "payload": {
+    "key": "string",
+    "value": "number"
+   }
+  }
+ ],
+ "files": [
+  "widget.html",
+  "widget.js",
+  "widget.css"
+ ],
+ "demo": {
+  "title": "⚠ АВАРИЙНЫЙ СТОП",
+  "action": "stop",
+  "targetKey": "",
+  "bind": "",
+  "tags": [],
+  "confirm": true,
+  "confirmMs": 4000,
+  "disabled": false,
+  "hint": "",
+  "type": "estop",
+  "wide": true
+ },
+ "sizes": {
+  "tablet": {
+   "w": 8,
+   "h": 3
+  },
+  "phone": {
+   "w": 6,
+   "h": 3
+  }
+ },
+ "minSize": {
+  "w": 3,
+  "h": 2
+ },
+ "sizesVersion": 2,
+ "phoneRows": 3,
+ "author": "Elena Me · https://vk.ru/siaplc",
+ "company": "SiaGlobe · https://siaplc.ru"
+}

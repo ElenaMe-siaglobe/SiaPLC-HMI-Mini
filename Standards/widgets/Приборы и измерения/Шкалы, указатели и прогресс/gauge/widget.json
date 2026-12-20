@@ -1,0 +1,74 @@
+{
+ "id": "gauge",
+ "name": "Прибор (полоса)",
+ "category": "Приборы и измерения",
+ "group": "Шкалы, указатели и прогресс",
+ "purpose": "Линейный прибор со шкалой, живым числом и порогами.",
+ "how": "Число и полоса заполнения по значению в пределах min…max; warn/alarm меняют цвет; без данных — «—».",
+ "hint": "Поставь прибор со шкалой 0…100 и привяжи источник load.",
+ "files": [
+  "widget.html",
+  "widget.js",
+  "widget.css"
+ ],
+ "version": "1.1.0",
+ "status": "draft",
+ "params": {
+  "title": "Загрузка",
+  "unit": "%",
+  "min": 0,
+  "max": 100,
+  "warnHigh": null,
+  "alarmHigh": null,
+  "decimals": 0,
+  "surface": "card",
+  "accent": "auto"
+ },
+ "bindings": [
+  {
+   "tag": "load",
+   "direction": "read",
+   "type": "number"
+  }
+ ],
+ "events": [],
+ "demo": {
+  "type": "gauge",
+  "title": "Загрузка",
+  "value": 47,
+  "unit": "%",
+  "min": 0,
+  "max": 100,
+  "warnHigh": null,
+  "alarmHigh": null,
+  "decimals": 0,
+  "surface": "card",
+  "accent": "auto",
+  "tag": "load"
+ },
+ "sizes": {
+  "tablet": {
+   "w": 6,
+   "h": 2
+  },
+  "phone": {
+   "w": 2,
+   "h": 2
+  }
+ },
+ "minSize": {
+  "w": 2,
+  "h": 2
+ },
+ "sizesVersion": 2,
+ "phoneRows": 2,
+ "display": [
+  "number",
+  "gauge"
+ ],
+ "uid": "730a35ff546abaff",
+ "standard": "2.0",
+ "author": "Elena Me · https://vk.ru/siaplc",
+ "company": "SiaGlobe · https://siaplc.ru",
+ "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

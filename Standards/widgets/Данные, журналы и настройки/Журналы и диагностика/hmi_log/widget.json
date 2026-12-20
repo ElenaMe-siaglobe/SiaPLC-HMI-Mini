@@ -1,0 +1,73 @@
+{
+ "id": "hmi_log",
+ "name": "Журнал (события)",
+ "category": "Данные, журналы и настройки",
+ "group": "Журналы и диагностика",
+ "purpose": "Журнал событий: время, уровень и сообщение.",
+ "how": "Читает scene.log (новые события первыми) и показывает первые limit записей. В редакторе показывает demo, в live — только реальные события.",
+ "hint": "Покажи последние события автоклава с временем и уровнем.",
+ "version": "1.1.0",
+ "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+ "display": [
+  "text"
+ ],
+ "params": {
+  "title": "Журнал",
+  "note": "последние 6",
+  "limit": 6,
+  "card": true,
+  "background": true
+ },
+ "bindings": [
+  {
+   "tag": "log",
+   "direction": "read",
+   "type": "json"
+  }
+ ],
+ "events": [],
+ "files": [
+  "widget.html",
+  "widget.js",
+  "widget.css"
+ ],
+ "demo": {
+  "type": "hmi_log",
+  "title": "Журнал",
+  "note": "последние 6",
+  "limit": 6,
+  "card": true,
+  "background": true,
+  "entries": [
+   {
+    "time": "18:39:53",
+    "level": "info",
+    "text": "Данные программы берутся из project.ir.json"
+   },
+   {
+    "time": "18:39:53",
+    "level": "info",
+    "text": "Демо-сервер запущен · Автоклав · ESP32-S3-DevKitC-1 N16R8"
+   }
+  ]
+ },
+ "sizes": {
+  "tablet": {
+   "w": 6,
+   "h": 4
+  },
+  "phone": {
+   "w": 6,
+   "h": 5
+  }
+ },
+ "minSize": {
+  "w": 3,
+  "h": 2
+ },
+ "sizesVersion": 2,
+ "phoneRows": 5,
+ "status": "draft",
+ "author": "Elena Me · https://vk.ru/siaplc",
+ "company": "SiaGlobe · https://siaplc.ru"
+}

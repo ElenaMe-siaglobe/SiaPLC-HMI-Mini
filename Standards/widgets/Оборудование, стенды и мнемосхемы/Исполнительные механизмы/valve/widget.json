@@ -1,0 +1,64 @@
+{
+ "id": "valve",
+ "name": "Клапан",
+ "category": "Оборудование, стенды и мнемосхемы",
+ "group": "Исполнительные механизмы",
+ "purpose": "Мнемоника клапана: открыт — зелёный с потоком, закрыт — красный; состояние только из реальных данных.",
+ "how": "Состояние берётся из bind → scene.values[bind] (bool: открыт/закрыт; число: положение min…max); если bind пуст — из active/running/on/value. При заданном bind отсутствие ключа в живых данных даёт «НЕТ ДАННЫХ» (не красный «ЗАКРЫТ»). Поток в трубе и зелёная подсветка включаются только при открытом клапане. Числовое положение показывает подпись «ЗАКРЫТ / ЧАСТИЧНО / ОТКРЫТ», значение с unit/decimals и поворачивает маховик.",
+ "hint": "Поставь клапан V1 и укажи bind на состояние (по умолчанию valve: bool или положение 0…100).",
+ "version": "1.1.0",
+ "status": "draft",
+ "files": [
+  "widget.html",
+  "widget.js",
+  "widget.css"
+ ],
+ "params": {
+  "title": "Клапан V1",
+  "bind": "valve",
+  "unit": "%",
+  "decimals": 0,
+  "min": 0,
+  "max": 100
+ },
+ "bindings": [
+  {
+   "tag": "valve",
+   "direction": "read",
+   "type": "bool"
+  }
+ ],
+ "events": [],
+ "demo": {
+  "type": "valve",
+  "title": "Клапан V1",
+  "bind": "valve",
+  "unit": "%",
+  "decimals": 0,
+  "min": 0,
+  "max": 100
+ },
+ "display": [
+  "indicator",
+  "text"
+ ],
+ "sizes": {
+  "tablet": {
+   "w": 4,
+   "h": 2
+  },
+  "phone": {
+   "w": 3,
+   "h": 2
+  }
+ },
+ "minSize": {
+  "w": 2,
+  "h": 2
+ },
+ "sizesVersion": 2,
+ "phoneRows": 2,
+ "author": "Elena Me · https://vk.ru/siaplc",
+ "company": "SiaGlobe · https://siaplc.ru",
+ "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru"
+}

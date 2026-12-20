@@ -1,0 +1,94 @@
+{
+ "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+ "id": "target_value",
+ "name": "Цель (значение)",
+ "category": "Управление и ввод",
+ "group": "Уставки, регуляторы и числовой ввод",
+ "purpose": "Компактная плашка уставки: подпись, число и единица; пороги предупреждения и аварии.",
+ "how": "Читает живое значение из bind (targetKey || bind), показывает его с decimals и unit, подсвечивает по warnHigh/alarmHigh. accent = auto берёт цвет из порогов, иначе — CSS-цвет. editable = true: клик открывает ввод, Enter/blur отправляет action setNumber с payload {key, value} в пределах min…max. card/surface/background управляют оформлением.",
+ "hint": "Покажи цель компактной плашкой: bind — имя переменной (например setpoint), warnHigh/alarmHigh — пороги.",
+ "version": "1.1.0",
+ "display": [
+  "number",
+  "text"
+ ],
+ "params": {
+  "label": "Цель",
+  "value": 22,
+  "unit": "°C",
+  "decimals": 0,
+  "card": true,
+  "background": true,
+  "title": "Цель (значение)",
+  "min": 0,
+  "max": 100,
+  "warnHigh": null,
+  "alarmHigh": null,
+  "surface": "card",
+  "accent": "auto",
+  "bind": "setpoint",
+  "targetKey": "",
+  "editable": false,
+  "action": "setNumber"
+ },
+ "bindings": [
+  {
+   "tag": "setpoint",
+   "direction": "read",
+   "type": "number"
+  },
+  {
+   "tag": "targetKey",
+   "direction": "write",
+   "type": "number"
+  }
+ ],
+ "events": [
+  {
+   "type": "setNumber",
+   "payload": {
+    "key": "string",
+    "value": "number"
+   }
+  }
+ ],
+ "files": [
+  "widget.html",
+  "widget.js",
+  "widget.css"
+ ],
+ "demo": {
+  "type": "target_value",
+  "label": "Цель",
+  "value": 22,
+  "unit": "°C",
+  "decimals": 0,
+  "card": true,
+  "background": true,
+  "warnHigh": null,
+  "alarmHigh": null,
+  "bind": "setpoint",
+  "editable": false
+ },
+ "uid": "4884062acee46a2e",
+ "standard": "1.0",
+ "status": "draft",
+ "sizes": {
+  "tablet": {
+   "w": 4,
+   "h": 2
+  },
+  "phone": {
+   "w": 2,
+   "h": 2
+  }
+ },
+ "sizesVersion": 2,
+ "minSize": {
+  "w": 2,
+  "h": 2
+ },
+ "phoneRows": 3,
+ "author": "Elena Me · https://vk.ru/siaplc",
+ "company": "SiaGlobe · https://siaplc.ru"
+}

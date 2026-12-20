@@ -1,0 +1,123 @@
+{
+  "_comment": "SiaPLC-HMI-Mini · демо-набор для канонического preview.png 360×200. set — значения пакета sia-scene:values, viewport — логический размер iframe в CSS px (по умолчанию sizes.tablet × 43), clicks — нажатия после прихода значений (только для демо-состояния).",
+  "items": {
+    "car_shift": { "set": { "value": 4200, "rpm": 4200, "driveMode": "D" } },
+    "car_signals": { "set": { "leftSignal": true, "rightSignal": false } },
+    "car_warns": { "set": { "warnAbs": false, "warnOil": true, "warnBat": true, "warnTemp": false, "warnDoor": false, "warnEsp": false } },
+    "car_media": { "set": { "track": "Ночная поездка", "artist": "Тест-радио", "play": true, "volume": 64 } },
+    "car_bigspd": { "set": { "value": 72, "speed": 72 } },
+    "car_gear": { "set": { "value": "D", "gear": "D" } },
+    "car_rpm": { "set": { "value": 3200, "rpm": 3200 } },
+    "car_sensor": { "set": { "fuel": 68, "coolant": 87, "battery": 13.8 } },
+    "car_speed": { "set": { "value": 86, "speed": 86 } },
+    "program_progress": { "set": { "progress": 62, "programLabel": "P3 · Стандарт 121/40", "value": 62 } },
+    "progress": { "set": { "hint": "нагрев камеры" } },
+    "clock": { "set": { "time": "09:41:36" } },
+    "segclock": { "set": { "time": "09:41:36", "blink": false } },
+    "segclock_full": { "set": { "time": "09:41:36", "date": "20.12.2026", "weekday": "ВС", "unix": 1797733296, "tz": "UTC+10", "offset": "+10:00", "blink": false } },
+    "stage_timeline": { "set": { "current": "2", "stage": "Нагрев" } },
+    "step_timeline": { "set": { "active": "Нагрев" }, "viewport": [430, 86] },
+    "hmi_log": {
+      "viewport": [344, 258],
+      "set": {
+        "log": [
+          { "time": "09:41:12", "level": "info", "text": "Программа P3 запущена" },
+          { "time": "09:41:18", "level": "info", "text": "Нагрев камеры · уставка 121 °C" },
+          { "time": "09:41:36", "level": "warn", "text": "Температура 118,4 °C · ожидание" },
+          { "time": "09:41:40", "level": "ok", "text": "Датчики в норме" }
+        ]
+      },
+      "sceneLogFrom": "log"
+    },
+    "hmi_wifi": { "set": { "wifiStatus": "STA", "staConnected": true, "apActive": false, "wifiSsid": "MyHomeWiFi", "ip": "192.0.2.10", "rssi": -58, "wifiText": "STA · MyHomeWiFi · 192.0.2.10", "wifiFallbackMs": 30000 }, "viewport": [258, 258] },
+    "wifi_setup": { "set": { "wifiConfigured": true, "wifiSsid": "MyHomeWiFi", "wifiSetupHint": "Сохранено · сеть доступна" }, "viewport": [258, 258], "clicks": ["#reveal"] },
+    "hmi_list": {
+      "viewport": [344, 258],
+      "set": {
+        "presets": [
+          { "id": "p1", "no": 1, "name": "Стандарт 121/20", "steps": [{ "type": "purge", "targetC": 100, "seconds": 30 }, { "type": "heat", "targetC": 121 }, { "type": "hold", "seconds": 1200 }] },
+          { "id": "p3", "no": 3, "name": "Стандарт 121/40", "active": true, "steps": [{ "type": "purge", "targetC": 100, "seconds": 30 }, { "type": "heat", "targetC": 121 }, { "type": "hold", "seconds": 2400 }] },
+          { "id": "p4", "no": 4, "name": "Быстрый 134/4", "steps": [{ "type": "heat", "targetC": 134 }, { "type": "hold", "seconds": 240 }] }
+        ]
+      }
+    },
+    "hmi_form": {
+      "set": {
+        "ui": {
+          "caseId": "autoclave-demo",
+          "settings": {
+            "title": "Настройки процесса",
+            "hint": "Регулирование",
+            "groups": [
+              {
+                "title": "Регулирование",
+                "fields": [
+                  { "id": "filter.alpha", "label": "Фильтр α", "unit": "", "value": 0.25, "type": "number", "min": 0.01, "max": 1, "step": 0.01 },
+                  { "id": "hysteresis.lowerOffsetC", "label": "Гистерезис: нижний", "unit": "°C", "value": 1, "type": "number", "min": 0, "max": 50, "step": 0.5 },
+                  { "id": "hysteresis.upperOffsetC", "label": "Гистерезис: верхний", "unit": "°C", "value": 1, "type": "number", "min": 0, "max": 50, "step": 0.5 }
+                ]
+              }
+            ]
+          }
+        },
+        "settings": {
+          "filter.alpha": 0.25,
+          "hysteresis.lowerOffsetC": 1,
+          "hysteresis.upperOffsetC": 1
+        },
+        "bench": { "enabled": false, "sensors": [] }
+      }
+    },
+    "form": { "set": { "settings": { "filter.alpha": 0.25, "hysteresis.lowerOffsetC": 1, "hysteresis.upperOffsetC": 1, "purge.targetC": 100, "purge.holdSeconds": 30, "safety.maxTemperatureC": 140 } } },
+    "list": { "copy": { "presets": "rows" }, "viewport": [430, 258] },
+    "alarm": { "set": { "bind": "alarm", "alarm": true } },
+    "siren": { "set": { "bind": "siren", "siren": true }, "viewport": [172, 86] },
+    "gen_ledrow": { "set": { "bind": "leds", "leds": 173 } },
+    "lamp": { "set": { "bind": "motorLamp", "motorLamp": true }, "viewport": [172, 129] },
+    "lamps": { "set": { "bind": "lampsMask", "lampsMask": 13, "labels": "ПУСК|НАГРЕВ|ОХЛАЖД|ГОТОВ" }, "viewport": [258, 129] },
+    "lamps_row": { "set": { "bind": "traffic", "traffic": 4, "labels": "СТОП|ЖДИ|ХОД" } },
+    "status": { "set": { "bind": "stageStatus", "stageStatus": "Работа", "tone": "ok" } },
+    "status_lamp": { "set": { "on": true } },
+    "status_line": { "set": { "bind": "stageText", "bindTone": "stageTone", "text": "{stageText}", "stageText": "Нагрев: 78 %", "stageTone": "warn" } },
+    "gen_matrix": { "set": { "bind": "matrixText", "matrixText": "SIA", "value": "SIA", "scroll": false } },
+    "gen_seg7": { "set": { "bind": "counterValue", "counterValue": 1234, "value": 1234 } },
+    "lcd16": { "set": { "bind": "lcdText", "lcdText": "АВТОКЛАВ ГОТОВ|T=121.0 t=20:00", "bind2": "", "text": "" } },
+    "segdigits": { "set": { "bind": "counterValue", "counterValue": 157, "value": 157, "title": "ДЕТАЛИ", "unit": "шт" } },
+    "widget.logic.and": { "set": { "in1": true, "in2": true }, "viewport": [344, 172] },
+    "heater": { "set": { "heater": true } },
+    "motor": { "set": { "motor": true }, "viewport": [215, 86] },
+    "pump": { "set": { "pump": true } },
+    "valve": { "set": { "valve": 65 }, "viewport": [215, 86] },
+    "gen_hud": { "viewport": [258, 129] },
+    "web_header": { "set": { "connected": true, "title": "Автоклав", "status": "Нагрев · 78 %", "sim": false, "alarm": false }, "viewport": [258, 86] },
+    "divider": { "set": { "color": "#3b82f6", "thickness": 3 } },
+    "pressure_arc": { "viewport": [344, 258] },
+    "pressure_vacuum": { "viewport": [215, 129] },
+    "peak_meter": { "set": { "value": 74 }, "viewport": [258, 129] },
+    "thermometer": { "set": { "value": 24.6 }, "viewport": [215, 129] },
+    "text_card": { "viewport": [172, 129] },
+    "nav_button": { "set": { "label": "Настройки", "targetPage": "settings", "icon": "gear" } },
+    "switch": { "set": { "value": true, "heater": true }, "viewport": [215, 86] },
+    "progress_bar": { "set": { "value": 64, "hint": "выполнение программы" } },
+    "segclock_small": { "viewport": [344, 86] },
+    "settings_menu": { "viewport": [258, 215] },
+    "tab_menu": { "viewport": [430, 86] },
+    "autoclave_settings": { "set": { "wifiSsid": "MyHomeWiFi" }, "viewport": [430, 344] },
+    "bench_panel": { "viewport": [430, 480] },
+    "matrix_probe_settings": { "viewport": [430, 300] },
+    "json_view": { "viewport": [344, 240] },
+    "programs_board": { "viewport": [430, 244] },
+    "hmi_params": { "viewport": [430, 258] },
+    "gen_thermostat": { "set": { "temperature": 24.5, "setpoint": 22 } },
+    "gen_joystick": { "set": { "joy_x": 0.35, "joy_y": -0.45, "x": 0.35, "y": -0.45 } },
+    "gen_knob": { "set": { "setpoint": 62, "value": 62 } },
+    "gen_stepper": { "set": { "setpoint": 36, "value": 36 } },
+    "input": { "set": { "bind": "demoName", "demoName": "Автоклав-1", "placeholder": "Введите имя" } },
+    "number_field": { "set": { "value": 4218 } },
+    "select": { "set": { "mode": "Ручной", "value": "Ручной" } },
+    "slider": { "set": { "setpoint": 55, "value": 55 } },
+    "target_value": { "set": { "setpoint": 50, "value": 50 } },
+    "matrix_64x8": { "set": { "text": "09:41:36" } },
+    "value_meter": { "set": { "value": 63 } }
+  }
+}

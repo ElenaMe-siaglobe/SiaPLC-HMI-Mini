@@ -1,7 +1,7 @@
 {
   "title": "Индикация и сигнализация",
-  "hint": "Лампы, состояния, тревоги, табло и матрицы",
-  "order": 30,
+  "hint": "Лампы, статусы, аварии, табло и матрицы",
+  "order": 40,
   "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
   "author": "Elena Me · https://vk.ru/siaplc",
   "company": "SiaGlobe · https://siaplc.ru"

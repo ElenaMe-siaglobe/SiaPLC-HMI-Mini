@@ -1,7 +1,7 @@
 {
   "title": "Приборы и измерения",
-  "hint": "Манометры, температура, шкалы, графики и значения",
-  "order": 10,
+  "hint": "Измерения, шкалы, прогресс, значения и графики",
+  "order": 30,
   "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
   "author": "Elena Me · https://vk.ru/siaplc",
   "company": "SiaGlobe · https://siaplc.ru"

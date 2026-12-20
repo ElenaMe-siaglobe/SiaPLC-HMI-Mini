@@ -1,0 +1,66 @@
+{
+ "id": "car_gear",
+ "name": "Передача P R N D",
+ "category": "Специализированные панели и эксперименты",
+ "group": "Автомобильная панель — Щиток приборов",
+ "purpose": "Индикатор выбранной передачи P R N D.",
+ "how": "Подсвечивается одна буква по фактическому значению gear (или params.bind) из scene.values. Поддерживаются строки P/R/N/D и их словесные/числовые обозначения. До первых данных ни одна буква не активна.",
+ "hint": "Покажи индикатор передачи P R N D.",
+ "version": "1.1.0",
+ "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+ "display": [
+  "text"
+ ],
+ "params": {
+  "value": "",
+  "bind": "gear",
+  "labels": [
+   "P",
+   "R",
+   "N",
+   "D"
+  ]
+ },
+ "bindings": [
+  {
+   "tag": "gear",
+   "direction": "read",
+   "type": "text"
+  }
+ ],
+ "events": [],
+ "files": [
+  "widget.html",
+  "widget.js",
+  "widget.css"
+ ],
+ "demo": {
+  "value": "",
+  "bind": "gear",
+  "labels": [
+   "P",
+   "R",
+   "N",
+   "D"
+  ]
+ },
+ "sizes": {
+  "tablet": {
+   "w": 4,
+   "h": 2
+  },
+  "phone": {
+   "w": 4,
+   "h": 2
+  }
+ },
+ "minSize": {
+  "w": 2,
+  "h": 1
+ },
+ "sizesVersion": 2,
+ "phoneRows": 2,
+ "standard": "2.0",
+ "author": "Elena Me · https://vk.ru/siaplc",
+ "company": "SiaGlobe · https://siaplc.ru"
+}

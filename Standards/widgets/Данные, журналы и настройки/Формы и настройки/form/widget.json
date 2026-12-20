@@ -1,0 +1,203 @@
+{
+ "id": "form",
+ "name": "Форма",
+ "category": "Данные, журналы и настройки",
+ "group": "Формы и настройки",
+ "purpose": "Универсальная форма редактирования: поля разных типов, значения из scene.settings/values и настраиваемое действие сохранения.",
+ "how": "Поля задаются name/label/type/value/min/max/step/options. В live значения читаются из scene по source (по умолчанию settings), submit.action отправляет type:action с payload {values, ...поля}; по умолчанию settings.save. Кнопка отмены только возвращает поля к последним данным.",
+ "hint": "Сделай форму редактирования с полями разных типов и кнопкой Сохранить.",
+ "version": "1.1.0",
+ "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+ "display": [
+  "text",
+  "form"
+ ],
+ "params": {
+  "title": "Форма",
+  "note": "",
+  "source": "settings",
+  "fields": [
+   {
+    "name": "filter.alpha",
+    "label": "Фильтр α",
+    "type": "number",
+    "value": "0.25",
+    "min": 0.01,
+    "max": 1,
+    "step": 0.01
+   },
+   {
+    "name": "hysteresis.lowerOffsetC",
+    "label": "Гистерезис: нижний, °C",
+    "type": "number",
+    "value": "1",
+    "half": true,
+    "min": 0,
+    "max": 50,
+    "step": 0.5
+   },
+   {
+    "name": "hysteresis.upperOffsetC",
+    "label": "Гистерезис: верхний, °C",
+    "type": "number",
+    "value": "1",
+    "half": true,
+    "min": 0,
+    "max": 50,
+    "step": 0.5
+   },
+   {
+    "name": "purge.targetC",
+    "label": "Продувка до, °C",
+    "type": "number",
+    "value": "100",
+    "half": true,
+    "min": 0,
+    "max": 140,
+    "step": 1
+   },
+   {
+    "name": "purge.holdSeconds",
+    "label": "Выдержка продувки, с",
+    "type": "number",
+    "value": "30",
+    "half": true,
+    "min": 0,
+    "max": 3600,
+    "step": 1
+   },
+   {
+    "name": "safety.maxTemperatureC",
+    "label": "Максимум температуры, °C",
+    "type": "number",
+    "value": "140",
+    "min": 0,
+    "max": 200,
+    "step": 1
+   }
+  ],
+  "submit": {
+   "label": "Сохранить",
+   "action": "settings.save",
+   "cancel": {
+    "label": "Отмена"
+   }
+  },
+  "card": true,
+  "background": true
+ },
+ "bindings": [
+  {
+   "tag": "settings",
+   "direction": "readwrite",
+   "type": "json"
+  }
+ ],
+ "events": [
+  {
+   "type": "settings.save",
+   "payload": {
+    "values": "object"
+   }
+  }
+ ],
+ "files": [
+  "widget.html",
+  "widget.js",
+  "widget.css"
+ ],
+ "demo": {
+  "type": "form",
+  "title": "Форма",
+  "note": "демо",
+  "source": "settings",
+  "fields": [
+   {
+    "name": "filter.alpha",
+    "label": "Фильтр α",
+    "type": "number",
+    "value": "0.25",
+    "min": 0.01,
+    "max": 1,
+    "step": 0.01
+   },
+   {
+    "name": "hysteresis.lowerOffsetC",
+    "label": "Гистерезис: нижний, °C",
+    "type": "number",
+    "value": "1",
+    "half": true,
+    "min": 0,
+    "max": 50,
+    "step": 0.5
+   },
+   {
+    "name": "hysteresis.upperOffsetC",
+    "label": "Гистерезис: верхний, °C",
+    "type": "number",
+    "value": "1",
+    "half": true,
+    "min": 0,
+    "max": 50,
+    "step": 0.5
+   },
+   {
+    "name": "purge.targetC",
+    "label": "Продувка до, °C",
+    "type": "number",
+    "value": "100",
+    "half": true,
+    "min": 0,
+    "max": 140,
+    "step": 1
+   },
+   {
+    "name": "purge.holdSeconds",
+    "label": "Выдержка продувки, с",
+    "type": "number",
+    "value": "30",
+    "half": true,
+    "min": 0,
+    "max": 3600,
+    "step": 1
+   },
+   {
+    "name": "safety.maxTemperatureC",
+    "label": "Максимум температуры, °C",
+    "type": "number",
+    "value": "140",
+    "min": 0,
+    "max": 200,
+    "step": 1
+   }
+  ],
+  "submit": {
+   "label": "Сохранить",
+   "action": "settings.save",
+   "cancel": {
+    "label": "Отмена"
+   }
+  },
+  "card": true,
+  "background": true
+ },
+ "sizes": {
+  "tablet": {
+   "w": 7,
+   "h": 6
+  },
+  "phone": {
+   "w": 6,
+   "h": 6
+  }
+ },
+ "minSize": {
+  "w": 3,
+  "h": 3
+ },
+ "sizesVersion": 2,
+ "phoneRows": 6,
+ "status": "draft",
+ "author": "Elena Me · https://vk.ru/siaplc",
+ "company": "SiaGlobe · https://siaplc.ru"
+}

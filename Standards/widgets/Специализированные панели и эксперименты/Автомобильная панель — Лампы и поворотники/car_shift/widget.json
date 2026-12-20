@@ -1,0 +1,75 @@
+{
+ "id": "car_shift",
+ "name": "Лампы переключения",
+ "category": "Специализированные панели и эксперименты",
+ "group": "Автомобильная панель — Лампы и поворотники",
+ "purpose": "Полоса ламп переключения передач по оборотам и режиму движения.",
+ "how": "Число включённых ламп вычисляется детерминированно из rpm (или params.bind) в scene.values в диапазоне rpmStart…rpmEnd. Режим driveMode (или params.modeBind) из scene.values может погасить полосу, если входит в quietModes; остальные режимы разрешают индикацию. Последние redLamps ламп — красные.",
+ "hint": "Покажи лампы переключения по оборотам двигателя.",
+ "version": "1.1.0",
+ "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+ "display": [
+  "indicator"
+ ],
+ "params": {
+  "value": 0,
+  "bind": "rpm",
+  "mode": "",
+  "modeBind": "driveMode",
+  "lamps": 8,
+  "redLamps": 2,
+  "rpmStart": 2500,
+  "rpmEnd": 7000,
+  "rpmScale": 1,
+  "quietModes": "off,eco,comfort,normal,park,reverse,neutral,p,r,n"
+ },
+ "bindings": [
+  {
+   "tag": "rpm",
+   "direction": "read",
+   "type": "number"
+  },
+  {
+   "tag": "driveMode",
+   "direction": "read",
+   "type": "text"
+  }
+ ],
+ "events": [],
+ "files": [
+  "widget.html",
+  "widget.js",
+  "widget.css"
+ ],
+ "demo": {
+  "value": 0,
+  "bind": "rpm",
+  "mode": "",
+  "modeBind": "driveMode",
+  "lamps": 8,
+  "redLamps": 2,
+  "rpmStart": 2500,
+  "rpmEnd": 7000,
+  "rpmScale": 1,
+  "quietModes": "off,eco,comfort,normal,park,reverse,neutral,p,r,n"
+ },
+ "sizes": {
+  "tablet": {
+   "w": 4,
+   "h": 2
+  },
+  "phone": {
+   "w": 4,
+   "h": 2
+  }
+ },
+ "minSize": {
+  "w": 2,
+  "h": 1
+ },
+ "sizesVersion": 2,
+ "phoneRows": 2,
+ "standard": "2.0",
+ "author": "Elena Me · https://vk.ru/siaplc",
+ "company": "SiaGlobe · https://siaplc.ru"
+}

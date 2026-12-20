@@ -1,21 +1,22 @@
 {
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
-  "id": "pressure_led",
-  "name": "Манометр (цифровой LED)",
-  "category": "Приборы и измерения",
-  "purpose": "Цифровой манометр: 7-сегментные цифры, сегментная шкала, пороги и статус.",
-  "params": {
-    "title": "Давление",
-    "value": 5,
-    "unit": "бар",
-    "min": 0,
-    "max": 10,
-    "lo": 2,
-    "warn": 8,
-    "alarm": 9,
-    "decimals": 1
-  },
-  "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru",
-  "group": "Давление и вакуум"
+ "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+ "id": "pressure_led",
+ "name": "Манометр (цифровой LED)",
+ "category": "Приборы и измерения",
+ "purpose": "Цифровой манометр: 7-сегментные цифры, сегментная шкала, пороги и статус.",
+ "params": {
+  "title": "Давление",
+  "value": 5,
+  "unit": "бар",
+  "min": 0,
+  "max": 10,
+  "lo": 2,
+  "warn": 8,
+  "alarm": 9,
+  "decimals": 1
+ },
+ "author": "Elena Me · https://vk.ru/siaplc",
+ "company": "SiaGlobe · https://siaplc.ru",
+ "group": "Давление и вакуум",
+ "version": "1.0.0"
 }
