@@ -14,9 +14,9 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Description>SiaPLC-HMI-Mini — отдельный редактор панели оператора: panel.json и библиотека виджетов</Description>
     <FileDescription>SiaPLC-HMI-Mini — редактор панели оператора</FileDescription>
-    <Version>0.1.64</Version>
-    <FileVersion>0.1.64</FileVersion>
-    <AssemblyVersion>0.1.64</AssemblyVersion>
+    <Version>0.1.65</Version>
+    <FileVersion>0.1.65</FileVersion>
+    <AssemblyVersion>0.1.65</AssemblyVersion>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

@@ -823,6 +823,53 @@ public partial class MainWindow : ChromeWindow
         Log("проект выбран: " + caseId);
     }
 
+    /// <summary>
+    /// Запрос из FBD «Панель HMI» или от второй копии: переключить проект и
+    /// обязательно показать это окно человеку поверх остальных приложений.
+    /// Раньше здесь менялась только страница, а окно оставалось под FBD —
+    /// казалось, что кнопка зависла.
+    /// </summary>
+    private void ShowCaseFromRequest(string caseId)
+    {
+        SwitchCase(caseId);
+        try
+        {
+            if (!IsVisible)
+            {
+                Show();
+            }
+
+            if (WindowState == WindowState.Minimized)
+            {
+                WindowState = WindowState.Normal;
+            }
+
+            // Обычное окно кратко поднимаем верхним слоем: это надёжно выводит
+            // его на экран, даже если Windows не отдаёт foreground фоновому
+            // процессу. Режим «поверх панели задач» (_toBottom) не трогаем.
+            if (!_toBottom)
+            {
+                Topmost = true;
+                Topmost = false;
+            }
+
+            Activate();
+            var handle = TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
+            var foreground = WindowPlacement.BringToForeground(handle);
+            if (!foreground)
+            {
+                Activate();
+            }
+
+            Log("окно: показано на переднем плане по запросу — " + caseId
+                + (foreground ? " (foreground ok)" : " (Activate fallback)"));
+        }
+        catch (Exception ex)
+        {
+            Log("окно: не удалось показать по запросу — " + ex.Message);
+        }
+    }
+
     private string EditorUrl(string caseId, long reloadToken = 0)
     {
         var url = "http://127.0.0.1:" + _port + "/panel-editor/panel-editor.html";
@@ -996,7 +1043,7 @@ public partial class MainWindow : ChromeWindow
             var caseId = RequestedCase(query, body);
             if (caseId.Length > 0)
             {
-                Avalonia.Threading.Dispatcher.UIThread.Post(() => SwitchCase(caseId));
+                Avalonia.Threading.Dispatcher.UIThread.Post(() => ShowCaseFromRequest(caseId));
             }
 
             return MiniResponse.Json("{\"ok\":true}");
