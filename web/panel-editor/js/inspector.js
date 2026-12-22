@@ -2,7 +2,7 @@
 // Правая колонка «Параметры» и отправка postMessage во фреймы
 import {
   panel, WIDGET_TYPES, getLayout, getSelected, savePanel, currentPreset,
-  getCurrentWidgets, getActivePage, getPages, isPinned, setPinned
+  getCurrentWidgets, getActivePage, getPages, isPinned, setPinned, getCanvasHeight
 } from "./state.js";
 import { isEditMode, sendValuesToWidget } from "./runtime.js";
 import { getWebCubes, createWebCube } from "./api.js";
@@ -66,7 +66,7 @@ function snapWidgetToCorner(w, corner) {
   // а не «шаг» панели: угол должен совпадать у всех экранов одного пресета.
   const gap = Math.max(2, Math.round(Number(preset.grid) || 8));
   const maxX = Math.max(0, preset.width - l.w - gap);
-  const maxY = Math.max(0, preset.height - l.h - gap);
+  const maxY = Math.max(0, getCanvasHeight(preset) - l.h - gap);
   l.x = (corner === "tr" || corner === "br") ? maxX : gap;
   l.y = (corner === "bl" || corner === "br") ? maxY : gap;
   updateBoxPosition(w);

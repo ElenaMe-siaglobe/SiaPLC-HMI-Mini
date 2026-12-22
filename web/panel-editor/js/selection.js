@@ -1,6 +1,6 @@
 /* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
 // Выделение: клик, рамка, групповое перетаскивание и привязка
-import { panel, getWidget, getLayout, getCurrentWidgets, savePanel, currentPreset } from "./state.js";
+import { panel, getWidget, getLayout, getCurrentWidgets, savePanel, currentPreset, getCanvasHeight } from "./state.js";
 import { isEditMode, snapValue } from "./runtime.js";
 
 export const selection = {
@@ -194,6 +194,7 @@ export function attachDragHandlers(w, { box, shield }) {
     // Границы экрана: виджет упирается в край пресета, а не уезжает за него.
     // Сдвиг общий для группы — так выделение не разваливается на краю.
     const m = currentPreset();
+    const boundsHeight = getCanvasHeight(m);
     let sdxMin = -Infinity, sdxMax = Infinity, sdyMin = -Infinity, sdyMax = Infinity;
     activeDragIds.forEach((id) => {
       const o = origins[id];
@@ -201,7 +202,7 @@ export function attachDragHandlers(w, { box, shield }) {
       sdxMin = Math.max(sdxMin, -o.x);
       sdxMax = Math.min(sdxMax, m.width - o.w - o.x);
       sdyMin = Math.max(sdyMin, -o.y);
-      sdyMax = Math.min(sdyMax, m.height - o.h - o.y);
+      sdyMax = Math.min(sdyMax, boundsHeight - o.h - o.y);
     });
     if (sdxMin !== -Infinity) {
       sdx = Math.max(sdxMin, Math.min(sdxMax, sdx));
@@ -212,7 +213,7 @@ export function attachDragHandlers(w, { box, shield }) {
       if (!ww || !o) return;
       const cur = getLayout(ww);
       cur.x = Math.max(0, Math.min(m.width - o.w, o.x + sdx));
-      cur.y = Math.max(0, Math.min(m.height - o.h, o.y + sdy));
+      cur.y = Math.max(0, Math.min(boundsHeight - o.h, o.y + sdy));
       selection.updateBoxPosition(ww);
     });
 

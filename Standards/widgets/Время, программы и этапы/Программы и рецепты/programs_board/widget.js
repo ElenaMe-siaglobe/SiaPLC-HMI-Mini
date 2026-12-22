@@ -10,6 +10,8 @@
 
   var state = null;
   var apiBase = "";
+  var viewMode = "all";
+  var pageTitle = "Программы";
   var groupFilter = "all";
   var editingId = null;
   var creating = false;
@@ -116,6 +118,10 @@
   }
 
   function activeProgramId() {
+    // Контракт SiaPLC-FBD-Mini: активный рецепт лежит в programsData.activeId.
+    if (state && state.programsData && state.programsData.activeId) {
+      return String(state.programsData.activeId);
+    }
     var presets = (state && state.presets) || [];
     for (var i = 0; i < presets.length; i++) {
       if (presets[i].active) return String(presets[i].id);
@@ -133,12 +139,44 @@
     });
   }
 
+  // Только для предпросмотра в редакторе HMI на ПК: там нет платы, поэтому
+  // показываем нейтральные примеры, а не пустой экран. На устройстве этот
+  // путь не используется: виджет читает фактические данные /api/state.
+  function editorPreviewState() {
+    return {
+      programsData: {
+        source: "editor-preview", count: 4, capacity: 16, running: false, activeId: "p1",
+        queueEnabled: true, queue: [{ kind: "program", programId: "p1" }, { kind: "program", programId: "p9" }],
+        fields: [
+          { id: "name", label: "Название", type: "string", unit: "" },
+          { id: "tempC", label: "Температура стерилизации", type: "temperature", unit: "°C", min: 0, max: 140, step: 0.1 },
+          { id: "holdMin", label: "Выдержка", type: "duration", unit: "мин", min: 0, max: 1440, step: 0.1 },
+          { id: "purgeTempC", label: "Продувка: температура", type: "temperature", unit: "°C", min: 0, max: 140, step: 0.1 },
+          { id: "purgeSec", label: "Продувка: выдержка", type: "duration", unit: "с", min: 0, max: 86400, step: 1 }
+        ],
+        groups: [], purgeProfiles: [],
+        programs: [
+          { id: "p1", no: 1, name: "Инструменты 121°C / 20", tempC: 121, holdMin: 20, purgeTempC: 125, purgeSec: 60 },
+          { id: "p2", no: 2, name: "Инструменты 134°C / 10", tempC: 134, holdMin: 10, purgeTempC: 125, purgeSec: 60 },
+          { id: "p3", no: 3, name: "Хирург. комплект 134°C / 18", tempC: 134, holdMin: 18, purgeTempC: 125, purgeSec: 60 },
+          { id: "p9", no: 4, name: "Быстрая 125°C / 8", tempC: 125, holdMin: 8, purgeTempC: 125, purgeSec: 60 }
+        ]
+      }
+    };
+  }
+
   function load() {
     var candidates = ["/api", "/hmi/api"];
     var index = 0;
 
     function next() {
       if (index >= candidates.length) {
+        if (window.location.pathname.indexOf("/panel-editor/") >= 0) {
+          state = editorPreviewState();
+          apiBase = "/api/hmi";
+          render();
+          return Promise.resolve(true);
+        }
         setStatus("Нет данных программ: сервер не ответил", "bad");
         return Promise.resolve(false);
       }
@@ -167,17 +205,28 @@
   }
 
   function savePatch(patch, statusTarget, successText) {
-    return api(withCase("/programs/save"), {
+    // У FBD-платы отдельные маршруты: рецепты, выбор и очередь. Штатный
+    // сервер SiaPLC-AiStudio принимает всё через /programs/save, поэтому
+    // старый путь остаётся для него без изменений.
+    var endpoint = "/programs/save";
+    var body = patch;
+    var device = !!(state && state.programsData && state.programsData.source === "device");
+    if (device && !patch.programs && Array.isArray(patch.queue)) {
+      endpoint = "/programs/queue";
+      body = { queue: patch.queue };
+      if (patch.enabled != null) body.enabled = patch.enabled;
+    }
+    return api(withCase(endpoint), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(patch)
+      body: JSON.stringify(body)
     }).then(function (result) {
       if (result.ok && result.json && result.json.ok) {
         if (statusTarget) statusTarget(result.json.message || successText || "Сохранено", "ok");
         return load().then(function () { return true; });
       }
 
-      var message = (result.json && result.json.message) || ("HTTP " + result.status);
+      var message = (result.json && (result.json.message || result.json.error)) || ("HTTP " + result.status);
       if (statusTarget) statusTarget(message, "bad");
       return false;
     }).catch(function (error) {
@@ -228,6 +277,8 @@
         '<div class="pb-actions">' +
           '<button class="pb-btn primary" data-act="start" data-id="' + esc(id) + '" type="button">Запустить</button>' +
           '<button class="pb-btn" data-act="queue" data-id="' + esc(id) + '" type="button">+ В очередь</button>' +
+          (state && state.programsData && state.programsData.source === "device" && !active
+            ? '<button class="pb-btn" data-act="select" data-id="' + esc(id) + '" type="button">Выбрать рецепт</button>' : "") +
           '<button class="pb-btn" data-act="edit" data-id="' + esc(id) + '" type="button">Изменить</button>' +
         "</div></article>";
     }).join("");
@@ -463,6 +514,32 @@
     var qi = Number(actionButton.getAttribute("data-qi"));
 
     if (action === "start") {
+      if (state && state.programsData && state.programsData.source === "device") {
+        // FBD: разовый запуск выбранного рецепта. Сохранённый список очереди
+        // не перезаписываем, но выключаем автопродолжение — иначе START
+        // запустил бы всю очередь вместо нажатой карточки.
+        var chosen = programById(id);
+        setStatus("Запуск: " + ((chosen && chosen.name) || id), "ok");
+        api(withCase("/programs/queue"), {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled: false })
+        }).then(function (queueResult) {
+          if (!(queueResult.ok && queueResult.json && queueResult.json.ok)) {
+            setStatus((queueResult.json && queueResult.json.error) || "не удалось подготовить запуск", "bad");
+            return;
+          }
+          return api(withCase("/programs/select"), {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: id })
+          }).then(function (selectResult) {
+            if (!(selectResult.ok && selectResult.json && selectResult.json.ok)) {
+              setStatus((selectResult.json && selectResult.json.error) || "рецепт не выбран", "bad");
+              return;
+            }
+            post("pulse", { key: "start" });
+            setTimeout(load, 700);
+          });
+        }).catch(function (error) { setStatus("Ошибка сети: " + error.message, "bad"); });
+        return;
+      }
       // Одиночный запуск = очередь из одного элемента (единая логика с очередью).
       setStatus("Запуск: " + ((programById(id) || {}).name || id), "ok");
       savePatch({ queue: [{ kind: "program", programId: id }] }, null, "").then(function (ok) {
@@ -470,6 +547,19 @@
         post("selectPreset", { id: id });
         setTimeout(function () { post("start", {}); }, 150);
       });
+      return;
+    }
+
+    if (action === "select") {
+      setStatus("Выбираю: " + ((programById(id) || {}).name || id), "");
+      api(withCase("/programs/select"), {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: id })
+      }).then(function (result) {
+        if (result.ok && result.json && result.json.ok) {
+          setStatus("Выбран рецепт: " + ((programById(id) || {}).name || id), "ok");
+          load();
+        } else setStatus((result.json && result.json.error) || "рецепт не выбран", "bad");
+      }).catch(function (error) { setStatus("Ошибка сети: " + error.message, "bad"); });
       return;
     }
 
@@ -507,7 +597,23 @@
     }
   }
 
+  function applyView() {
+    document.body.setAttribute("data-view", viewMode);
+    var title = el("pb-title");
+    if (title) title.textContent = pageTitle || "Программы";
+  }
+
+  window.addEventListener("message", function (event) {
+    var message = event.data;
+    if (!message || message.source !== "sia-scene" || message.type !== "values") return;
+    var props = message.values || {};
+    if (props.view != null) viewMode = String(props.view);
+    if (props.title != null) pageTitle = String(props.title);
+    applyView();
+  });
+
   function init() {
+    applyView();
     if (el("pb-new")) el("pb-new").addEventListener("click", function () { openEditor(null); });
     if (el("pb-save")) el("pb-save").addEventListener("click", saveEditor);
     if (el("pb-delete")) el("pb-delete").addEventListener("click", deleteProgram);

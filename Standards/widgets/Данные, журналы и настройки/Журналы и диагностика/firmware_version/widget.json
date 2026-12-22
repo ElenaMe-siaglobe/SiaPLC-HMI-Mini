@@ -1,0 +1,14 @@
+{
+ "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+ "id": "firmware_version",
+ "name": "Версия прошивки",
+ "category": "Данные, журналы и настройки",
+ "purpose": "Компактная плашка диагностики: автоматически показывает версию прошивки платы и точные дату и время её компиляции из /api/state.",
+ "params": {
+  "title": "Версия прошивки"
+ },
+ "author": "Elena Me · https://vk.ru/siaplc",
+ "company": "SiaGlobe · https://siaplc.ru",
+ "group": "Журналы и диагностика",
+ "version": "1.0.0"
+}

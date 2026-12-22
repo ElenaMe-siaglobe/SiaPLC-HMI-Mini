@@ -281,7 +281,10 @@ function apply() {
   updateChrome();
 }
 
-export function refreshLive() {
+export function refreshLive(force) {
+  // force нужен после загрузки/фокуса окна: дедупликация не должна оставить
+  // неразбуженный виджет, если первый пакет потерялся при холодном старте.
+  if (force) lastSent.clear();
   apply();
 }
 

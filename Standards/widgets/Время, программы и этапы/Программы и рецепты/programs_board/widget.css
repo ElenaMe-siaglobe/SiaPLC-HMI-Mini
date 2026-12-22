@@ -180,3 +180,12 @@ body { font: 13px/1.45 "Segoe UI", system-ui, sans-serif; color: var(--text); }
     overflow-y: auto;
   }
 }
+
+/* Режимы для разных страниц панели: один штатный виджет — разные рабочие
+   экраны без рукописных страниц. props.view = recipes | queue | all. */
+body[data-view="recipes"] .pb-queue { display: none; }
+body[data-view="queue"] #pb-new,
+body[data-view="queue"] #pb-groups,
+body[data-view="queue"] #pb-grid,
+body[data-view="queue"] #pb-group-add { display: none; }
+body[data-view="queue"] .pb-queue { margin-top: 0; }

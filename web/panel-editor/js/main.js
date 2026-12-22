@@ -195,6 +195,19 @@ function loadFromObject(obj) {
   applyDirtyBadge(false);
   updateHistoryUi();
   refreshLive();
+  // Холодный WebView может ещё не отрисовать вложенные кадры после первой
+  // раскладки. Повторяем снимок значений после загрузки шрифтов и кадров —
+  // все виджеты появляются сами, без обязательного клика по странице.
+  [350, 1100, 2200].forEach((delay) => setTimeout(() => refreshLive(true), delay));
+  // Native WebView2 иногда оставляет один из холодно загруженных SVG-кадров
+  // (trend_chart) вне composited-слоя до клика по странице. Повторное
+  // монтирование активной страницы после загрузки — тот же путь, что и
+  // обычный переход по вкладке, но без действий оператора.
+  setTimeout(() => {
+    if (document.hidden) return;
+    renderAllWidgets();
+    refreshLive(true);
+  }, 1400);
 }
 
 // UI events
@@ -549,6 +562,10 @@ updateHistoryUi();
 setupRuntimeListeners();
 setNavigateHandler((pageId) => { goToPage(pageId); });
 startLive();
+const wakeWidgets = () => { if (!document.hidden) refreshLive(true); };
+window.addEventListener("focus", wakeWidgets);
+window.addEventListener("pageshow", () => setTimeout(wakeWidgets, 120));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshLive(true); });
 initHmiTheme();
 initBetaNotice();
 

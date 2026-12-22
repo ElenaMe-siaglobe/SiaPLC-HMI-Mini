@@ -313,35 +313,43 @@ body.beta-open { overflow: hidden; }
 }
 .beta-notice[hidden] { display: none; }
 .beta-notice-card {
-  width: min(760px, calc(100vw - 48px));
+  width: min(1040px, calc(100vw - 48px));
   max-height: calc(100vh - 48px);
   overflow: auto;
-  padding: 30px 32px 24px;
+  padding: 38px 42px 28px;
   border: 2px solid var(--accent);
   border-radius: 18px;
   background: var(--panel);
   color: var(--text);
   box-shadow: 0 24px 80px rgba(0, 0, 0, .55);
 }
-.beta-badge {
-  display: inline-block;
-  margin-bottom: 12px;
-  padding: 4px 12px;
+.beta-notice-card h2 {
+  margin: 0;
+  color: var(--accent);
+  font-size: clamp(46px, 6vw, 64px);
+  line-height: 1.12;
+  letter-spacing: -.02em;
+  text-align: center;
+  text-wrap: balance;
+}
+.beta-notice-card h2 .beta-line { display: block; white-space: nowrap; }
+.beta-ok { display: block; min-width: 150px; margin: 28px 0 0 auto; padding: 11px 20px; font-size: 18px; font-weight: 700; }
+.beta-progress {
+  height: 4px;
+  margin-top: 20px;
+  overflow: hidden;
   border-radius: 999px;
   background: var(--accent-soft);
-  color: var(--accent);
-  font: 800 11px/1.2 var(--mono, Consolas, monospace);
-  letter-spacing: .14em;
-  text-transform: uppercase;
 }
-.beta-notice-card h2 {
-  margin: 0 0 16px;
-  color: var(--accent);
-  font-size: clamp(23px, 3vw, 32px);
-  line-height: 1.15;
+.beta-progress-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
 }
-.beta-notice-card p { margin: 0 0 14px; font-size: 15.5px; line-height: 1.55; }
-.beta-ok { display: block; min-width: 140px; margin: 20px 0 0 auto; padding: 9px 18px; font-weight: 700; }
 
 /* Узкое окно: панель команд переносится, а не обрезается справа. */
 @media (max-width: 1580px) {

@@ -1,6 +1,6 @@
 {
   "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
-  "date": "2026-12-20",
+  "date": "2026-12-22",
   "title": "Стандарт виджетов SiaPLC-HMI-Mini",
   "widgets": [
     "incubator",
@@ -8,6 +8,7 @@
     "autoclave_settings",
     "bench_panel",
     "clock_settings",
+    "firmware_version",
     "gauge_bar",
     "hmi_form",
     "hmi_list",
@@ -37,15 +38,16 @@
     "value_meter",
     "wifi_setup"
   ],
-  "version": "1.15.0",
-  "count": 33,
-  "total": 110,
+  "version": "1.17.0",
+  "count": 34,
+  "total": 112,
   "paths": {
     "incubator": "Оборудование, стенды и мнемосхемы/Технологические объекты/incubator",
     "action_button": "Управление и ввод/Команды и аварийный останов/action_button",
     "autoclave_settings": "Оборудование, стенды и мнемосхемы/Настройки оборудования и стенды/autoclave_settings",
     "bench_panel": "Оборудование, стенды и мнемосхемы/Настройки оборудования и стенды/bench_panel",
     "clock_settings": "Время, программы и этапы/Часы/clock_settings",
+    "firmware_version": "Данные, журналы и настройки/Журналы и диагностика/firmware_version",
     "gauge_bar": "Приборы и измерения/Шкалы, указатели и прогресс/gauge_bar",
     "hmi_form": "Данные, журналы и настройки/Формы и настройки/hmi_form",
     "hmi_list": "Данные, журналы и настройки/Таблицы и списки/hmi_list",

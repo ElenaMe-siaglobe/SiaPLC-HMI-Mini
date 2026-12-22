@@ -219,6 +219,15 @@ export const WIDGET_TYPES = {
       { key: "sensitive", label: "Скрывать в режиме скриншота", type: "boolean" }
     ]
   },
+  firmware_version: {
+    name: "Версия прошивки",
+    dir: "widgets/firmware_version",
+    defaultSize: { w: 660, h: 78 },
+    defaultProps: { title: "Версия прошивки" },
+    schema: [
+      { key: "title", label: "Заголовок", type: "text" }
+    ]
+  },
   json_view: {
     name: "JSON проекта",
     dir: "widgets/json_view",
@@ -858,6 +867,23 @@ export function getSharedWidgets() {
 export function getCurrentWidgets() {
   const active = getActivePage();
   return getSharedWidgets().concat(active && Array.isArray(active.widgets) ? active.widgets : []);
+}
+/**
+ * Высота холста редактора для текущего пресета. У прокручиваемого экрана
+ * нижняя граница не обрезает содержимое: холст растёт до самого нижнего
+ * виджета плюс запас 24 px, как stage у живого HMI. У экрана без прокрутки
+ * (квадрат 480×480) высота всегда равна экрану.
+ */
+export function getCanvasHeight(preset = currentPreset()) {
+  if (!preset) return 0;
+  const screenHeight = Math.max(0, Math.round(num(preset.height, 0)));
+  if (preset.noScroll === true) return screenHeight;
+  let contentBottom = 0;
+  getCurrentWidgets().forEach((w) => {
+    const l = getLayout(w);
+    contentBottom = Math.max(contentBottom, num(l.y, 0) + num(l.h, 0));
+  });
+  return Math.max(screenHeight, Math.ceil(contentBottom + 24));
 }
 export function countAllWidgets() {
   let n = getSharedWidgets().length;

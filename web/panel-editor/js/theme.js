@@ -35,11 +35,37 @@ export function initBetaNotice() {
     if (sessionStorage.getItem("hmi-beta-notice-seen") === "1") return;
   } catch (_) { /* приватный режим — покажем в этом запуске */ }
 
+  const bar = document.getElementById("beta-notice-progress");
+  const fill = document.getElementById("beta-notice-progress-fill");
+  const rawSeconds = Number(new URLSearchParams(window.location.search).get("notice"));
+  const seconds = Number.isFinite(rawSeconds) ? Math.min(30, Math.max(1, Math.round(rawSeconds))) : 10;
+  const totalMs = seconds * 1000;
+  let finished = false;
+  let frame = 0;
+  let deadline = 0;
+  const startedAt = performance.now();
+
   const close = () => {
+    if (finished) return;
+    finished = true;
+    if (frame) cancelAnimationFrame(frame);
+    if (deadline) clearTimeout(deadline);
     notice.hidden = true;
     document.body.classList.remove("beta-open");
     try { sessionStorage.setItem("hmi-beta-notice-seen", "1"); } catch (_) {}
   };
+  const tick = (now) => {
+    if (finished) return;
+    const progress = Math.min(1, Math.max(0, (now - startedAt) / totalMs));
+    if (fill) fill.style.transform = "scaleX(" + progress + ")";
+    if (bar) bar.setAttribute("aria-valuenow", (progress * seconds).toFixed(1));
+    if (progress >= 1) {
+      close();
+      return;
+    }
+    frame = requestAnimationFrame(tick);
+  };
+  if (bar) bar.setAttribute("aria-valuemax", String(seconds));
   ok.addEventListener("click", close);
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !notice.hidden) {
@@ -50,4 +76,6 @@ export function initBetaNotice() {
   notice.hidden = false;
   document.body.classList.add("beta-open");
   ok.focus({ preventScroll: true });
+  frame = requestAnimationFrame(tick);
+  deadline = setTimeout(close, totalMs + 60);
 }

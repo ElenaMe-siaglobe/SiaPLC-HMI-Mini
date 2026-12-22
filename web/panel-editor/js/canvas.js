@@ -3,7 +3,7 @@
 import {
   panel, MODES, PRESETS, WIDGET_TYPES, deepClone, savePanel, currentPreset,
   getWidget, findWidgetEverywhere, getLayout, genId, ensureValidSettings, ensureModeLayout,
-  getActivePage, getCurrentWidgets, getSharedWidgets
+  getActivePage, getCurrentWidgets, getSharedWidgets, getCanvasHeight
 } from "./state.js";
 import { isEditMode, sendValuesToWidget, snapValue } from "./runtime.js";
 import { selection, getEffectiveSelection, updateSelectionUI, setSelection, setupMarquee, attachDragHandlers } from "./selection.js";
@@ -14,12 +14,16 @@ export const badgeMap = new Map();
 
 let canvasEl, deviceEl, stageEl, centerEl, paletteEl, gridToggle, snapToggle, gridStepInput, editModeToggle;
 let ro = null;
+let scrollExtentEl = null;
+let boundaryEl = null;
 
 // ── Масштаб и панорамирование холста ───────────────────────────────────
 // Экран стоит на своём слое: масштаб и сдвиг — его transform. Панорама
 // не уводит экран из окна, а масштаб ограничен разумными пределами.
 const ZOOM_MIN = 0.2;
 const ZOOM_MAX = 3;
+// Поля вокруг холста в прокручиваемом редакторе: те же 16 px, что у «Вписать».
+const SCROLL_GAP = 16;
 const view = { zoom: 1, x: 0, y: 0, fit: true };
 let spaceDown = false;
 const PALETTE_MIME = "application/x-sia-hmi-widget";
@@ -28,17 +32,36 @@ function clampZoom(value) {
   return Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, value));
 }
 
+function isScrollableCanvas(m = currentPreset()) {
+  return !!m && m.noScroll !== true;
+}
+
 function syncStageSize() {
   const m = currentPreset();
+  const height = getCanvasHeight(m);
   if (stageEl) {
     stageEl.style.width = m.width + "px";
-    stageEl.style.height = m.height + "px";
+    stageEl.style.height = height + "px";
   }
   if (deviceEl) {
     deviceEl.style.width = m.width + "px";
-    deviceEl.style.height = m.height + "px";
+    deviceEl.style.height = height + "px";
   }
-  if (canvasEl) canvasEl.style.height = m.height + "px";
+  if (canvasEl) canvasEl.style.height = height + "px";
+  const scrollable = isScrollableCanvas(m);
+  if (centerEl) {
+    centerEl.classList.toggle("is-scrollable", scrollable);
+    if (!scrollable) centerEl.scrollTop = 0;
+  }
+  if (boundaryEl) {
+    boundaryEl.hidden = !scrollable;
+    if (scrollable) {
+      // На 1 px внутрь: иначе у страницы, которая ровно заполняет первый экран,
+      // линия совпала бы с внешней рамкой и обрезалась бы overflow устройства.
+      boundaryEl.style.top = Math.max(0, m.height - 1) + "px";
+      boundaryEl.dataset.size = m.width + "×" + m.height;
+    }
+  }
 }
 
 export function initCanvas(dom) {
@@ -46,6 +69,8 @@ export function initCanvas(dom) {
   deviceEl = dom.device;
   stageEl = dom.stage || document.getElementById("device-stage");
   centerEl = dom.center || document.querySelector("main.center") || (stageEl ? stageEl.parentElement : deviceEl.parentElement);
+  scrollExtentEl = dom.scrollExtent || document.getElementById("stage-scroll-extent");
+  boundaryEl = dom.boundary || document.getElementById("viewport-boundary");
   paletteEl = dom.paletteEl;
   gridToggle = dom.gridToggle;
   snapToggle = dom.snapToggle;
@@ -93,17 +118,34 @@ export function applyView() {
   if (!stageEl || !deviceEl || !centerEl) return;
   const m = currentPreset();
   const sw = m.width * view.zoom;
-  const sh = m.height * view.zoom;
   const cw = centerEl.clientWidth || sw;
-  const ch = centerEl.clientHeight || sh;
-  view.x = sw <= cw ? (cw - sw) / 2 : Math.min(0, Math.max(cw - sw, view.x));
-  view.y = sh <= ch ? (ch - sh) / 2 : Math.min(0, Math.max(ch - sh, view.y));
+  const ch = centerEl.clientHeight || (m.height * view.zoom);
+  if (isScrollableCanvas(m)) {
+    // Вертикаль листается нативно через .center. В «Вписать» масштаб
+    // считается по первому экрану пресета, поэтому строка под ним не
+    // уменьшает весь холст, а просто открывается прокруткой вниз.
+    const sh = getCanvasHeight(m) * view.zoom;
+    if (view.fit) {
+      view.y = sh + SCROLL_GAP * 2 <= ch
+        ? Math.max(SCROLL_GAP, Math.round((ch - sh) / 2))
+        : SCROLL_GAP;
+    }
+    view.x = sw <= cw ? Math.round((cw - sw) / 2) : Math.min(0, Math.max(cw - sw, view.x));
+    if (scrollExtentEl) {
+      scrollExtentEl.style.height = Math.ceil(SCROLL_GAP + sh + SCROLL_GAP) + "px";
+    }
+  } else {
+    const sh = m.height * view.zoom;
+    view.x = sw <= cw ? (cw - sw) / 2 : Math.min(0, Math.max(cw - sw, view.x));
+    view.y = sh <= ch ? (ch - sh) / 2 : Math.min(0, Math.max(ch - sh, view.y));
+    if (scrollExtentEl) scrollExtentEl.style.height = "0px";
+  }
   stageEl.style.transform = "translate(" + view.x + "px, " + view.y + "px) scale(" + view.zoom + ")";
   const label = document.getElementById("zoom-label");
   if (label) label.textContent = Math.round(view.zoom * 100) + "%";
 }
 
-/** «Вписать в окно»: экран целиком виден и стоит по центру. */
+/** «Вписать в окно»: первый экран целиком виден; прокручиваемая страница листается вниз. */
 export function fitDeviceToViewport() {
   const m = currentPreset();
   syncStageSize();
@@ -116,6 +158,7 @@ export function fitDeviceToViewport() {
   }
   view.zoom = clampZoom(next);
   view.fit = true;
+  if (centerEl && isScrollableCanvas(m)) centerEl.scrollTop = 0;
   applyView();
 }
 
@@ -138,12 +181,22 @@ function zoomAt(sx, sy, next) {
   }
   // Точка под курсором остаётся на месте: сдвиг пересчитывается вместе с масштабом.
   const px = (sx - view.x) / view.zoom;
-  const py = (sy - view.y) / view.zoom;
-  view.zoom = z;
-  view.x = sx - px * z;
-  view.y = sy - py * z;
-  view.fit = false;
-  applyView();
+  if (isScrollableCanvas()) {
+    // В прокручиваемом холсте вертикаль — это scrollTop, а не сдвиг слоя.
+    const py = (sy - view.y + centerEl.scrollTop) / view.zoom;
+    view.zoom = z;
+    view.x = sx - px * z;
+    view.fit = false;
+    applyView();
+    centerEl.scrollTop = Math.max(0, view.y + py * z - sy);
+  } else {
+    const py = (sy - view.y) / view.zoom;
+    view.zoom = z;
+    view.x = sx - px * z;
+    view.y = sy - py * z;
+    view.fit = false;
+    applyView();
+  }
 }
 
 // Точка drop в координатах активного экрана (независимо от zoom/pan).
@@ -156,7 +209,7 @@ function dropPointFromEvent(event) {
     || event.clientY < rect.top || event.clientY > rect.bottom) return null;
   return {
     x: Math.max(0, Math.min(m.width, (event.clientX - rect.left) / rect.width * m.width)),
-    y: Math.max(0, Math.min(m.height, (event.clientY - rect.top) / rect.height * m.height))
+    y: Math.max(0, Math.min(getCanvasHeight(m), (event.clientY - rect.top) / rect.height * getCanvasHeight(m)))
   };
 }
 
@@ -211,7 +264,7 @@ function setupZoomAndPan() {
   }, { passive: false });
 
   // Панорама: средняя кнопка мыши или пробел + левая кнопка.
-  let panning = false, panX = 0, panY = 0, fromX = 0, fromY = 0;
+  let panning = false, panX = 0, panY = 0, panScrollTop = 0, fromX = 0, fromY = 0;
 
   centerEl.addEventListener("pointerdown", (event) => {
     const wantPan = event.button === 1 || (event.button === 0 && spaceDown);
@@ -221,6 +274,7 @@ function setupZoomAndPan() {
     panning = true;
     fromX = event.clientX; fromY = event.clientY;
     panX = view.x; panY = view.y;
+    panScrollTop = centerEl.scrollTop;
     view.fit = false;
     centerEl.classList.add("panning");
     try { centerEl.setPointerCapture(event.pointerId); } catch (_) {}
@@ -230,8 +284,15 @@ function setupZoomAndPan() {
     if (!panning) return;
     event.preventDefault();
     view.x = panX + (event.clientX - fromX);
-    view.y = panY + (event.clientY - fromY);
-    applyView();
+    if (isScrollableCanvas()) {
+      view.fit = false;
+      applyView();
+      // Захватили холст и тянем вниз — прокрутка идёт к началу страницы.
+      centerEl.scrollTop = Math.max(0, panScrollTop - (event.clientY - fromY));
+    } else {
+      view.y = panY + (event.clientY - fromY);
+      applyView();
+    }
   });
 
   function stopPan(event) {
@@ -305,6 +366,9 @@ export function updateBoxPosition(w) {
     box.style.width = l.w + "px";
     box.style.height = l.h + "px";
     markOutOfBounds(box, l);
+    // Геометрия из инспектора/перетаскивания меняет и высоту всего холста.
+    syncStageSize();
+    applyView();
   }
   if (badge) badge.textContent = "x:" + l.x + " y:" + l.y;
 }
@@ -314,9 +378,78 @@ export function updateBoxPosition(w) {
 function markOutOfBounds(box, l) {
   if (!box) return;
   const m = currentPreset();
-  const out = l.x < 0 || l.y < 0 || l.x + l.w > m.width + 0.5 || l.y + l.h > m.height + 0.5;
+  // У прокручиваемого экрана нижние виджеты — нормальное содержимое, а не
+  // выход за границы. На квадрате 480×480 вертикальный предел по-прежнему жёсткий.
+  const height = isScrollableCanvas(m) ? getCanvasHeight(m) : m.height;
+  const out = l.x < 0 || l.y < 0 || l.x + l.w > m.width + 0.5 || l.y + l.h > height + 0.5;
   box.classList.toggle("out-of-bounds", out);
-  box.title = out ? "Виджет выходит за границы экрана " + m.width + "×" + m.height : "";
+  box.title = out
+    ? (isScrollableCanvas(m)
+      ? "Виджет выходит за границы холста " + m.width + "×" + height
+      : "Виджет выходит за границы экрана " + m.width + "×" + m.height)
+    : "";
+}
+
+// Колесо внутри iframe не всплывает в родительскую страницу. Передаём его
+// прокрутке холста, иначе над виджетом страница не листается; Ctrl+колесо
+// в этот момент так же масштабирует холст вокруг указателя.
+function forwardFrameWheel(iframe, event) {
+  if (!centerEl || !isScrollableCanvas()) return;
+  if (event.ctrlKey) {
+    event.preventDefault();
+    const frameRect = iframe.getBoundingClientRect();
+    const centerRect = centerEl.getBoundingClientRect();
+    const ratio = frameRect.width / Math.max(1, iframe.clientWidth);
+    zoomAt(
+      frameRect.left - centerRect.left + event.clientX * ratio,
+      frameRect.top - centerRect.top + event.clientY * ratio,
+      view.zoom * (event.deltaY < 0 ? 1.12 : 1 / 1.12)
+    );
+    return;
+  }
+  let dy = event.deltaY;
+  if (event.deltaMode === 1) dy *= 16;
+  else if (event.deltaMode === 2) dy *= centerEl.clientHeight;
+  if (!dy) return;
+  event.preventDefault();
+  centerEl.scrollTop += dy;
+}
+
+function bindFrameWheel(iframe) {
+  try {
+    const win = iframe.contentWindow;
+    if (!win || win.__siaCanvasWheelBound) return;
+    win.__siaCanvasWheelBound = true;
+    win.addEventListener("wheel", (event) => {
+      if (!event.defaultPrevented) forwardFrameWheel(iframe, event);
+    }, { passive: false });
+  } catch (_) { /* чужой/закрытый кадр не мешает редактору */ }
+}
+
+// Виджет внутри iframe может звать scrollIntoView (например, tab_menu
+// подводит активную вкладку). В Chromium это способно прокрутить и родителя
+// и утянуть весь редактор вверх. Даём элементу прокрутиться внутри кадра,
+// но возвращаем позицию холста редактора, которую выбрал человек.
+function guardFrameScroll(iframe) {
+  try {
+    const win = iframe.contentWindow;
+    if (!win || win.__siaEditorScrollGuard) return;
+    const proto = win.Element && win.Element.prototype;
+    if (!proto || typeof proto.scrollIntoView !== "function") return;
+    win.__siaEditorScrollGuard = true;
+    const nativeScrollIntoView = proto.scrollIntoView;
+    proto.scrollIntoView = function () {
+      if (!centerEl) return nativeScrollIntoView.apply(this, arguments);
+      const savedTop = centerEl.scrollTop;
+      const savedLeft = centerEl.scrollLeft;
+      try {
+        return nativeScrollIntoView.apply(this, arguments);
+      } finally {
+        if (centerEl.scrollTop !== savedTop) centerEl.scrollTop = savedTop;
+        if (centerEl.scrollLeft !== savedLeft) centerEl.scrollLeft = savedLeft;
+      }
+    };
+  } catch (_) { /* без доступа к кадру прокрутка родителя не требуется */ }
 }
 
 function mountWidget(w) {
@@ -352,11 +485,19 @@ function mountWidget(w) {
   // успевает загрузиться раньше, чем появится регистрация, и первое сообщение
   // со значениями (пункты tab_menu, активная страница) теряется.
   iframe.addEventListener("load", () => {
+    guardFrameScroll(iframe);
+    bindFrameWheel(iframe);
     sendValuesToWidget(w, frameMap);
     // Часть виджетов (ползунок, табло) не читает query-параметры и ждёт только
     // сообщение со значениями. Первое сообщение может обогнать регистрацию их
     // обработчика — повторяем его, когда документ кадра точно готов.
-    setTimeout(() => sendValuesToWidget(w, frameMap), 250);
+    // При холодном старте часть кадров (например, trend_chart) успевает
+    // завершить загрузку раньше финальной раскладки и остаётся пустой до
+    // первого клика. Несколько повторных пакетов будят такие виджеты без
+    // участия оператора: значения и перерисовка приходят сами.
+    [250, 900, 1800, 3500].forEach((delay) => {
+      setTimeout(() => sendValuesToWidget(w, frameMap), delay);
+    });
     // Сообщаем live.js: кадр перезагрузился, дедупликацию первого пакета
     // надо сбросить, иначе виджет остаётся с демо-значениями до смены данных.
     try {
@@ -465,6 +606,9 @@ export function renderAllWidgets() {
   frameMap.clear(); boxMap.clear(); badgeMap.clear();
   // сначала общий слой, затем виджеты активной страницы
   getCurrentWidgets().forEach(mountWidget);
+  if (centerEl) centerEl.scrollTop = 0;
+  syncStageSize();
+  applyView();
   updateSelectionUI();
 }
 
@@ -512,16 +656,24 @@ export function addWidget(type, dropPoint) {
     const height = Math.max(30, h);
     let x = Math.min(20 + offset, Math.max(0, m.width - width - 20));
     let y = Math.min(20 + offset, Math.max(0, m.height - 58 - 30 - height - 10));
+    const activeMode = mode === panel.mode;
+    const boundsHeight = activeMode ? getCanvasHeight(m) : m.height;
     if (dropPoint && Number.isFinite(dropPoint.x) && Number.isFinite(dropPoint.y)) {
       // Бросаем центр виджета под курсор; на других пресетах сохраняем ту же
       // относительную точку экрана и всегда зажимаем виджет внутри границ.
+      // На прокручиваемом активном холсте можно бросить и ниже первого экрана.
       const source = MODES[panel.mode] || m;
       const fx = Math.max(0, Math.min(1, dropPoint.x / Math.max(1, source.width)));
-      const fy = Math.max(0, Math.min(1, dropPoint.y / Math.max(1, source.height)));
-      x = snapValue(Math.round(m.width * fx - width / 2));
-      y = snapValue(Math.round(m.height * fy - height / 2));
+      if (activeMode) {
+        x = snapValue(Math.round(dropPoint.x - width / 2));
+        y = snapValue(Math.round(dropPoint.y - height / 2));
+      } else {
+        const fy = Math.max(0, Math.min(1, dropPoint.y / Math.max(1, getCanvasHeight(source))));
+        x = snapValue(Math.round(m.width * fx - width / 2));
+        y = snapValue(Math.round(m.height * fy - height / 2));
+      }
       x = Math.max(0, Math.min(m.width - width, x));
-      y = Math.max(0, Math.min(m.height - height, y));
+      y = Math.max(0, Math.min(boundsHeight - height, y));
     }
     layout[mode] = { x, y, w: width, h: height };
   });
@@ -529,6 +681,8 @@ export function addWidget(type, dropPoint) {
   const w = { id, type, props: deepClone(def.defaultProps), layout };
   page.widgets.push(w);
   mountWidget(w);
+  syncStageSize();
+  applyView();
   setSelection([id], id);
   savePanel();
 }
@@ -550,6 +704,8 @@ export function removeWidget(id) {
   } else if (!selection.selectedIds.has(panel.selectedId)) {
     panel.selectedId = Array.from(selection.selectedIds).slice(-1)[0] || null;
   }
+  syncStageSize();
+  applyView();
   updateSelectionUI();
   selection.renderInspector();
   savePanel();
@@ -565,11 +721,14 @@ export function duplicateWidget(id) {
   // Копию сдвигаем во всех раскладках, которые у виджета реально есть.
   Object.keys(copy.layout).forEach(m => {
     if (!MODES[m]) return;
+    const boundsHeight = m === panel.mode ? getCanvasHeight(MODES[m]) : MODES[m].height;
     copy.layout[m].x = Math.min(copy.layout[m].x + 20, Math.max(0, MODES[m].width - copy.layout[m].w - 10));
-    copy.layout[m].y = Math.min(copy.layout[m].y + 20, Math.max(0, MODES[m].height - 100));
+    copy.layout[m].y = Math.min(copy.layout[m].y + 20, Math.max(0, boundsHeight - 100));
   });
   loc.list.splice(loc.index + 1, 0, copy);
   mountWidget(copy);
+  syncStageSize();
+  applyView();
   setSelection([nid], nid);
   savePanel();
 }

@@ -1,0 +1,82 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+html, body { height: 100%; margin: 0; background: transparent; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: #e8f0ff; overflow: hidden; }
+.fw-card {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  gap: 4px 14px;
+  border: 1px solid #1e2f4d;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #101a2b 0%, #0b1526 100%);
+  overflow: hidden;
+}
+.fw-icon {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(56, 189, 248, .42);
+  border-radius: 11px;
+  background: rgba(56, 189, 248, .11);
+  color: #38bdf8;
+  font: 800 11px/1 Consolas, "Courier New", monospace;
+  letter-spacing: .08em;
+}
+.fw-main { flex: 1 1 130px; min-width: 0; }
+.fw-title {
+  margin-bottom: 2px;
+  color: #8fa3c8;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fw-version {
+  color: #38bdf8;
+  font: 700 24px/1.1 Consolas, "Courier New", ui-monospace, monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fw-built {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding-left: 16px;
+  border-left: 1px solid #1e2f4d;
+  text-align: right;
+}
+.fw-built-label {
+  margin-bottom: 3px;
+  color: #8fa3c8;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.fw-built-value {
+  color: #dce9ff;
+  font: 600 13px/1.2 Consolas, "Courier New", ui-monospace, monospace;
+  white-space: nowrap;
+}
+.fw-dot { color: #6f84a8; }
+@media (max-width: 480px) {
+  .fw-card { padding: 8px 13px; gap: 2px 11px; }
+  .fw-icon { width: 36px; height: 36px; }
+  .fw-version { font-size: 22px; }
+  .fw-built { flex-basis: 100%; padding-left: 47px; border-left: 0; text-align: left; }
+  .fw-built-label { display: inline; margin-right: 6px; }
+  .fw-built { display: flex; align-items: baseline; gap: 6px; }
+  .fw-built-label { margin-bottom: 0; }
+}

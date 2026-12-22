@@ -873,16 +873,16 @@ public partial class MainWindow : ChromeWindow
     private string EditorUrl(string caseId, long reloadToken = 0)
     {
         var url = "http://127.0.0.1:" + _port + "/panel-editor/panel-editor.html";
+        var query = new List<string>();
         if (caseId.Length > 0)
         {
-            url += "?case=" + Uri.EscapeDataString(caseId);
-            if (reloadToken != 0)
-            {
-                url += "&v=" + reloadToken;
-            }
+            query.Add("case=" + Uri.EscapeDataString(caseId));
         }
-
-        return url;
+        if (reloadToken != 0) query.Add("v=" + reloadToken);
+        int noticeSeconds = Math.Clamp(UiSettingsStore.Current.NoticeSeconds,
+            UiSettings.NoticeSecondsMin, UiSettings.NoticeSecondsMax);
+        query.Add("notice=" + noticeSeconds);
+        return url + "?" + string.Join("&", query);
     }
 
     private void ReloadEditor()

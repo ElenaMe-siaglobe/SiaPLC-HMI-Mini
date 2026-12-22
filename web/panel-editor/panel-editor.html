@@ -1,5 +1,5 @@
 <!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
-<!-- SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-FREE -->
+<!-- SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-MIT -->
 <!DOCTYPE html>
 <html lang="ru" data-hmi-theme="qubit-11">
 <head>
@@ -119,9 +119,13 @@
     </aside>
 
     <main class="center" id="center">
+      <!-- Распорка задаёт высоту прокрутки; сам холст масштабируется transform. -->
+      <div class="stage-scroll-extent" id="stage-scroll-extent" aria-hidden="true"></div>
       <div class="device-stage" id="device-stage">
         <div class="device" id="device">
           <div class="canvas" id="canvas" aria-label="Холст панели"></div>
+          <!-- Пунктир первого экрана: ниже него продолжается прокручиваемая часть. -->
+          <div class="viewport-boundary" id="viewport-boundary" aria-hidden="true" hidden></div>
         </div>
       </div>
     </main>
@@ -146,11 +150,11 @@
   <!-- Стартовая плашка бета-тестирования: показывается один раз за запуск программы. -->
   <div class="beta-notice" id="beta-notice" role="dialog" aria-modal="true" aria-labelledby="beta-notice-title" hidden>
     <div class="beta-notice-card">
-      <div class="beta-badge">Бета</div>
-      <h2 id="beta-notice-title">Программа в бета-тестировании</h2>
-      <p>Идёт проверка и стандартизация всех виджетов. Мы приводим их к единому стандарту: некоторые виджеты могут получить новые названия, быть разделены на части или изменить набор параметров.</p>
-      <p>Поэтому панель, собранная в бета-версии, после обновления может потребоваться проверить и поправить. Это не значит, что изменится всё — затронуты будут только виджеты, которых коснулась стандартизация.</p>
+      <h2 id="beta-notice-title"><span class="beta-line">Проект развивается ·</span><span class="beta-line">Следите за обновлениями</span></h2>
       <button class="btn beta-ok" id="beta-notice-ok" type="button">Понятно</button>
+      <div class="beta-progress" id="beta-notice-progress" role="progressbar" aria-label="До закрытия окна сообщения" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+        <div class="beta-progress-fill" id="beta-notice-progress-fill"></div>
+      </div>
     </div>
   </div>
 

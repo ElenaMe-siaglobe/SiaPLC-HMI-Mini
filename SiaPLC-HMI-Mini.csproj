@@ -14,9 +14,9 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Description>SiaPLC-HMI-Mini — отдельный редактор панели оператора: panel.json и библиотека виджетов</Description>
     <FileDescription>SiaPLC-HMI-Mini — редактор панели оператора</FileDescription>
-    <Version>0.1.66</Version>
-    <FileVersion>0.1.66</FileVersion>
-    <AssemblyVersion>0.1.66</AssemblyVersion>
+    <Version>0.1.78</Version>
+    <FileVersion>0.1.78</FileVersion>
+    <AssemblyVersion>0.1.78</AssemblyVersion>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -57,6 +57,7 @@
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\SystemExamples.cs" Link="Linked\SystemExamples.cs" />
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\MiniApi.cs" Link="Linked\MiniApi.cs" />
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\Localization.cs" Link="Linked\Localization.cs" />
+    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\BuildInfo.cs" Link="Linked\BuildInfo.cs" />
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\UiLocalizer.cs" Link="Linked\UiLocalizer.cs" />
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\UserStandart.cs" Link="Linked\UserStandart.cs" />
     <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Models\ThemeSpec.cs" Link="Linked\ThemeSpec.cs" />
