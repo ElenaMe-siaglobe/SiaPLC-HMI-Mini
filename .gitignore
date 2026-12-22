@@ -27,3 +27,7 @@ build.json
 # Сборочные отчёты, генерируемые обходом дерева.
 Standards/*-tree-report.txt
 Standards/widgets/tree-report.txt
+
+# HANDOFF.md — внутренний документ, на GitHub не заливается (передача смены).
+HANDOFF.md
+**/HANDOFF.md
