@@ -1,0 +1,147 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+:root {
+  color-scheme: normal;
+  --tu-accent: #34d399;
+  --tu-text: #e8f0ff;
+  --tu-muted: #9fb0d0;
+  --tu-card: rgba(16, 26, 43, .82);
+  --tu-border: rgba(148, 163, 184, .24);
+  --tu-off: #334155;
+  --tu-knob: #ffffff;
+}
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+}
+body {
+  color: var(--tu-text);
+  font-family: "Segoe UI", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+body.sia-wait .tu { visibility: hidden; }
+
+.tu {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--tu-text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 14px;
+}
+.tu--card {
+  background: var(--tu-card);
+  border-color: var(--tu-border);
+}
+.tu--light {
+  --tu-text: #162033;
+  --tu-muted: #526174;
+  --tu-card: rgba(255, 255, 255, .9);
+  --tu-border: rgba(100, 116, 139, .28);
+  --tu-off: #cbd5e1;
+  --tu-knob: #ffffff;
+}
+.tu--light.tu--card {
+  box-shadow: 0 6px 18px rgba(15, 23, 42, .08);
+}
+.tu-title {
+  flex: 0 0 auto;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--tu-muted);
+  overflow-wrap: anywhere;
+}
+.tu-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--tu-cols, 2), minmax(0, 1fr));
+  align-content: start;
+  gap: 8px 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.tu-row {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 2px 0;
+  margin: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tu-row:focus-visible {
+  outline: 2px solid var(--tu-accent);
+  outline-offset: 2px;
+}
+.tu-row:disabled {
+  cursor: not-allowed;
+  opacity: .56;
+}
+.tu-track {
+  position: relative;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--tu-off);
+  border: 1px solid rgba(255, 255, 255, .1);
+}
+.tu--light .tu-track { border-color: rgba(15, 23, 42, .08); }
+.tu-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--tu-knob);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+}
+.tu--animate .tu-track { transition: background .16s ease, border-color .16s ease; }
+.tu--animate .tu-knob { transition: transform .16s ease; }
+.tu-row[aria-checked="true"] .tu-track { background: var(--tu-accent); border-color: transparent; }
+.tu-row[aria-checked="true"] .tu-knob { transform: translateX(20px); }
+.tu-row:hover:not(:disabled) .tu-track { box-shadow: 0 0 0 3px rgba(52, 211, 153, .16); }
+.tu--light .tu-row:hover:not(:disabled) .tu-track { box-shadow: 0 0 0 3px rgba(15, 23, 42, .08); }
+.tu-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--tu-muted);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: auto;
+}
+.tu-row[aria-checked="true"] .tu-label { color: var(--tu-text); }

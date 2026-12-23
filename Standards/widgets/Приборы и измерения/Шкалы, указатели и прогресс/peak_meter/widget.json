@@ -22,11 +22,12 @@
   "alarmHigh": 90,
   "holdMs": 1800,
   "decay": 0.7,
-  "showPeakFrom": 0
+  "showPeakFrom": 0,
+  "bind": ""
  },
  "bindings": [
   {
-   "tag": "value",
+   "tag": "bind",
    "direction": "read",
    "type": "number"
   }

@@ -22,6 +22,10 @@ import {
 import { initInspector, renderInspector, syncInspectorGeometry } from "./inspector.js";
 import { initHmiTheme, initBetaNotice } from "./theme.js";
 
+// Тема HMI изменилась — сразу отдаём новый признак dark/light виджетам,
+// не пересоздавая iframe и не дожидаясь следующего опроса.
+document.addEventListener("hmi-theme-changed", () => refreshLive(true));
+
 if (window.location.protocol === "file:") {
   const warn = document.getElementById("file-warning");
   if (warn) warn.style.display = "block";
@@ -414,10 +418,25 @@ function openLinks() {
     (page.widgets || []).forEach((w) => widgets.push({ w, pageId: page.id, pageName: page.name || page.id }));
   });
   (panel.sharedWidgets || []).forEach((w) => widgets.push({ w, pageId: null, pageName: "общие" }));
-  const linkKey = (w) => (w.props && String(w.props.targetKey || w.props.bind || "")) || "";
-  const linked = widgets.filter((x) => linkKey(x.w));
-  const broken = linked.filter((x) => !byKey.has(linkKey(x.w)));
-  const ok = linked.filter((x) => byKey.has(linkKey(x.w)));
+  // У обычного виджета одна привязка; у toggle-universal — по ключу на каждый items[].
+  const linkKeys = (w) => {
+    const props = w.props || {};
+    if (w.type === "toggle-universal" && Array.isArray(props.items)) {
+      const keys = [];
+      props.items.forEach((item) => {
+        const key = item && typeof item === "object" ? String(item.key || "").trim() : "";
+        if (key && !keys.includes(key)) keys.push(key);
+      });
+      if (keys.length) return keys;
+    }
+    const one = String(props.targetKey || props.bind || "").trim();
+    return one ? [one] : [];
+  };
+  const linkEntries = [];
+  widgets.forEach((x) => { linkKeys(x.w).forEach((key) => linkEntries.push({ x, key })); });
+  const linked = widgets.filter((x) => linkKeys(x.w).length > 0);
+  const broken = linkEntries.filter((entry) => !byKey.has(entry.key));
+  const ok = linkEntries.filter((entry) => byKey.has(entry.key));
   const unbound = widgets.length - linked.length;
   // Кубики без своего названия: на схеме из десяти «Веб-табло» ничего не понять.
   const unnamed = cubes.filter((cube) => !String(cube.title || "").trim());
@@ -461,7 +480,7 @@ function openLinks() {
   }
 
   cubes.forEach((cube) => {
-    const items = ok.filter((x) => linkKey(x.w) === cube.key);
+    const items = ok.filter((entry) => entry.key === cube.key).map((entry) => entry.x);
     const named = String(cube.title || "").trim();
     const row = el("div", "links-row");
     const title = el("div", "links-cube");
@@ -483,8 +502,9 @@ function openLinks() {
   if (broken.length) {
     const row = el("div", "links-row");
     row.append(el("div", "links-cube", "Битые связи"));
-    broken.forEach((x) => {
-      row.append(el("div", "links-broken", (x.pageName ? x.pageName + " · " : "") + x.w.type + " · " + x.w.id + " → " + linkKey(x.w)));
+    broken.forEach((entry) => {
+      const x = entry.x;
+      row.append(el("div", "links-broken", (x.pageName ? x.pageName + " · " : "") + x.w.type + " · " + x.w.id + " → " + entry.key));
     });
     modal.append(row);
   }

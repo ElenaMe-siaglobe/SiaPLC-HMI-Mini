@@ -18,12 +18,18 @@
   "step": 1,
   "unit": "%",
   "bind": "value",
-  "action": "value"
+  "action": "value",
+  "targetKey": ""
  },
  "bindings": [
   {
-   "tag": "value",
+   "tag": "bind",
    "direction": "readwrite",
+   "type": "number"
+  },
+  {
+   "tag": "targetKey",
+   "direction": "write",
    "type": "number"
   }
  ],

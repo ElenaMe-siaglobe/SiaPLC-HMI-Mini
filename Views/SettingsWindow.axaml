@@ -181,13 +181,12 @@
 
         <LayoutTransformControl x:Name="SettingsScaleHost" Grid.Row="1">
           <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <Grid Margin="18,16,18,18" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="12">
+            <Grid Margin="10,10,10,10" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
 
               <!-- Общие параметры: слева язык/тема/обновление (как раньше), справа выбор Атласа и пояснение -->
               <controls:ThemeCard Grid.Row="0" Classes="card" Padding="18,14,18,16">
                 <StackPanel Spacing="10">
-                  <TextBlock Classes="cardTitle" Text="Общие параметры"/>
-                  <Grid ColumnDefinitions="*,Auto,2*" ColumnSpacing="18">
+                  <Grid ColumnDefinitions="*,Auto,2*" ColumnSpacing="12">
                     <StackPanel Grid.Column="0" Spacing="10">
                       <StackPanel Spacing="6">
                         <TextBlock Classes="caption" Text="Язык интерфейса"/>
@@ -203,8 +202,6 @@
                       </StackPanel>
                       <Border Height="1" Background="{DynamicResource ThLineBrush}"/>
                       <StackPanel Spacing="6">
-                        <TextBlock Text="Обновление" FontSize="13" FontWeight="Bold"
-                                   Foreground="{DynamicResource ThTextBrush}"/>
                         <TextBlock x:Name="UpdateStatusText" Classes="small"/>
                         <Button Classes="tool" Content="Проверить обновление"
                                 Click="OnUpdateClick" HorizontalAlignment="Left"/>
@@ -250,8 +247,7 @@
               <!-- Отображение: одна широкая карточка, два слайдера Slider.aged в ряд -->
               <controls:ThemeCard Grid.Row="1" Classes="card" Padding="18,14,18,16">
                 <StackPanel Spacing="8">
-                  <TextBlock Classes="cardTitle" Text="Отображение"/>
-                  <Grid ColumnDefinitions="*,*,*" ColumnSpacing="18">
+                  <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
                     <StackPanel Grid.Column="0" Spacing="6">
                       <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Classes="caption" Text="Размер шрифта"/>
@@ -281,7 +277,6 @@
               <!-- Ярлык и трей: отдельная широкая карточка, два чекбокса в один ряд -->
               <controls:ThemeCard Grid.Row="2" Classes="card" Padding="18,14,18,16">
                 <StackPanel Spacing="10">
-                  <TextBlock Classes="cardTitle" Text="Ярлык и трей"/>
                   <Grid ColumnDefinitions="*,*" ColumnSpacing="18">
                     <CheckBox Grid.Column="0" x:Name="StartInTrayCheck" Content="Запускать свёрнуто в трей" VerticalAlignment="Center"/>
                     <CheckBox Grid.Column="1" x:Name="OpenMaximizedCheck" Content="Открывать окно на весь экран" VerticalAlignment="Center"/>

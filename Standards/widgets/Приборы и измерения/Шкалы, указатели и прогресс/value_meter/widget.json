@@ -10,7 +10,8 @@
   "unit": "%",
   "min": 0,
   "max": 100,
-  "decimals": 0
+  "decimals": 0,
+  "bind": ""
  },
  "demo": {
   "type": "value_meter",
@@ -24,5 +25,12 @@
  "author": "Elena Me · https://vk.ru/siaplc",
  "company": "SiaGlobe · https://siaplc.ru",
  "group": "Шкалы, указатели и прогресс",
- "version": "1.0.0"
+ "version": "1.0.0",
+ "bindings": [
+  {
+   "tag": "bind",
+   "direction": "read",
+   "type": "number"
+  }
+ ]
 }

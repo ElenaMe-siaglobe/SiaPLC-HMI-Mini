@@ -7,10 +7,24 @@
  "params": {
   "label": "Старт",
   "kind": "primary",
-  "disabled": false
+  "disabled": false,
+  "targetKey": "",
+  "can": ""
  },
  "author": "Elena Me · https://vk.ru/siaplc",
  "company": "SiaGlobe · https://siaplc.ru",
  "group": "Команды и аварийный останов",
- "version": "1.0.0"
+ "version": "1.0.0",
+ "bindings": [
+  {
+   "tag": "targetKey",
+   "direction": "write",
+   "type": "bool"
+  },
+  {
+   "tag": "can",
+   "direction": "read",
+   "type": "bool"
+  }
+ ]
 }

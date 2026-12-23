@@ -127,17 +127,6 @@ export const WIDGET_TYPES = {
       { key: "bind", label: "Ключ настроек", type: "text" }
     ]
   },
-  clock_settings: {
-    name: "Настройки часов",
-    dir: "widgets/clock_settings",
-    defaultSize: { w: 720, h: 360 },
-    defaultProps: { title: "НАСТРОЙКИ ЧАСОВ", hint: "Переключатели сохраняются на плате сразу.", bind: "clock" },
-    schema: [
-      { key: "title", label: "Заголовок", type: "text" },
-      { key: "hint", label: "Подсказка", type: "text" },
-      { key: "bind", label: "Ключ настроек", type: "text" }
-    ]
-  },
   temperature_big: {
     name: "Температура (крупно)",
     dir: "widgets/temperature_big",

@@ -6,6 +6,7 @@
 import { getCurrentWidgets, panel } from "./state.js";
 import { frameMap } from "./canvas.js";
 import { isEditMode, navigateWidgetAction, setLiveSceneProvider } from "./runtime.js";
+import { hmiThemeAppearance } from "./theme.js";
 
 const CASE_ID = new URLSearchParams(window.location.search || "").get("case") || "";
 const CASE_QUERY = CASE_ID ? "?case=" + encodeURIComponent(CASE_ID) : "";
@@ -109,12 +110,14 @@ function sceneFor(w) {
   const live = state || {};
   return {
     values: Object.assign({}, w.props || {}, live.values || {}),
+    // Чистая карта живых значений: по ней items[].key читаются без коллизии с props.
+    liveValues: Object.assign({}, live.values || {}),
     log: live.log || [],
     presets: live.presets || (ui && ui.presets && ui.presets.items) || [],
     queue: live.queue || [],
     settings: live.settings || {},
     bench: live.bench || {},
-    ui: ui || {}
+    ui: Object.assign({}, ui || {}, { appearance: hmiThemeAppearance() })
   };
 }
 
@@ -129,6 +132,7 @@ setLiveSceneProvider(sceneFor);
 function liveProps(w) {
   const p = Object.assign({}, w.props || {});
   p.scene = sceneFor(w);
+  p.themeAppearance = hmiThemeAppearance();
   const bind = String(p.bind || "");
 
   if (w.type === "action_button") {
@@ -276,7 +280,9 @@ function apply() {
       return;
     }
 
-    send(w, editing ? w.props : liveProps(w));
+    send(w, editing
+      ? Object.assign({}, w.props || {}, { themeAppearance: hmiThemeAppearance() })
+      : liveProps(w));
   });
   updateChrome();
 }

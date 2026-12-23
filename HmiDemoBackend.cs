@@ -1765,7 +1765,6 @@ public sealed class HmiDemoBackend
     "showSeconds": true,
     "secondsSmall": true,
     "blinkColon": true,
-    "secondsColon": true,
     "alternate": true,
     "timeSeconds": 55,
     "dateSeconds": 5,

@@ -13,10 +13,18 @@
   "lo": 2,
   "warn": 8,
   "alarm": 9,
-  "decimals": 1
+  "decimals": 1,
+  "bind": ""
  },
  "author": "Elena Me · https://vk.ru/siaplc",
  "company": "SiaGlobe · https://siaplc.ru",
  "group": "Давление и вакуум",
- "version": "1.0.0"
+ "version": "1.0.0",
+ "bindings": [
+  {
+   "tag": "bind",
+   "direction": "read",
+   "type": "number"
+  }
+ ]
 }

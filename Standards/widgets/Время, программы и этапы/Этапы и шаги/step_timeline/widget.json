@@ -7,10 +7,18 @@
  "params": {
   "steps": "Ожидание|Продувка|Нагрев|Стерилизация|Готово",
   "active": "Ожидание",
-  "fault": false
+  "fault": false,
+  "bind": ""
  },
  "author": "Elena Me · https://vk.ru/siaplc",
  "company": "SiaGlobe · https://siaplc.ru",
  "group": "Этапы и шаги",
- "version": "1.0.0"
+ "version": "1.0.0",
+ "bindings": [
+  {
+   "tag": "bind",
+   "direction": "read",
+   "type": "any"
+  }
+ ]
 }

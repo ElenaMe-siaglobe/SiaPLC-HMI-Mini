@@ -23,7 +23,7 @@
  },
  "bindings": [
   {
-   "tag": "valve",
+   "tag": "bind",
    "direction": "read",
    "type": "bool"
   }

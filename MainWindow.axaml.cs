@@ -24,7 +24,7 @@ namespace SiaPLC.HmiMini;
 public partial class MainWindow : ChromeWindow
 {
     private readonly string _root = AppContext.BaseDirectory;
-    private readonly string _projectsDir;
+    private string _projectsDir;
     private readonly int _port;
     private string _case = string.Empty;
     private string _themeId = HmiThemeCatalog.Default.Id;
@@ -38,6 +38,7 @@ public partial class MainWindow : ChromeWindow
     private Button? _reloadButton;
     private Button? _settingsButton;
     private Button? _helpButton;
+    private Button? _updateButton;
     private Button? _bottomButton;
     private Button? _moreSettingsButton;
     private ComboBox? _themeBox;
@@ -54,21 +55,40 @@ public partial class MainWindow : ChromeWindow
     {
         InitializeComponent();
 
+        // Основная форма — прямоугольная, с тонкой акцентной рамкой и штатным
+        // изменением размера за край/угол, как в SiaPLC-FBD-Mini и SiaAI-Status.
+        WindowDecorations = Avalonia.Controls.WindowDecorations.BorderOnly;
+        ExtendClientAreaToDecorationsHint = true;
+        ExtendClientAreaTitleBarHeightHint = 46;
+        TransparencyLevelHint = new[] { WindowTransparencyLevel.None };
+        SquareWindowFrame = true;
+
         var config = ReadConfig();
         _port = config["port"]?.GetValue<int>() ?? 48902;
-        _projectsDir = ResolveProjectsDir(config["projectsDir"]?.GetValue<string>());
         _case = config["case"]?.GetValue<string>()?.Trim() ?? string.Empty;
         _atlasPort = config["atlas_port"]?.GetValue<int>() ?? 48812;
         _themeId = HmiThemeCatalog.Find(config["theme"]?.GetValue<string>()).Id;
 
-        // Из SiaPLC-FBD-Mini панель открывается с --case <id>: показываем именно её.
+        // Из SiaPLC-FBD-Mini панель открывается с --case <id> и --projects <папка проектов>:
+        // показываем именно её и берём проекты из фактической папки запустившего FBD,
+        // а не из устаревшего config.json рядом с HMI (программы могут лежать в разных местах).
         var argv = Environment.GetCommandLineArgs();
+        var projectsDirArg = string.Empty;
         for (var i = 0; i + 1 < argv.Length; i++)
         {
             if (argv[i].Equals("--case", StringComparison.OrdinalIgnoreCase))
             {
                 _case = argv[i + 1].Trim();
             }
+            else if (argv[i].Equals("--projects", StringComparison.OrdinalIgnoreCase))
+            {
+                projectsDirArg = argv[i + 1].Trim().Trim('"');
+            }
+        }
+        _projectsDir = ResolveProjectsDir(projectsDirArg.Length > 0 ? projectsDirArg : config["projectsDir"]?.GetValue<string>());
+        if (projectsDirArg.Length > 0)
+        {
+            SaveProjectsDirToConfig(_projectsDir);
         }
 
         Loc.Init(_root);
@@ -260,6 +280,8 @@ public partial class MainWindow : ChromeWindow
         rightBar.Children.Add(_moreSettingsButton);
         _helpButton = HelpButton(Loc.T("Открыть SiaPLC-Atlas в браузере — локальный адрес этой сети (F1)"), OpenAtlasInBrowser);
         rightBar.Children.Add(_helpButton);
+        _updateButton = UpdateButton(Loc.T("Запустить SiaUpdater"), Loc.T("Обновление"), RunSiaUpdater);
+        rightBar.Children.Add(_updateButton);
         _settingsButton = PanelButton("\uE713", Loc.T("Настройки"), ShowSettings, icon: true);
         rightBar.Children.Add(_settingsButton);
         HeaderRight = rightBar;
@@ -484,7 +506,8 @@ public partial class MainWindow : ChromeWindow
                 var idJson = JsonSerializer.Serialize(theme.Id);
                 _ = WebHost.ExecuteScriptAsync(
                     "(function(){document.documentElement.dataset.hmiTheme=" + idJson +
-                    ";var s=document.getElementById('theme-select');if(s)s.value=" + idJson + ";})()");
+                    ";var s=document.getElementById('theme-select');if(s)s.value=" + idJson +
+                    ";document.dispatchEvent(new CustomEvent('hmi-theme-changed'));})()");
             }
             catch (Exception ex)
             {
@@ -510,6 +533,26 @@ public partial class MainWindow : ChromeWindow
         catch (Exception ex)
         {
             Log("config темы: " + ex.Message);
+        }
+    }
+
+    /// <summary>Запомнить фактическую папку проектов, полученную от FBD: при следующем
+    /// самостоятельном запуске HMI откроет проекты из того же места.</summary>
+    private void SaveProjectsDirToConfig(string dir)
+    {
+        try
+        {
+            var path = Path.Combine(_root, "config.json");
+            var json = File.Exists(path)
+                ? JsonNode.Parse(File.ReadAllText(path)) as JsonObject ?? new JsonObject()
+                : new JsonObject();
+            json["projectsDir"] = dir;
+            File.WriteAllText(path, json.ToJsonString(new JsonSerializerOptions { WriteIndented = true }),
+                new UTF8Encoding(false));
+        }
+        catch (Exception ex)
+        {
+            Log("config папки проектов: " + ex.Message);
         }
     }
 
@@ -634,6 +677,11 @@ public partial class MainWindow : ChromeWindow
         if (_reloadButton is not null) { _reloadButton.Content = Loc.T("Обновить"); ToolTip.SetTip(_reloadButton, Loc.T("Перечитать панель из проекта")); }
         if (_moreSettingsButton is not null) { _moreSettingsButton.Content = Loc.T("Доп. настройки"); ToolTip.SetTip(_moreSettingsButton, Loc.T("Доп. настройки холста")); }
         if (_helpButton is not null) ToolTip.SetTip(_helpButton, Loc.T("Открыть SiaPLC-Atlas в браузере — локальный адрес этой сети (F1)"));
+        if (_updateButton is not null)
+        {
+            ToolTip.SetTip(_updateButton, Loc.T("Запустить SiaUpdater"));
+            Avalonia.Automation.AutomationProperties.SetName(_updateButton, Loc.T("Обновление"));
+        }
         if (_settingsButton is not null) ToolTip.SetTip(_settingsButton, Loc.T("Настройки"));
         if (_themeBox is not null) ToolTip.SetTip(_themeBox, Loc.T("Тема оформления"));
         if (_bottomButton is not null) ToolTip.SetTip(_bottomButton, Loc.T(_toBottom ? "Вернуть стартовый размер окна" : "Развернуть на весь экран (поверх панели задач)"));
@@ -735,6 +783,76 @@ public partial class MainWindow : ChromeWindow
         return button;
     }
 
+    /// <summary>
+    /// Иконка обновления по Стандарту №1 (круг со стрелкой, viewBox 24×24,
+    /// штрих 1.75, круглые концы). Нажатие только запускает SiaUpdater рядом
+    /// с программой: что делать с обновлением, решает человек.
+    /// </summary>
+    private const string UpdateIconPath = "M21 12a9 9 0 1 1-2.64-6.36L21 8 M21 3v5h-5";
+
+    private static Button UpdateButton(string tip, string name, Action click)
+    {
+        var glyph = new Avalonia.Controls.Shapes.Path
+        {
+            Data = Avalonia.Media.Geometry.Parse(UpdateIconPath),
+            Width = 18,
+            Height = 18,
+            Stretch = Avalonia.Media.Stretch.Uniform,
+            StrokeThickness = 1.75,
+            StrokeLineCap = Avalonia.Media.PenLineCap.Round,
+            StrokeJoin = Avalonia.Media.PenLineJoin.Round,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        var button = new Button
+        {
+            Content = glyph,
+            MinWidth = 34,
+            MinHeight = 32,
+            Padding = new Thickness(0),
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
+            Classes = { "panelbar" }
+        };
+        glyph.Bind(Avalonia.Controls.Shapes.Shape.StrokeProperty,
+            button.GetObservable(Avalonia.Controls.Primitives.TemplatedControl.ForegroundProperty));
+        ToolTip.SetTip(button, tip);
+        Avalonia.Automation.AutomationProperties.SetAutomationId(button, "Update");
+        Avalonia.Automation.AutomationProperties.SetName(button, name);
+        button.Click += (_, _) => click();
+        return button;
+    }
+
+    /// <summary>Ручной запуск SiaUpdater без аргументов: он сам найдёт программу в своей папке.</summary>
+    private void RunSiaUpdater()
+    {
+        string exe = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "SiaUpdater.exe"));
+        if (!File.Exists(exe))
+        {
+            Log("SiaUpdater: ручной запуск не выполнен — рядом с программой нет SiaUpdater.exe");
+            FooterStatus.Text = "Рядом с программой нет SiaUpdater.exe — обновление недоступно";
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = exe,
+                WorkingDirectory = AppContext.BaseDirectory,
+                UseShellExecute = true
+            });
+            Log("SiaUpdater: ручной запуск по кнопке «Обновление» — " + exe);
+            FooterStatus.Text = "SiaUpdater запущен";
+        }
+        catch (Exception ex)
+        {
+            Log("SiaUpdater: ручной запуск не удался — " + ex.GetType().Name + ": " + ex.Message);
+            FooterStatus.Text = "Не удалось запустить SiaUpdater";
+        }
+    }
+
     // ── подвал окна ────────────────────────────────────────────────────────
     private void BuildFooter()
     {
@@ -812,13 +930,15 @@ public partial class MainWindow : ChromeWindow
     }
 
     /// <summary>Переключить проект в уже открытом окне (выбор в панели или просьба из FBD).</summary>
-    private void SwitchCase(string caseId)
+    private void SwitchCase(string caseId, bool forceReload = false)
     {
         _case = caseId;
         var project = ProjectCatalog.List(_projectsDir)
             .FirstOrDefault(item => item.Case.Equals(caseId, StringComparison.OrdinalIgnoreCase));
         FooterProject.Content = "Проект: " + (project?.Title ?? caseId);
-        WebHost.Source = EditorUrl(_case);
+        ToolTip.SetTip(FooterProject,
+            (project?.Path ?? Path.Combine(_projectsDir, caseId)) + Environment.NewLine + _projectsDir);
+        WebHost.Source = EditorUrl(_case, forceReload ? DateTime.Now.Ticks : 0);
         FooterStatus.Text = "проект открыт";
         Log("проект выбран: " + caseId);
     }
@@ -829,9 +949,49 @@ public partial class MainWindow : ChromeWindow
     /// Раньше здесь менялась только страница, а окно оставалось под FBD —
     /// казалось, что кнопка зависла.
     /// </summary>
-    private void ShowCaseFromRequest(string caseId)
+    private void ShowCaseFromRequest(string caseId, string projectsDir = "")
     {
-        SwitchCase(caseId);
+        var rootChanged = false;
+        // FBD передаёт свою фактическую папку проектов: программы могут стоять в
+        // разных местах, а в config.json HMI мог остаться старый корень. Меняем
+        // корень на лету (и запоминаем), иначе --case ищется не в той папке.
+        if (!string.IsNullOrWhiteSpace(projectsDir))
+        {
+            try
+            {
+                var full = Path.GetFullPath(projectsDir.Trim());
+                if (Directory.Exists(full))
+                {
+                    if (!string.Equals(_projectsDir, full, StringComparison.OrdinalIgnoreCase))
+                    {
+                        _projectsDir = full;
+                        rootChanged = true;
+                        _panelApi = new PanelEditorApi(_root, _projectsDir, () => _case, Log);
+                        SaveProjectsDirToConfig(_projectsDir);
+                        Log("папка проектов из FBD: " + _projectsDir);
+                        LoadProjects();
+                    }
+                }
+                else
+                {
+                    Log("папка проектов из FBD не найдена: " + full);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log("папка проектов из FBD: " + ex.Message);
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(caseId))
+        {
+            SwitchCase(caseId, rootChanged);
+        }
+        else
+        {
+            LoadProjects();
+            WebHost.Source = EditorUrl(_case, rootChanged ? DateTime.Now.Ticks : 0);
+        }
         try
         {
             if (!IsVisible)
@@ -1041,9 +1201,10 @@ public partial class MainWindow : ChromeWindow
         if (path.StartsWith("/api/open-case", StringComparison.OrdinalIgnoreCase))
         {
             var caseId = RequestedCase(query, body);
-            if (caseId.Length > 0)
+            var projectsDir = RequestedProjectsDir(query, body);
+            if (caseId.Length > 0 || projectsDir.Length > 0)
             {
-                Avalonia.Threading.Dispatcher.UIThread.Post(() => ShowCaseFromRequest(caseId));
+                Avalonia.Threading.Dispatcher.UIThread.Post(() => ShowCaseFromRequest(caseId, projectsDir));
             }
 
             return MiniResponse.Json("{\"ok\":true}");
@@ -1234,6 +1395,52 @@ public partial class MainWindow : ChromeWindow
         catch
         {
             // битая строка запроса — без переключения
+        }
+
+        return string.Empty;
+    }
+
+    private static string RequestedProjectsDir(string query, string body)
+    {
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(body) && JsonNode.Parse(body) is JsonObject json)
+            {
+                var value = json["projectsDir"]?.GetValue<string>()?.Trim()
+                    ?? json["projects"]?.GetValue<string>()?.Trim();
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    return value;
+                }
+            }
+        }
+        catch
+        {
+            // не json — пробуем строку запроса
+        }
+
+        try
+        {
+            foreach (var pair in (query ?? string.Empty).TrimStart('?')
+                         .Split('&', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var index = pair.IndexOf('=');
+                if (index <= 0 || (!pair[..index].Equals("projectsDir", StringComparison.OrdinalIgnoreCase)
+                    && !pair[..index].Equals("projects", StringComparison.OrdinalIgnoreCase)))
+                {
+                    continue;
+                }
+
+                var value = Uri.UnescapeDataString(pair[(index + 1)..]).Trim();
+                if (value.Length > 0)
+                {
+                    return value;
+                }
+            }
+        }
+        catch
+        {
+            // битая строка запроса — без переключения корня
         }
 
         return string.Empty;

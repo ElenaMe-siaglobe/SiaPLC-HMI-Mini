@@ -21,11 +21,12 @@
   "alarmHigh": 140,
   "decimals": 1,
   "surface": "card",
-  "accent": "auto"
+  "accent": "auto",
+  "bind": ""
  },
  "bindings": [
   {
-   "tag": "temperature",
+   "tag": "bind",
    "direction": "read",
    "type": "number"
   }

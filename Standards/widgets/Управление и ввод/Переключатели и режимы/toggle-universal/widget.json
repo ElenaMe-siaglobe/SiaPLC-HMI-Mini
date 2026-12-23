@@ -1,0 +1,124 @@
+{
+ "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+ "id": "toggle-universal",
+ "name": "Тумблер Universal",
+ "category": "Управление и ввод",
+ "group": "Переключатели и режимы",
+ "purpose": "Плитка из нескольких независимых булевых тумблеров с подписью справа от каждого.",
+ "how": "Каждый пункт items[] — отдельный булев ключ существующего блока hmi.web_switch схемы FBD. В live режиме состояние читается из scene.values или scene.liveValues по key каждого пункта; клик отправляет action=set с payload {key, value: 0|1}. Режим редактирования показывает value пункта и не отправляет команды. Количество пунктов — items.length; количество по горизонтали задаёт columns с автоматическим уменьшением на узкой плите.",
+ "hint": "Добавь на панель плитку тумблеров и выбери ключи существующих Веб-переключателей схемы.",
+ "version": "1.0.0",
+ "display": [
+  "control"
+ ],
+ "params": {
+  "title": "Тумблеры",
+  "columns": 2,
+  "items": [
+   {
+    "id": "toggle-1",
+    "key": "switch_1",
+    "label": "Тумблер 1",
+    "value": false
+   },
+   {
+    "id": "toggle-2",
+    "key": "switch_2",
+    "label": "Тумблер 2",
+    "value": false
+   },
+   {
+    "id": "toggle-3",
+    "key": "switch_3",
+    "label": "Тумблер 3",
+    "value": false
+   },
+   {
+    "id": "toggle-4",
+    "key": "switch_4",
+    "label": "Тумблер 4",
+    "value": false
+   }
+  ],
+  "colorOn": "#34D399",
+  "colorOff": "auto",
+  "background": true,
+  "themeMode": "auto",
+  "disabled": false
+ },
+ "bindings": [
+  {
+   "tag": "items[].key",
+   "direction": "readwrite",
+   "type": "bool",
+   "multiple": true
+  }
+ ],
+ "events": [
+  {
+   "type": "set",
+   "payload": {
+    "key": "string",
+    "value": "number"
+   }
+  }
+ ],
+ "files": [
+  "widget.html",
+  "widget.js",
+  "widget.css"
+ ],
+ "demo": {
+  "title": "Тумблеры",
+  "columns": 2,
+  "items": [
+   {
+    "id": "toggle-1",
+    "key": "switch_1",
+    "label": "Тумблер 1",
+    "value": false
+   },
+   {
+    "id": "toggle-2",
+    "key": "switch_2",
+    "label": "Тумблер 2",
+    "value": false
+   },
+   {
+    "id": "toggle-3",
+    "key": "switch_3",
+    "label": "Тумблер 3",
+    "value": false
+   },
+   {
+    "id": "toggle-4",
+    "key": "switch_4",
+    "label": "Тумблер 4",
+    "value": false
+   }
+  ],
+  "colorOn": "#34D399",
+  "colorOff": "auto",
+  "background": true,
+  "themeMode": "auto",
+  "disabled": false
+ },
+ "sizes": {
+  "tablet": {
+   "w": 6,
+   "h": 4
+  },
+  "phone": {
+   "w": 6,
+   "h": 5
+  }
+ },
+ "minSize": {
+  "w": 3,
+  "h": 2
+ },
+ "sizesVersion": 2,
+ "phoneRows": 5,
+ "author": "Elena Me · https://vk.ru/siaplc",
+ "company": "SiaGlobe · https://siaplc.ru"
+}

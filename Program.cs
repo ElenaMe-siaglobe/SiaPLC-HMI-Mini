@@ -16,8 +16,8 @@ internal static class Program
         if (!created)
         {
             // Вторая копия не открывает второе окно: она просит первую показать
-            // нужный проект (из SiaPLC-FBD-Mini приходит --case <id>) и уходит.
-            ForwardToRunningInstance(CaseArg(args));
+            // нужный проект (из SiaPLC-FBD-Mini приходят --case и --projects) и уходит.
+            ForwardToRunningInstance(CaseArg(args), ProjectsArg(args));
             return;
         }
 
@@ -36,6 +36,19 @@ internal static class Program
             if (args[i].Equals("--case", StringComparison.OrdinalIgnoreCase))
             {
                 return args[i + 1].Trim();
+            }
+        }
+
+        return string.Empty;
+    }
+
+    private static string ProjectsArg(string[] args)
+    {
+        for (var i = 0; i + 1 < args.Length; i++)
+        {
+            if (args[i].Equals("--projects", StringComparison.OrdinalIgnoreCase))
+            {
+                return args[i + 1].Trim().Trim('"');
             }
         }
 
@@ -65,9 +78,9 @@ internal static class Program
         return 48902;
     }
 
-    private static void ForwardToRunningInstance(string caseId)
+    private static void ForwardToRunningInstance(string caseId, string projectsDir)
     {
-        if (caseId.Length == 0)
+        if (caseId.Length == 0 && projectsDir.Length == 0)
         {
             return;
         }
@@ -75,10 +88,12 @@ internal static class Program
         try
         {
             using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
-            var body = new StringContent(
-                "{\"case\":" + JsonSerializer.Serialize(caseId) + "}",
-                Encoding.UTF8,
-                "application/json");
+            var payload = new JsonObject { ["case"] = caseId };
+            if (projectsDir.Length > 0)
+            {
+                payload["projectsDir"] = projectsDir;
+            }
+            var body = new StringContent(payload.ToJsonString(), Encoding.UTF8, "application/json");
             client.PostAsync("http://127.0.0.1:" + ReadPort() + "/api/open-case", body)
                 .GetAwaiter()
                 .GetResult();

@@ -8,7 +8,8 @@
   "title": "Насос",
   "on": false,
   "colorOn": "#34d399",
-  "colorOff": "#334155"
+  "colorOff": "#334155",
+  "bind": ""
  },
  "demo": {
   "type": "status_lamp",
@@ -20,5 +21,12 @@
  "author": "Elena Me · https://vk.ru/siaplc",
  "company": "SiaGlobe · https://siaplc.ru",
  "group": "Лампы и состояния",
- "version": "1.0.0"
+ "version": "1.0.0",
+ "bindings": [
+  {
+   "tag": "bind",
+   "direction": "read",
+   "type": "bool"
+  }
+ ]
 }

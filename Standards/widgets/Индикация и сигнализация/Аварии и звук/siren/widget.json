@@ -1,42 +1,58 @@
 {
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
-  "id": "siren",
-  "name": "Сирена",
-  "category": "Индикация и сигнализация",
-  "group": "Аварии и звук",
-  "purpose": "Сирена/зуммер: волны расходятся только при реальном active из live-значения.",
-  "how": "props.bind (или legacy props.tag) → scene.values[bind]; active bool/число → «СИРЕНА» с волнами/«ТИШИНА». Без значения — «—», без случайной анимации.",
-  "hint": "Поставь сирену по биту siren.",
-  "version": "1.1.0",
-  "display": ["indicator", "text"],
-  "params": {
-    "title": "Сирена",
-    "bind": "",
-    "active": false,
-    "color": "#f59e0b"
+ "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+ "id": "siren",
+ "name": "Сирена",
+ "category": "Индикация и сигнализация",
+ "group": "Аварии и звук",
+ "purpose": "Сирена/зуммер: волны расходятся только при реальном active из live-значения.",
+ "how": "props.bind (или legacy props.tag) → scene.values[bind]; active bool/число → «СИРЕНА» с волнами/«ТИШИНА». Без значения — «—», без случайной анимации.",
+ "hint": "Поставь сирену по биту siren.",
+ "version": "1.1.0",
+ "display": [
+  "indicator",
+  "text"
+ ],
+ "params": {
+  "title": "Сирена",
+  "bind": "",
+  "active": false,
+  "color": "#f59e0b"
+ },
+ "bindings": [
+  {
+   "tag": "bind",
+   "direction": "read",
+   "type": "bool"
+  }
+ ],
+ "events": [],
+ "files": [
+  "widget.html",
+  "widget.js",
+  "widget.css"
+ ],
+ "demo": {
+  "title": "Сирена",
+  "bind": "",
+  "active": false,
+  "color": "#f59e0b"
+ },
+ "sizes": {
+  "tablet": {
+   "w": 3,
+   "h": 2
   },
-  "bindings": [
-    { "tag": "bind", "direction": "read", "type": "bool" }
-  ],
-  "events": [],
-  "files": [
-    "widget.html",
-    "widget.js",
-    "widget.css"
-  ],
-  "demo": {
-    "title": "Сирена",
-    "bind": "",
-    "active": false,
-    "color": "#f59e0b"
-  },
-  "sizes": {
-    "tablet": { "w": 3, "h": 2 },
-    "phone": { "w": 3, "h": 2 }
-  },
-  "minSize": { "w": 2, "h": 1 },
-  "sizesVersion": 2,
-  "status": "draft",
-  "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru"
+  "phone": {
+   "w": 3,
+   "h": 2
+  }
+ },
+ "minSize": {
+  "w": 2,
+  "h": 1
+ },
+ "sizesVersion": 2,
+ "status": "draft",
+ "author": "Elena Me · https://vk.ru/siaplc",
+ "company": "SiaGlobe · https://siaplc.ru"
 }

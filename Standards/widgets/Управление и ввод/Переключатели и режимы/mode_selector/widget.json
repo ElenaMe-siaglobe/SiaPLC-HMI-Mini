@@ -25,8 +25,8 @@
  },
  "bindings": [
   {
-   "tag": "value",
-   "direction": "read",
+   "tag": "bind",
+   "direction": "readwrite",
    "type": "number"
   }
  ],

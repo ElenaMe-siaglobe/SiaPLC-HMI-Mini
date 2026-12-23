@@ -1,49 +1,68 @@
 {
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
-  "id": "lcd16",
-  "name": "LCD 16×2",
-  "category": "Индикация и сигнализация",
-  "group": "Табло и матрицы",
-  "purpose": "Двухстрочный LCD-экран 16×2: две строки из live-значений (bind/bind2 или шаблоны с {ключами}).",
-  "how": "props.bind → первая строка, props.bind2 → вторая (значение с | или переводом строки делится на две). props.line1/line2 — шаблоны с {ключами из scene.values}. Строка дополняется до 16 символов; нет данных — «—».",
-  "hint": "Поставь LCD 16×2: две строки из live-значений.",
-  "version": "1.1.0",
-  "display": ["text"],
-  "params": {
-    "title": "",
-    "bind": "",
-    "bind2": "",
-    "line1": "",
-    "line2": "",
-    "text": "",
-    "color": "#7ee0a1"
+ "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+ "id": "lcd16",
+ "name": "LCD 16×2",
+ "category": "Индикация и сигнализация",
+ "group": "Табло и матрицы",
+ "purpose": "Двухстрочный LCD-экран 16×2: две строки из live-значений (bind/bind2 или шаблоны с {ключами}).",
+ "how": "props.bind → первая строка, props.bind2 → вторая (значение с | или переводом строки делится на две). props.line1/line2 — шаблоны с {ключами из scene.values}. Строка дополняется до 16 символов; нет данных — «—».",
+ "hint": "Поставь LCD 16×2: две строки из live-значений.",
+ "version": "1.1.0",
+ "display": [
+  "text"
+ ],
+ "params": {
+  "title": "",
+  "bind": "",
+  "bind2": "",
+  "line1": "",
+  "line2": "",
+  "text": "",
+  "color": "#7ee0a1"
+ },
+ "bindings": [
+  {
+   "tag": "bind",
+   "direction": "read",
+   "type": "text"
   },
-  "bindings": [
-    { "tag": "bind", "direction": "read", "type": "text" },
-    { "tag": "bind2", "direction": "read", "type": "text" }
-  ],
-  "events": [],
-  "files": [
-    "widget.html",
-    "widget.js",
-    "widget.css"
-  ],
-  "demo": {
-    "title": "",
-    "bind": "",
-    "bind2": "",
-    "line1": "",
-    "line2": "",
-    "text": "",
-    "color": "#7ee0a1"
+  {
+   "tag": "bind2",
+   "direction": "read",
+   "type": "text"
+  }
+ ],
+ "events": [],
+ "files": [
+  "widget.html",
+  "widget.js",
+  "widget.css"
+ ],
+ "demo": {
+  "title": "",
+  "bind": "",
+  "bind2": "",
+  "line1": "",
+  "line2": "",
+  "text": "",
+  "color": "#7ee0a1"
+ },
+ "sizes": {
+  "tablet": {
+   "w": 4,
+   "h": 2
   },
-  "sizes": {
-    "tablet": { "w": 4, "h": 2 },
-    "phone": { "w": 4, "h": 2 }
-  },
-  "minSize": { "w": 2, "h": 2 },
-  "sizesVersion": 2,
-  "status": "draft",
-  "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru"
+  "phone": {
+   "w": 4,
+   "h": 2
+  }
+ },
+ "minSize": {
+  "w": 2,
+  "h": 2
+ },
+ "sizesVersion": 2,
+ "status": "draft",
+ "author": "Elena Me · https://vk.ru/siaplc",
+ "company": "SiaGlobe · https://siaplc.ru"
 }

@@ -1,53 +1,70 @@
 {
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
-  "id": "trend_chart",
-  "name": "Живой график",
-  "category": "Приборы и измерения",
-  "group": "Графики и анализ сигнала",
-  "purpose": "Строит скользящий график значения, цели и полос работы нагревателя по живым сообщениям панели.",
-  "how": "Привяжите value к измерению, referenceKey к уставке, heatingKey к булеву сигналу нагрева. История хранится в браузере и не расходует память платы.",
-  "hint": "Оранжевая линия — измерение, синяя пунктирная — цель, оранжевые полосы — нагреватель включён.",
-  "version": "1.0.0",
-  "files": [
-    "widget.html",
-    "widget.js",
-    "widget.css"
-  ],
-  "sizes": {
-    "tablet": {
-      "w": 5,
-      "h": 3
-    },
-    "phone": {
-      "w": 3,
-      "h": 3
-    }
+ "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+ "id": "trend_chart",
+ "name": "Живой график",
+ "category": "Приборы и измерения",
+ "group": "Графики и анализ сигнала",
+ "purpose": "Строит скользящий график значения, цели и полос работы нагревателя по живым сообщениям панели.",
+ "how": "Привяжите value к измерению, referenceKey к уставке, heatingKey к булеву сигналу нагрева. История хранится в браузере и не расходует память платы.",
+ "hint": "Оранжевая линия — измерение, синяя пунктирная — цель, оранжевые полосы — нагреватель включён.",
+ "version": "1.0.0",
+ "files": [
+  "widget.html",
+  "widget.js",
+  "widget.css"
+ ],
+ "sizes": {
+  "tablet": {
+   "w": 5,
+   "h": 3
   },
-  "minSize": {
-    "w": 3,
-    "h": 3
+  "phone": {
+   "w": 3,
+   "h": 3
+  }
+ },
+ "minSize": {
+  "w": 3,
+  "h": 3
+ },
+ "sizesVersion": 2,
+ "params": {
+  "title": "ДИНАМИКА",
+  "unit": "°C",
+  "min": 20,
+  "max": 80,
+  "decimals": 1,
+  "windowSec": 45,
+  "bind": "temperature",
+  "referenceKey": "setpoint",
+  "heatingKey": "heater"
+ },
+ "demo": {
+  "type": "trend_chart",
+  "title": "ДИНАМИКА",
+  "unit": "°C",
+  "min": 20,
+  "max": 80,
+  "decimals": 1,
+  "windowSec": 45
+ },
+ "author": "Elena Me · https://vk.ru/siaplc",
+ "company": "SiaGlobe · https://siaplc.ru",
+ "bindings": [
+  {
+   "tag": "bind",
+   "direction": "read",
+   "type": "number"
   },
-  "sizesVersion": 2,
-  "params": {
-    "title": "ДИНАМИКА",
-    "unit": "°C",
-    "min": 20,
-    "max": 80,
-    "decimals": 1,
-    "windowSec": 45,
-    "bind": "temperature",
-    "referenceKey": "setpoint",
-    "heatingKey": "heater"
+  {
+   "tag": "referenceKey",
+   "direction": "read",
+   "type": "number"
   },
-  "demo": {
-    "type": "trend_chart",
-    "title": "ДИНАМИКА",
-    "unit": "°C",
-    "min": 20,
-    "max": 80,
-    "decimals": 1,
-    "windowSec": 45
-  },
-  "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru"
+  {
+   "tag": "heatingKey",
+   "direction": "read",
+   "type": "bool"
+  }
+ ]
 }

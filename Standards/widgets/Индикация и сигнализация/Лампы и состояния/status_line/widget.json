@@ -1,53 +1,73 @@
 {
-  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
-  "id": "status_line",
-  "name": "Строка состояния",
-  "category": "Индикация и сигнализация",
-  "group": "Лампы и состояния",
-  "purpose": "Одна строка состояния процесса: собирается из нескольких live-значений (шаблон с {ключами}) или из одного props.bind.",
-  "how": "props.text — шаблон: «{status} · {programName} · {target} °C»; {ключ} берётся из scene.values (нет ключа — «—»). props.bind — один ключ. Цвет: tone/bindTone или auto по словам строки. В live-режиме статический текст без {ключей} не выводится (нейтральное «—»); нет данных — «—».",
-  "hint": "Покажи готовность к пуску: программа, цель и время одной строкой.",
-  "version": "1.1.0",
-  "display": ["text", "indicator"],
-  "params": {
-    "text": "",
-    "tone": "auto",
-    "dot": true,
-    "align": "left",
-    "wrap": false,
-    "card": true,
-    "background": true,
-    "bind": "",
-    "bindTone": ""
+ "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+ "id": "status_line",
+ "name": "Строка состояния",
+ "category": "Индикация и сигнализация",
+ "group": "Лампы и состояния",
+ "purpose": "Одна строка состояния процесса: собирается из нескольких live-значений (шаблон с {ключами}) или из одного props.bind.",
+ "how": "props.text — шаблон: «{status} · {programName} · {target} °C»; {ключ} берётся из scene.values (нет ключа — «—»). props.bind — один ключ. Цвет: tone/bindTone или auto по словам строки. В live-режиме статический текст без {ключей} не выводится (нейтральное «—»); нет данных — «—».",
+ "hint": "Покажи готовность к пуску: программа, цель и время одной строкой.",
+ "version": "1.1.0",
+ "display": [
+  "text",
+  "indicator"
+ ],
+ "params": {
+  "text": "",
+  "tone": "auto",
+  "dot": true,
+  "align": "left",
+  "wrap": false,
+  "card": true,
+  "background": true,
+  "bind": "",
+  "bindTone": ""
+ },
+ "bindings": [
+  {
+   "tag": "bind",
+   "direction": "read",
+   "type": "text"
   },
-  "bindings": [
-    { "tag": "bind", "direction": "read", "type": "text" },
-    { "tag": "bindTone", "direction": "read", "type": "text" }
-  ],
-  "events": [],
-  "files": [
-    "widget.html",
-    "widget.js",
-    "widget.css"
-  ],
-  "demo": {
-    "text": "",
-    "tone": "auto",
-    "dot": true,
-    "align": "left",
-    "wrap": false,
-    "card": true,
-    "background": true,
-    "bind": "",
-    "bindTone": ""
+  {
+   "tag": "bindTone",
+   "direction": "read",
+   "type": "text"
+  }
+ ],
+ "events": [],
+ "files": [
+  "widget.html",
+  "widget.js",
+  "widget.css"
+ ],
+ "demo": {
+  "text": "",
+  "tone": "auto",
+  "dot": true,
+  "align": "left",
+  "wrap": false,
+  "card": true,
+  "background": true,
+  "bind": "",
+  "bindTone": ""
+ },
+ "sizes": {
+  "tablet": {
+   "w": 8,
+   "h": 2
   },
-  "sizes": {
-    "tablet": { "w": 8, "h": 2 },
-    "phone": { "w": 8, "h": 2 }
-  },
-  "minSize": { "w": 3, "h": 1 },
-  "sizesVersion": 2,
-  "status": "draft",
-  "author": "Elena Me · https://vk.ru/siaplc",
-  "company": "SiaGlobe · https://siaplc.ru"
+  "phone": {
+   "w": 8,
+   "h": 2
+  }
+ },
+ "minSize": {
+  "w": 3,
+  "h": 1
+ },
+ "sizesVersion": 2,
+ "status": "draft",
+ "author": "Elena Me · https://vk.ru/siaplc",
+ "company": "SiaGlobe · https://siaplc.ru"
 }

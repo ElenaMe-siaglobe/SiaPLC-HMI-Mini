@@ -4,10 +4,18 @@
 
 const THEMES = ["qubit-11", "luma-1", "vectra-9", "kiber-7"];
 const DEFAULT_THEME = "qubit-11";
+const DARK_THEMES = ["qubit-11", "vectra-9"];
+
+/** Одно слово для виджетов, которым нужен контраст текста: dark или light. */
+export function hmiThemeAppearance() {
+  const id = document.documentElement.dataset.hmiTheme || DEFAULT_THEME;
+  return DARK_THEMES.includes(id) ? "dark" : "light";
+}
 
 function applyTheme(id) {
   const theme = THEMES.includes(id) ? id : DEFAULT_THEME;
   document.documentElement.dataset.hmiTheme = theme;
+  try { document.dispatchEvent(new CustomEvent("hmi-theme-changed", { detail: { theme: theme, appearance: hmiThemeAppearance() } })); } catch (_) {}
   return theme;
 }
 

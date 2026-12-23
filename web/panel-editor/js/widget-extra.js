@@ -4565,5 +4565,108 @@ export const WIDGET_TYPES_EXTRA = {
         "type": "text"
       }
     ]
+  },
+  "toggle-universal": {
+    "name": "Тумблер Universal",
+    "dir": "widgets/toggle-universal",
+    "defaultSize": {
+      "w": 488,
+      "h": 236
+    },
+    "defaultProps": {
+      "title": "Тумблеры",
+      "columns": 2,
+      "items": [
+        {
+          "id": "toggle-1",
+          "key": "switch_1",
+          "label": "Тумблер 1",
+          "value": false
+        },
+        {
+          "id": "toggle-2",
+          "key": "switch_2",
+          "label": "Тумблер 2",
+          "value": false
+        },
+        {
+          "id": "toggle-3",
+          "key": "switch_3",
+          "label": "Тумблер 3",
+          "value": false
+        },
+        {
+          "id": "toggle-4",
+          "key": "switch_4",
+          "label": "Тумблер 4",
+          "value": false
+        }
+      ],
+      "colorOn": "#34D399",
+      "colorOff": "auto",
+      "background": true,
+      "themeMode": "auto",
+      "disabled": false
+    },
+    "schema": [
+      {
+        "key": "title",
+        "label": "Заголовок",
+        "type": "text"
+      },
+      {
+        "key": "columns",
+        "label": "Колонок по горизонтали",
+        "type": "number",
+        "min": 1,
+        "max": 4,
+        "step": 1
+      },
+      {
+        "key": "items",
+        "label": "Тумблеры",
+        "type": "toggleItems",
+        "maxItems": 16
+      },
+      {
+        "key": "themeMode",
+        "label": "Оформление и текст",
+        "type": "select",
+        "options": [
+          {
+            "value": "auto",
+            "label": "Авто по теме HMI"
+          },
+          {
+            "value": "dark",
+            "label": "Тёмная карточка / светлый текст"
+          },
+          {
+            "value": "light",
+            "label": "Светлая карточка / тёмный текст"
+          }
+        ]
+      },
+      {
+        "key": "background",
+        "label": "Подложка карточки",
+        "type": "boolean"
+      },
+      {
+        "key": "colorOn",
+        "label": "Цвет включённого",
+        "type": "text"
+      },
+      {
+        "key": "colorOff",
+        "label": "Цвет выключенного (auto — по теме)",
+        "type": "text"
+      },
+      {
+        "key": "disabled",
+        "label": "Заблокировать все тумблеры",
+        "type": "boolean"
+      }
+    ]
   }
 };

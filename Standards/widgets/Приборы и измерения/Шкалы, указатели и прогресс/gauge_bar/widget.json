@@ -12,10 +12,18 @@
   "max": 100,
   "decimals": 0,
   "warn": 70,
-  "alarm": 90
+  "alarm": 90,
+  "bind": ""
  },
  "author": "Elena Me · https://vk.ru/siaplc",
  "company": "SiaGlobe · https://siaplc.ru",
  "group": "Шкалы, указатели и прогресс",
- "version": "1.0.0"
+ "version": "1.0.0",
+ "bindings": [
+  {
+   "tag": "bind",
+   "direction": "read",
+   "type": "number"
+  }
+ ]
 }

@@ -14,7 +14,7 @@
   {
    "tag": "bind",
    "direction": "read",
-   "type": "text"
+   "type": "any"
   }
  ],
  "files": [

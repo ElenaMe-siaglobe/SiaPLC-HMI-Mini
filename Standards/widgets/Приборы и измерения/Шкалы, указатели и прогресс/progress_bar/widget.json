@@ -9,10 +9,18 @@
   "value": 0,
   "max": 100,
   "unit": "%",
-  "hint": "ожидание"
+  "hint": "ожидание",
+  "bind": ""
  },
  "author": "Elena Me · https://vk.ru/siaplc",
  "company": "SiaGlobe · https://siaplc.ru",
  "group": "Шкалы, указатели и прогресс",
- "version": "1.0.0"
+ "version": "1.0.0",
+ "bindings": [
+  {
+   "tag": "bind",
+   "direction": "read",
+   "type": "number"
+  }
+ ]
 }

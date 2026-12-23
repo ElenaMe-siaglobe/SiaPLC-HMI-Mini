@@ -29,6 +29,11 @@
    "type": "bool"
   },
   {
+   "tag": "targetKey",
+   "direction": "write",
+   "type": "bool"
+  },
+  {
    "tag": "tags",
    "direction": "write",
    "type": "list"

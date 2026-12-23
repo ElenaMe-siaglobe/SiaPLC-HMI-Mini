@@ -22,7 +22,7 @@
  },
  "bindings": [
   {
-   "tag": "pump",
+   "tag": "bind",
    "direction": "read",
    "type": "bool"
   }

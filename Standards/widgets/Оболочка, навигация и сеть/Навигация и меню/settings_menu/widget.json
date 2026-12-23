@@ -12,5 +12,6 @@
  "author": "Elena Me · https://vk.ru/siaplc",
  "company": "SiaGlobe · https://siaplc.ru",
  "group": "Навигация и меню",
- "version": "1.0.0"
+ "version": "1.0.0",
+ "bindings": []
 }

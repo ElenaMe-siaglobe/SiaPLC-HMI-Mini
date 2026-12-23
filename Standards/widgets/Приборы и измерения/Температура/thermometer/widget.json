@@ -10,10 +10,18 @@
   "unit": "°C",
   "min": 0,
   "max": 140,
-  "decimals": 1
+  "decimals": 1,
+  "bind": ""
  },
  "author": "Elena Me · https://vk.ru/siaplc",
  "company": "SiaGlobe · https://siaplc.ru",
  "group": "Температура",
- "version": "1.0.0"
+ "version": "1.0.0",
+ "bindings": [
+  {
+   "tag": "bind",
+   "direction": "read",
+   "type": "number"
+  }
+ ]
 }

@@ -17,7 +17,7 @@
  },
  "bindings": [
   {
-   "tag": "rows",
+   "tag": "bind",
    "direction": "read",
    "type": "json"
   }

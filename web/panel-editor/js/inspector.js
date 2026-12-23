@@ -141,7 +141,27 @@ function widgetNotes(w) {
         level: "info"
       });
     }
-    // Про пустой источник уже сказано под списком «Источник» — второй раз не повторяем.
+  // Про пустой источник уже сказано под списком «Источник» — второй раз не повторяем.
+  }
+  if (w.type === "toggle-universal") {
+    const items = normalizeToggleItems(props.items);
+    const keys = items.map((item) => item.key).filter(Boolean);
+    const cubes = toggleSwitchCubes();
+    const known = new Set(cubes.map((cube) => cube.key));
+    const missing = [...new Set(keys.filter((key) => !known.has(key)))];
+    const duplicates = [...new Set(keys.filter((key, index) => keys.indexOf(key) !== index))];
+    if (!items.length) {
+      notes.push({ text: "Добавьте тумблеры и выберите для каждого существующий hmi.web_switch.", level: "info" });
+    }
+    if (missing.length) {
+      notes.push({ text: "Нет в текущей схеме: " + missing.join(", ") + ". Тумблеры с такими ключами в живом режиме заблокированы.", level: "warn" });
+    }
+    if (duplicates.length) {
+      notes.push({ text: "Ключи повторяются: " + duplicates.join(", ") + ". Один hmi.web_switch должен управлять одним пунктом.", level: "warn" });
+    }
+    if (items.length > 16) {
+      notes.push({ text: "Пунктов больше 16 — разделите плитку или оставьте только нужные.", level: "warn" });
+    }
   }
   return notes;
 }
@@ -425,6 +445,235 @@ function renderWebControl(w, field) {
   return wrap;
 }
 
+function normalizeToggleItems(raw) {
+  const list = Array.isArray(raw) ? raw : [];
+  const usedIds = new Set();
+  const out = [];
+  list.forEach((src, index) => {
+    let id = "", key = "", label = "", value = false;
+    if (typeof src === "string") {
+      const bits = src.split("=");
+      key = String(bits.shift() || "").trim();
+      label = bits.join("=").trim() || key;
+    } else if (src && typeof src === "object") {
+      id = String(src.id || "").trim();
+      key = String(src.key || "").trim();
+      label = String(src.label == null ? "" : src.label);
+      value = src.value === true || src.value === 1 || src.value === "1" || src.value === "true";
+    } else {
+      return;
+    }
+    if (!id) id = "toggle-" + (index + 1);
+    while (usedIds.has(id)) id += "_";
+    usedIds.add(id);
+    out.push({ id, key, label, value });
+  });
+  return out;
+}
+
+function toggleSwitchCubes() {
+  const seen = new Set();
+  return (getWebCubes() || []).filter((cube) => {
+    if (!cube || String(cube.passport || "").toLowerCase() !== "hmi.web_switch") return false;
+    if (seen.has(cube.key)) return false;
+    seen.add(cube.key);
+    return true;
+  });
+}
+
+function toggleLabelFor(key, cubes) {
+  const clean = String(key || "").trim();
+  if (!clean) return "";
+  const cube = (cubes || []).find((item) => item.key === clean);
+  return String((cube && (cube.title || cube.name)) || clean).trim() || clean;
+}
+
+function nextToggleId(items) {
+  const used = new Set((items || []).map((item) => String(item.id || "")));
+  for (let n = 1; n < 1000; n++) {
+    const id = "toggle-" + n;
+    if (!used.has(id)) return id;
+  }
+  return "toggle-" + Date.now().toString(36);
+}
+
+function commitToggleItems(w, items) {
+  w.props = w.props || {};
+  w.props.items = items.map((item) => ({
+    id: String(item.id || ""),
+    key: String(item.key || "").trim(),
+    label: String(item.label == null ? "" : item.label),
+    value: !!item.value
+  }));
+  sendValuesToWidget(w, frameMap);
+  savePanel();
+  refreshInspectorNotes();
+}
+
+function renderToggleItems(w, field) {
+  const maxItems = Math.max(1, Math.min(16, Number(field.maxItems) || 16));
+  const items = normalizeToggleItems((w.props || {}).items);
+  w.props = w.props || {};
+  w.props.items = items;
+  const cubes = toggleSwitchCubes();
+  const cubeByKey = new Map(cubes.map((cube) => [cube.key, cube]));
+  const counts = {};
+  items.forEach((item) => { if (item.key) counts[item.key] = (counts[item.key] || 0) + 1; });
+
+  const wrap = document.createElement("div");
+  wrap.className = "toggle-items";
+  const head = document.createElement("div");
+  head.className = "toggle-items-head";
+  head.textContent = "Тумблеров: " + items.length + " / " + maxItems;
+  wrap.appendChild(head);
+
+  items.forEach((item, index) => {
+    const row = document.createElement("div");
+    row.className = "toggle-item";
+    if (item.key && counts[item.key] > 1) row.classList.add("toggle-item-warn");
+    if (item.key && !cubeByKey.has(item.key)) row.classList.add("toggle-item-warn");
+
+    const top = document.createElement("div");
+    top.className = "toggle-item-top";
+    const number = document.createElement("span");
+    number.className = "toggle-item-index";
+    number.textContent = String(index + 1);
+    const select = document.createElement("select");
+    select.className = "toggle-item-key";
+    select.setAttribute("aria-label", "Ключ тумблера " + (index + 1));
+    const empty = document.createElement("option");
+    empty.value = "";
+    empty.textContent = cubes.length ? "— выберите hmi.web_switch —" : "— нет hmi.web_switch в схеме —";
+    select.appendChild(empty);
+    cubes.forEach((cube) => {
+      const option = document.createElement("option");
+      option.value = cube.key;
+      option.textContent = cubeTitle(cube);
+      select.appendChild(option);
+    });
+    if (item.key && !cubeByKey.has(item.key)) {
+      const option = document.createElement("option");
+      option.value = item.key;
+      option.textContent = item.key + " · нет в схеме";
+      select.appendChild(option);
+    }
+    const manualOption = document.createElement("option");
+    manualOption.value = "__manual__";
+    manualOption.textContent = "✎ Ввести ключ вручную…";
+    select.appendChild(manualOption);
+    if (item.key) select.value = item.key;
+    else if (!cubes.length) select.value = "__manual__";
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "btn small toggle-item-remove";
+    remove.textContent = "×";
+    remove.title = "Убрать тумблер";
+    remove.setAttribute("aria-label", "Убрать тумблер " + (index + 1));
+    top.append(number, select, remove);
+    row.appendChild(top);
+
+    const manual = document.createElement("input");
+    manual.type = "text";
+    manual.className = "toggle-item-manual";
+    manual.value = item.key;
+    manual.placeholder = "Ключ вручную (например pump2)";
+    manual.hidden = !(select.value === "__manual__" || (item.key && !cubeByKey.has(item.key)));
+    manual.setAttribute("aria-label", "Ключ тумблера " + (index + 1) + " вручную");
+    row.appendChild(manual);
+
+    const label = document.createElement("input");
+    label.type = "text";
+    label.className = "toggle-item-label";
+    label.value = item.label;
+    label.placeholder = "Подпись справа";
+    label.setAttribute("aria-label", "Подпись тумблера " + (index + 1));
+    row.appendChild(label);
+
+    select.addEventListener("change", () => {
+      if (select.value === "__manual__") {
+        manual.hidden = false;
+        manual.focus();
+        return;
+      }
+      const oldKey = item.key;
+      const oldAuto = toggleLabelFor(oldKey, cubes);
+      const nextKey = select.value;
+      item.key = nextKey;
+      if (!item.label.trim() || item.label === oldKey || item.label === oldAuto) {
+        item.label = toggleLabelFor(nextKey, cubes) || nextKey;
+      }
+      commitToggleItems(w, items);
+      renderInspector();
+    });
+
+    manual.addEventListener("change", () => {
+      const oldKey = item.key;
+      const oldAuto = toggleLabelFor(oldKey, cubes);
+      const nextKey = manual.value.trim().replace(/\s+/g, "");
+      item.key = nextKey;
+      if (!item.label.trim() || item.label === oldKey || item.label === oldAuto) {
+        item.label = toggleLabelFor(nextKey, cubes) || nextKey;
+      }
+      commitToggleItems(w, items);
+      renderInspector();
+    });
+
+    label.addEventListener("input", () => {
+      item.label = label.value;
+      commitToggleItems(w, items);
+    });
+
+    remove.addEventListener("click", () => {
+      items.splice(index, 1);
+      commitToggleItems(w, items);
+      renderInspector();
+    });
+
+    wrap.appendChild(row);
+  });
+
+  const hint = document.createElement("div");
+  hint.className = "hint";
+  const missing = [...new Set(items.map((item) => item.key).filter((key) => key && !cubeByKey.has(key)))];
+  const duplicates = Object.keys(counts).filter((key) => key && counts[key] > 1);
+  let hintText = cubes.length
+    ? "Ключ выбирается из hmi.web_switch текущей схемы; подпись по умолчанию — имя блока."
+    : "В схеме пока нет hmi.web_switch. Добавьте блоки в FBD или введите ключи вручную.";
+  if (missing.length) hintText += " Нет в схеме: " + missing.join(", ") + ".";
+  if (duplicates.length) hintText += " Дубли ключей: " + duplicates.join(", ") + ".";
+  hint.textContent = hintText;
+  wrap.appendChild(hint);
+
+  const add = document.createElement("button");
+  add.type = "button";
+  add.className = "btn small";
+  add.textContent = "+ Добавить тумблер";
+  add.disabled = items.length >= maxItems;
+  if (add.disabled) add.title = "Мягкий предел — " + maxItems + " пунктов";
+  add.addEventListener("click", () => {
+    if (items.length >= maxItems) return;
+    const used = new Set(items.map((item) => item.key).filter(Boolean));
+    const cube = cubes.find((entry) => !used.has(entry.key));
+    items.push({
+      id: nextToggleId(items),
+      key: cube ? cube.key : "",
+      label: cube ? toggleLabelFor(cube.key, cubes) : "",
+      value: false
+    });
+    commitToggleItems(w, items);
+    renderInspector();
+  });
+  wrap.appendChild(add);
+  if (items.length >= maxItems) {
+    const limit = document.createElement("div");
+    limit.className = "hint hint-warn";
+    limit.textContent = "Достигнут мягкий предел " + maxItems + " пунктов. Для большего числа разделите плитку.";
+    wrap.appendChild(limit);
+  }
+  return wrap;
+}
+
 export function renderInspector() {
   const effective = getEffectiveSelection();
   const w = getSelected();
@@ -591,6 +840,8 @@ export function renderInspector() {
         propsPanel.appendChild(renderWebControl(w, field));
       } else if (field.type === "page") {
         propsPanel.appendChild(renderPageTarget(w, field));
+      } else if (field.type === "toggleItems") {
+        propsPanel.appendChild(renderToggleItems(w, field));
       } else {
         const input = document.createElement("input");
         input.type = field.type === "number" ? "number" : "text";

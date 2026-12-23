@@ -17,5 +17,6 @@
  "author": "Elena Me · https://vk.ru/siaplc",
  "company": "SiaGlobe · https://siaplc.ru",
  "group": "Команды и аварийный останов",
- "version": "1.0.0"
+ "version": "1.0.0",
+ "bindings": []
 }

@@ -21,7 +21,7 @@
  },
  "bindings": [
   {
-   "tag": "heater",
+   "tag": "bind",
    "direction": "read",
    "type": "bool"
   }

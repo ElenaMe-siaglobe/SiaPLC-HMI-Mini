@@ -1,6 +1,7 @@
 /* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
 // Режим редактирования/просмотра и взаимодействие с виджетами
 import { panel, getPage, getPages } from "./state.js";
+import { hmiThemeAppearance } from "./theme.js";
 
 let navigateHandler = null;
 let liveSceneProvider = null;
@@ -46,6 +47,8 @@ export function sendValuesToWidget(w, frameMap) {
   const iframe = frameMap.get(w.id);
   if (!iframe || !iframe.contentWindow) return;
   const values = Object.assign({}, w.props);
+  // Один бит активной темы для контрастных виджетов. Не палитра: только dark/light.
+  values.themeAppearance = hmiThemeAppearance();
   if (w.type === "tab_menu" || w.type === "settings_menu") {
     // Единственный источник пунктов — реальный список страниц проекта.
     values.items = getPages().map(pg => pg.id + ":" + pg.name).join("|");
