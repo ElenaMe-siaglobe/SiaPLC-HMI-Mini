@@ -4,6 +4,14 @@ const CASE_ID = (new URLSearchParams(window.location.search || "").get("case") |
 import { WIDGET_TYPES_EXTRA } from "./widget-extra.js";
 export const STORAGE_KEY = "sia_panel_editor_v1:" + CASE_ID;
 export const FORMAT = "sia-panel/2";
+export const PANEL_THEMES = [
+  { id: "luma-1", label: "LUMA-1" },
+  { id: "vectra-9", label: "VECTRA-9" },
+  { id: "kiber-7", label: "KIBER-7" },
+  { id: "qubit-11", label: "QUBIT-11" }
+];
+export const DEFAULT_PANEL_THEME = "qubit-11";
+export function isPanelTheme(id) { return PANEL_THEMES.some((theme) => theme.id === id); }
 
 // ── Экраны устройства ────────────────────────────────────────────────────
 // Размеры экранов — данные, а не константы кода: справочник лежит в
@@ -238,6 +246,15 @@ export const WIDGET_TYPES = {
       { key: "showClock", label: "Часы", type: "boolean" },
       { key: "showModes", label: "Переключатель вида", type: "boolean" },
       { key: "showSim", label: "Кнопка «Симуляция»", type: "boolean" }
+    ]
+  },
+  theme_switch: {
+    name: "Тема оформления",
+    dir: "widgets/theme_switch",
+    defaultSize: { w: 360, h: 150 },
+    defaultProps: { title: "Тема оформления" },
+    schema: [
+      { key: "title", label: "Заголовок", type: "text" }
     ]
   },
   step_timeline: {
@@ -594,6 +611,7 @@ export function defaultPanel() {
     format: FORMAT,
     name: "Панель оператора",
     mode: defaultMode(),
+    appearance: { theme: DEFAULT_PANEL_THEME },
     settings: { grid: true, snap: true, gridSize: 10, editMode: true },
     activePageId: "status",
     pageOrder: ["status"],
@@ -698,6 +716,12 @@ export function sanitizePanel(data) {
     sharedWidgets: [],
     selectedId: typeof data.selectedId === "string" ? data.selectedId : null
   };
+  // Тема пульта — необязательная настройка проекта. У старых панелей её нет:
+  // они продолжают жить на страничных аудиторных темах garden/lab/cockpit.
+  if (data.appearance && typeof data.appearance === "object"
+      && isPanelTheme(data.appearance.theme)) {
+    p.appearance = { theme: data.appearance.theme };
+  }
 
   const used = new Set();
   p.sharedWidgets = sanitizeWidgetList(data.sharedWidgets, used);

@@ -1,7 +1,7 @@
 <!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
 <!-- SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-MIT -->
 <!DOCTYPE html>
-<html lang="ru" data-hmi-theme="qubit-11">
+<html lang="ru" data-hmi-theme="{{HMI_THEME}}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -42,6 +42,16 @@
       <label class="preset-wrap" title="Экран панели">
         <span class="preset-label">Экран:</span>
         <select id="preset-select" class="preset-select" aria-label="Экран панели" title="Экран панели"></select>
+      </label>
+      <label class="preset-wrap" title="Тема рабочего пульта оператора (не тема окна редактора)">
+        <span class="preset-label">Тема пульта:</span>
+        <select id="appearance-theme" class="preset-select" aria-label="Тема рабочего пульта" title="Тема рабочего пульта оператора">
+          <option value="">Как на страницах</option>
+          <option value="luma-1">LUMA-1 — светлая тёплая</option>
+          <option value="vectra-9">VECTRA-9 — тёмная графитовая</option>
+          <option value="kiber-7">KIBER-7 — светлая холодная</option>
+          <option value="qubit-11">QUBIT-11 — тёмная синяя</option>
+        </select>
       </label>
     </div>
   </div>

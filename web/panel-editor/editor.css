@@ -183,6 +183,12 @@
       border-radius: 8px; padding: 3px 6px; font: inherit; font-size: 12px; cursor: pointer;
     }
     .preset-select:focus { outline: none; border-color: var(--accent); }
+    /* Тема рабочего пульта: отдельный список рядом с экраном. */
+    #appearance-theme { width: 228px; }
+    @media (max-width: 1180px) {
+      .tool-right { gap: 6px; }
+      #appearance-theme { width: 184px; }
+    }
 
     /* Масштаб: −, текущий %, +, «Вписать в окно». */
     .zoom-control {

@@ -153,11 +153,32 @@ internal static class EditorStatic
             }
         }
 
+        // Живой предпросмотр использует тот же hmi-audience.css, что и пульт.
+        // В опубликованной программе файл лежит рядом (Link в csproj); при
+        // запуске из исходников берём общий файл FBD, чтобы не держать копию.
+        if (!File.Exists(full) && relative.Equals("hmi-audience.css", StringComparison.OrdinalIgnoreCase))
+        {
+            var shared = Path.GetFullPath(Path.Combine(editorRoot, "..", "SiaPLC-FBD-Mini", "web", "hmi", "hmi-audience.css"));
+            if (File.Exists(shared))
+            {
+                full = shared;
+            }
+        }
+
         if (!File.Exists(full))
         {
             return Error(404, "нет файла: " + relative);
         }
 
+        // Тема редактора должна быть в HTML до первой отрисовки. Раньше здесь
+        // был жёсткий qubit-11, а theme.js применял LUMA только после async /api/theme.
+        if (relative.Equals("panel-editor.html", StringComparison.OrdinalIgnoreCase))
+        {
+            var html = File.ReadAllText(full, System.Text.Encoding.UTF8);
+            var currentTheme = ThemeManager.Current.Id;
+            html = html.Replace("{{HMI_THEME}}", System.Net.WebUtility.HtmlEncode(currentTheme));
+            return MiniResponse.File(ContentTypeFor(full), System.Text.Encoding.UTF8.GetBytes(html));
+        }
         return MiniResponse.File(ContentTypeFor(full), File.ReadAllBytes(full));
     }
 

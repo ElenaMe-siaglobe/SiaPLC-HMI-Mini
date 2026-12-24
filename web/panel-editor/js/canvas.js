@@ -6,6 +6,7 @@ import {
   getActivePage, getCurrentWidgets, getSharedWidgets, getCanvasHeight
 } from "./state.js";
 import { isEditMode, sendValuesToWidget, snapValue } from "./runtime.js";
+import { applyPreviewTheme } from "./appearance.js";
 import { selection, getEffectiveSelection, updateSelectionUI, setSelection, setupMarquee, attachDragHandlers } from "./selection.js";
 
 export const frameMap = new Map();
@@ -481,12 +482,19 @@ function mountWidget(w) {
   const iframe = document.createElement("iframe");
   iframe.setAttribute("allowtransparency", "true");
   iframe.title = w.id;
+  // Не показываем кадр с запасной тёмной палитрой, пока в него не загружен
+  // hmi-audience.css. Событие load самого виджета этого не гарантирует:
+  // таблицу темы мы добавляем уже после него.
+  iframe.style.visibility = "hidden";
   // src ставим после frameMap.set и обработчика load: иначе локальный кадр
   // успевает загрузиться раньше, чем появится регистрация, и первое сообщение
   // со значениями (пункты tab_menu, активная страница) теряется.
   iframe.addEventListener("load", () => {
     guardFrameScroll(iframe);
     bindFrameWheel(iframe);
+    // Тема содержимого панели — отдельно от темы окна редактора. Ставим её
+    // до первого пакета значений, чтобы виджет сразу рисовался в нужной палитре.
+    applyPreviewTheme(iframe, () => { iframe.style.visibility = ""; });
     sendValuesToWidget(w, frameMap);
     // Часть виджетов (ползунок, табло) не читает query-параметры и ждёт только
     // сообщение со значениями. Первое сообщение может обогнать регистрацию их

@@ -7,6 +7,9 @@ import { getCurrentWidgets, panel } from "./state.js";
 import { frameMap } from "./canvas.js";
 import { isEditMode, navigateWidgetAction, setLiveSceneProvider } from "./runtime.js";
 import { hmiThemeAppearance } from "./theme.js";
+import {
+  previewTheme, setPreviewTheme, applyPreviewTheme, PANEL_THEMES
+} from "./appearance.js";
 
 const CASE_ID = new URLSearchParams(window.location.search || "").get("case") || "";
 const CASE_QUERY = CASE_ID ? "?case=" + encodeURIComponent(CASE_ID) : "";
@@ -133,6 +136,10 @@ function liveProps(w) {
   const p = Object.assign({}, w.props || {});
   p.scene = sceneFor(w);
   p.themeAppearance = hmiThemeAppearance();
+  if (w.type === "theme_switch") {
+    p.theme = previewTheme();
+    p.themes = PANEL_THEMES;
+  }
   const bind = String(p.bind || "");
 
   if (w.type === "action_button") {
@@ -280,9 +287,12 @@ function apply() {
       return;
     }
 
-    send(w, editing
-      ? Object.assign({}, w.props || {}, { themeAppearance: hmiThemeAppearance() })
-      : liveProps(w));
+    const plain = Object.assign({}, w.props || {}, { themeAppearance: hmiThemeAppearance() });
+    if (w.type === "theme_switch") {
+      plain.theme = previewTheme();
+      plain.themes = PANEL_THEMES;
+    }
+    send(w, editing ? plain : liveProps(w));
   });
   updateChrome();
 }
@@ -292,6 +302,13 @@ export function refreshLive(force) {
   // неразбуженный виджет, если первый пакет потерялся при холодном старте.
   if (force) lastSent.clear();
   apply();
+}
+
+/** Перекрасить уже загруженные виджеты после смены темы предпросмотра. */
+export function refreshPreviewTheme() {
+  frameMap.forEach((frame) => applyPreviewTheme(frame));
+  lastSent.clear();
+  if (state) apply();
 }
 
 async function poll() {
@@ -393,6 +410,12 @@ window.addEventListener("message", (event) => {
       lastSent.delete(widget.id);
       apply();
     }
+    return;
+  }
+  // Системный виджет темы: меняем только предпросмотр панели, не окно
+  // редактора, не panel.json и не отправляем на плату никаких команд.
+  if (message.type === "theme" && !isEditMode()) {
+    if (setPreviewTheme(String(message.theme || ""))) refreshPreviewTheme();
     return;
   }
   if (message.type !== "action" || isEditMode()) return;

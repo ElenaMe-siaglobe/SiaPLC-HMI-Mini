@@ -6,11 +6,12 @@ import {
   getPages, getPage, getActivePage, countAllWidgets, getLayout, WIDGET_TYPES,
   addPage, renamePage, deletePage, switchActivePage, syncNavMenuItems,
   onPanelDirty, isPanelDirty, markPanelSaved, initPanelHistory,
-  undoPanel, redoPanel, canUndo, canRedo
+  undoPanel, redoPanel, canUndo, canRedo, isPanelTheme
 } from "./state.js";
 import * as api from "./api.js";
-import { startLive, refreshLive } from "./live.js";
+import { startLive, refreshLive, refreshPreviewTheme } from "./live.js";
 import { isEditMode, setupRuntimeListeners, setNavigateHandler } from "./runtime.js";
+import { resetPreviewTheme } from "./appearance.js";
 import {
   selection, getEffectiveSelection, setSelection, syncSelectionFromPanel
 } from "./selection.js";
@@ -96,10 +97,14 @@ function applyDirtyBadge(dirty) {
 }
 
 function refreshAfterHistory() {
+  resetPreviewTheme();
   applyDeviceMode();
   renderPageTabs();
   renderAllWidgets();
   renderInspector();
+  syncAppearanceSelect();
+  refreshPreviewTheme();
+  refreshLive(true);
   syncSelectionFromPanel();
   updateHistoryUi();
 }
@@ -187,6 +192,7 @@ function goToPage(id) {
 
 function loadFromObject(obj) {
   setPanel(sanitizePanel(obj));
+  resetPreviewTheme();
   syncSelectionFromPanel();
   setIdCounter(countAllWidgets() + 5);
   syncNavigationState(panel.activePageId);
@@ -195,6 +201,7 @@ function loadFromObject(obj) {
   renderPalette();
   renderPageTabs();
   renderInspector();
+  syncAppearanceSelect();
   initPanelHistory();
   applyDirtyBadge(false);
   updateHistoryUi();
@@ -225,6 +232,28 @@ if (presetSelect) {
     panel.mode = next;
     applyModeChange();
     // Только локальный черновик/история и пометка «не сохранено».
+    savePanel();
+  });
+}
+
+// Тема пульта — настройка проекта, отдельная от темы окна редактора.
+// В panel.json попадает только по «Сохранить»; выбор оператора живёт на устройстве.
+const appearanceSelect = document.getElementById("appearance-theme");
+function syncAppearanceSelect() {
+  if (!appearanceSelect) return;
+  const theme = panel.appearance && isPanelTheme(panel.appearance.theme) ? panel.appearance.theme : "";
+  appearanceSelect.value = theme;
+}
+if (appearanceSelect) {
+  appearanceSelect.addEventListener("change", () => {
+    const next = appearanceSelect.value;
+    if (next && isPanelTheme(next)) panel.appearance = { theme: next };
+    else delete panel.appearance;
+    // Новый выбор темы проекта должен сразу отразиться в предпросмотре,
+    // даже если перед этим оператор щёлкал тему только в живом просмотре.
+    resetPreviewTheme();
+    refreshPreviewTheme();
+    refreshLive(true);
     savePanel();
   });
 }
@@ -572,6 +601,7 @@ ensureValidSettings();
 syncSelectionFromPanel();
 renderPalette();
 renderPageTabs();
+syncAppearanceSelect();
 applyDeviceMode();
 renderAllWidgets();
 renderInspector();

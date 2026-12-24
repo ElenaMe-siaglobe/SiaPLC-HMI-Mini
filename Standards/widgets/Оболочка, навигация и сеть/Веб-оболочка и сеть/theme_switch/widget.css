@@ -1,0 +1,114 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+/* Системный виджет темы. Палитра приходит только из hmi-audience.css:
+   в рабочем пульте это выбранная тема, в редакторе — тема предпросмотра. */
+html, body { height: 100%; margin: 0; background: transparent; }
+body { font-family: var(--aud-font, "Segoe UI", system-ui, sans-serif); color: var(--sia-text, #e8eefb); overflow: hidden; container-type: size; }
+
+.theme-card {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 12px;
+  background: var(--sia-card, #101a2b);
+  border: 1px solid var(--sia-border, #1e2f4d);
+  border-radius: var(--aud-radius, 12px);
+  box-shadow: var(--aud-shadow, none);
+  overflow: hidden;
+}
+
+.theme-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 18px;
+  flex: 0 0 auto;
+}
+.theme-title {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--sia-muted, #8fa3c8);
+  font-size: clamp(10px, 3.1cqw, 13px);
+  font-weight: 750;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+.theme-current {
+  flex: 0 0 auto;
+  font-size: clamp(9px, 2.7cqw, 12px);
+  font-weight: 700;
+  color: var(--sia-accent, #38bdf8);
+}
+
+.theme-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.theme-option {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  gap: clamp(5px, 2cqw, 9px);
+  padding: 4px clamp(6px, 2.2cqw, 10px);
+  border: 1px solid var(--sia-border, #1e2f4d);
+  border-radius: var(--aud-radius-sm, 8px);
+  background: var(--sia-panel, #0d1626);
+  color: var(--sia-text, #e8eefb);
+  font: inherit;
+  font-size: clamp(10px, 3.2cqw, 13px);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s, transform .1s;
+}
+.theme-option:hover { border-color: var(--sia-accent, #38bdf8); }
+.theme-option:active { transform: translateY(1px); }
+.theme-option:focus-visible { outline: 2px solid var(--sia-accent, #38bdf8); outline-offset: 1px; }
+.theme-option[aria-pressed="true"] {
+  border-color: var(--sia-accent, #38bdf8);
+  box-shadow: inset 0 0 0 1px var(--sia-accent, #38bdf8);
+  background: var(--sia-heat-soft, var(--sia-card, #101a2b));
+}
+.theme-option[aria-pressed="true"] .theme-label { color: var(--sia-accent, #38bdf8); }
+
+.theme-swatch {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(18px, 6.2cqw, 28px);
+  height: clamp(16px, 5.4cqw, 24px);
+  border-radius: var(--aud-radius-sm, 6px);
+  background: var(--swatch-bg, #101a2b);
+  border: 1px solid var(--swatch-border, #2a4568);
+  box-shadow: inset 0 -6px 0 var(--swatch-accent, #2f7bff);
+}
+.theme-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@container (max-height: 98px) {
+  .theme-card { gap: 4px; padding-top: 6px; padding-bottom: 6px; }
+  .theme-head { min-height: 14px; }
+  .theme-option { padding-top: 2px; padding-bottom: 2px; min-height: 24px; }
+}
+@container (max-width: 215px) {
+  .theme-card { padding-left: 8px; padding-right: 8px; }
+  .theme-option { gap: 4px; padding-left: 5px; padding-right: 5px; }
+  .theme-swatch { width: 16px; }
+}

@@ -2,6 +2,7 @@
 // Режим редактирования/просмотра и взаимодействие с виджетами
 import { panel, getPage, getPages } from "./state.js";
 import { hmiThemeAppearance } from "./theme.js";
+import { previewTheme, PANEL_THEMES } from "./appearance.js";
 
 let navigateHandler = null;
 let liveSceneProvider = null;
@@ -53,6 +54,11 @@ export function sendValuesToWidget(w, frameMap) {
     // Единственный источник пунктов — реальный список страниц проекта.
     values.items = getPages().map(pg => pg.id + ":" + pg.name).join("|");
     values.active = panel.activePageId;
+  }
+  if (w.type === "theme_switch") {
+    // В редакторе показываем выбранную тему пульта, а не тему окна редактора.
+    values.theme = previewTheme();
+    values.themes = PANEL_THEMES;
   }
   // В живом режиме даже стартовый пакет при загрузке iframe несёт scene.
   if (!isEditMode() && liveSceneProvider) {

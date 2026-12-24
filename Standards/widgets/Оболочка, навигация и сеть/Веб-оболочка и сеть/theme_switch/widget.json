@@ -1,0 +1,14 @@
+{
+ "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+ "id": "theme_switch",
+ "name": "Тема оформления",
+ "category": "Оболочка, навигация и сеть",
+ "purpose": "Оператор выбирает тему пульта: LUMA-1, VECTRA-9, KIBER-7 или QUBIT-11. Выбор хранится на устройстве и не меняет panel.json.",
+ "params": {
+  "title": "Тема оформления"
+ },
+ "author": "Elena Me · https://vk.ru/siaplc",
+ "company": "SiaGlobe · https://siaplc.ru",
+ "group": "Веб-оболочка и сеть",
+ "version": "1.0.0"
+}
