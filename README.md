@@ -4,6 +4,8 @@
 
 **Редактор панели оператора SiaPLC — часть экосистемы SiaGlobe.**
 
+🏠 **Все программы экосистемы SiaGlobe:** [github.com/SiaGlobe-dev](https://github.com/SiaGlobe-dev)
+
 Программа в бета-тестировании. Публичная release-сборка выходит в Store,
 исходный код открыт на GitHub.
 
@@ -11,7 +13,7 @@
 
 - **Sia Store:** https://siaplc.ru/download/SiaPLC-HMI-Mini
 - **Страница программы:** https://siaplc.ru/Core/SiaPLC-HMI-Mini
-- **GitHub:** https://github.com/ElenaMe-siaglobe/SiaPLC-HMI-Mini
+- **GitHub:** https://github.com/SiaGlobe-dev/SiaPLC-HMI-Mini
 - **Основные программы SiaGlobe:** https://siaplc.ru/core
 
 ## Что умеет
