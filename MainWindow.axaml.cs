@@ -1196,6 +1196,11 @@ public partial class MainWindow : ChromeWindow
 
     private MiniResponse Handle(string method, string path, string query, string body)
     {
+        if (path.Equals("/api/showcase-shot", StringComparison.OrdinalIgnoreCase))
+        {
+            return ShowcaseShot(query);
+        }
+
         // Просьба от SiaPLC-FBD-Mini (или второй копии HMI): показать другой проект.
         // Окно одно — меняем проект в нём, а не открываем второе.
         if (path.StartsWith("/api/open-case", StringComparison.OrdinalIgnoreCase))
@@ -1328,6 +1333,102 @@ public partial class MainWindow : ChromeWindow
         }
 
         return MiniResponse.Json(404, "{\"ok\":false,\"error\":\"нет такого метода\"}");
+    }
+
+    private static string ShotArg(string query, string name)
+    {
+        foreach (var pair in query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var at = pair.IndexOf('=');
+            var key = at < 0 ? pair : pair[..at];
+            if (!key.Equals(name, StringComparison.OrdinalIgnoreCase)) continue;
+            return at < 0 ? "" : Uri.UnescapeDataString(pair[(at + 1)..].Replace('+', ' '));
+        }
+        return "";
+    }
+
+    /// <summary>
+    /// GET|POST /api/showcase-shot?out=...png|webp&amp;format=png|webp&amp;theme=luma-1&amp;privacy=1
+    /// Полный кадр HMI по DWM-контуру, только через встроенный Win32 PrintWindow. Privacy
+    /// загружает редактор с ?privacy=1 и заменяет личный путь в статусной строке; после
+    /// кадра тема и URL возвращаются. WebP кодируется самой программой (Skia).
+    /// </summary>
+    private MiniResponse ShowcaseShot(string query)
+    {
+        var output = ShotArg(query, "out");
+        if (string.IsNullOrWhiteSpace(output))
+            return MiniResponse.Json("{\"ok\":false,\"error\":\"не задан out\"}");
+        output = Path.GetFullPath(output);
+        var format = ShotArg(query, "format").TrimStart('.').ToLowerInvariant();
+        if (format.Length == 0) format = Path.GetExtension(output).TrimStart('.').ToLowerInvariant();
+        if (format is not ("png" or "webp"))
+            return MiniResponse.Json("{\"ok\":false,\"error\":\"формат только png или webp\"}");
+        var quality = int.TryParse(ShotArg(query, "quality"), out var q) ? Math.Clamp(q, 1, 100) : 100;
+        var privacy = ShotArg(query, "privacy") != "0";
+        var theme = ShotArg(query, "theme").Trim().ToLowerInvariant();
+        var known = HmiThemeCatalog.All.FirstOrDefault(x => x.Id.Equals(theme, StringComparison.OrdinalIgnoreCase));
+        var previous = _themeId;
+        string? saved = null;
+        string error = "";
+        try
+        {
+            if (known is not null && !known.Id.Equals(previous, StringComparison.OrdinalIgnoreCase))
+            {
+                Dispatcher.UIThread.InvokeAsync(() => ApplyHmiTheme(known.Id)).GetAwaiter().GetResult();
+                Thread.Sleep(500);
+            }
+
+            if (privacy)
+            {
+                Dispatcher.UIThread.InvokeAsync(() => WebHost.Source = EditorUrl(_case) + "&privacy=1").GetAwaiter().GetResult();
+                Thread.Sleep(2800);
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(output) ?? ".");
+            var hwnd = TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
+            if (format == "png")
+            {
+                saved = Dispatcher.UIThread.InvokeAsync(() => WindowShot.Capture(hwnd, output)).GetAwaiter().GetResult();
+            }
+            else
+            {
+                var temp = Path.Combine(Path.GetTempPath(), "sia-hmi-showcase-" + Guid.NewGuid().ToString("N") + ".png");
+                try
+                {
+                    var png = Dispatcher.UIThread.InvokeAsync(() => WindowShot.Capture(hwnd, temp)).GetAwaiter().GetResult();
+                    if (png is not null)
+                        saved = ShowcaseExport.TryWebp(png, output, quality, out error) ? output : null;
+                    else error = "PrintWindow вернул пустой кадр";
+                }
+                finally { try { if (File.Exists(temp)) File.Delete(temp); } catch { } }
+            }
+            if (saved is null && error.Length == 0) error = "PrintWindow вернул пустой кадр";
+        }
+        catch (Exception ex) { error = ex.Message; }
+        finally
+        {
+            try
+            {
+                if (privacy)
+                    Dispatcher.UIThread.InvokeAsync(() => WebHost.Source = EditorUrl(_case, DateTime.Now.Ticks)).GetAwaiter().GetResult();
+                if (known is not null && !known.Id.Equals(previous, StringComparison.OrdinalIgnoreCase))
+                    Dispatcher.UIThread.InvokeAsync(() => ApplyHmiTheme(previous)).GetAwaiter().GetResult();
+            }
+            catch (Exception ex) { Log("showcase: восстановление вида — " + ex.Message); }
+        }
+
+        var size = saved is null ? (0, 0) : ShowcaseExport.RasterSize(saved);
+        return MiniResponse.Json(JsonSerializer.Serialize(new
+        {
+            ok = saved is not null,
+            path = saved ?? "",
+            format,
+            theme = _themeId,
+            privacy,
+            width = size.Item1,
+            height = size.Item2,
+            error
+        }));
     }
 
     /// <summary>

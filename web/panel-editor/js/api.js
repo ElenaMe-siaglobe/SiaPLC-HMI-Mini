@@ -48,6 +48,13 @@ function shortTime() {
 export function setFileInfo(info) {
   const el = document.getElementById("file-path");
   if (!el) return;
+  // Витринный кадр (?privacy=1): путь к рабочему проекту не покидает этот ПК.
+  // Обычный редактор по-прежнему показывает полный путь и подсказку.
+  if (params.get("privacy") === "1") {
+    el.textContent = "путь скрыт для публичного кадра";
+    el.title = "";
+    return;
+  }
   if (!info) {
     el.textContent = "—";
     el.title = "";

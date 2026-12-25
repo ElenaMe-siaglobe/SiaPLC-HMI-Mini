@@ -14,9 +14,9 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Description>SiaPLC-HMI-Mini — отдельный редактор панели оператора: panel.json и библиотека виджетов</Description>
     <FileDescription>SiaPLC-HMI-Mini — редактор панели оператора</FileDescription>
-    <Version>0.1.97</Version>
-    <FileVersion>0.1.97</FileVersion>
-    <AssemblyVersion>0.1.97</AssemblyVersion>
+    <Version>0.1.99</Version>
+    <FileVersion>0.1.99</FileVersion>
+    <AssemblyVersion>0.1.99</AssemblyVersion>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -73,6 +73,9 @@
     <Compile Include="..\SiaPLC-FBD-Mini\Services\UpdateCheck.cs" Link="Linked\UpdateCheck.cs" />
     <!-- Разворот окна до низа монитора — тот же код, что в FBD-Mini: своя копия разошлась бы. -->
     <Compile Include="..\SiaPLC-FBD-Mini\Services\WindowPlacement.cs" Link="Linked\WindowPlacement.cs" />
+    <!-- Снимок витрины: тот же точный PrintWindow по контуру DWM и WebP-кодирование, что в FBD. -->
+    <Compile Include="..\SiaPLC-FBD-Mini\Services\WindowShot.cs" Link="Linked\WindowShot.cs" />
+    <Compile Include="..\SiaPLC-FBD-Mini\Services\ShowcaseExport.cs" Link="Linked\ShowcaseExport.cs" />
     <Compile Include="..\SiaPLC-FBD-Mini\Services\AtlasLink.cs" Link="Linked\AtlasLink.cs" />
     <Compile Include="..\SiaPLC-FBD-Mini\Controls\WebView2Panel.cs" Link="Linked\WebView2Panel.cs" />
   </ItemGroup>
