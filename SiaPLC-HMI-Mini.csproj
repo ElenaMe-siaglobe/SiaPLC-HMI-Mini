@@ -14,9 +14,9 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Description>SiaPLC-HMI-Mini — отдельный редактор панели оператора: panel.json и библиотека виджетов</Description>
     <FileDescription>SiaPLC-HMI-Mini — редактор панели оператора</FileDescription>
-    <Version>0.1.100</Version>
-    <FileVersion>0.1.100</FileVersion>
-    <AssemblyVersion>0.1.100</AssemblyVersion>
+    <Version>0.1.101</Version>
+    <FileVersion>0.1.101</FileVersion>
+    <AssemblyVersion>0.1.101</AssemblyVersion>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -59,7 +59,7 @@
     <Compile Include="..\SiaPLC-FBD-Mini\Services\Localization.cs" Link="Linked\Localization.cs" />
     <Compile Include="..\SiaPLC-FBD-Mini\Services\BuildInfo.cs" Link="Linked\BuildInfo.cs" />
     <Compile Include="..\SiaPLC-FBD-Mini\Services\UiLocalizer.cs" Link="Linked\UiLocalizer.cs" />
-    <Compile Include="..\SiaPLC-FBD-Mini\Services\UserStandart.cs" Link="Linked\UserStandart.cs" />
+    <Compile Include="..\SiaPLC-FBD-Mini\Services\UserStandard.cs" Link="Linked\UserStandard.cs" />
     <Compile Include="..\SiaPLC-FBD-Mini\Models\ThemeSpec.cs" Link="Linked\ThemeSpec.cs" />
     <Compile Include="..\SiaPLC-FBD-Mini\Services\ThemeManager.cs" Link="Linked\ThemeManager.cs" />
     <Compile Include="..\SiaPLC-FBD-Mini\Controls\ChromeOptions.cs" Link="Linked\ChromeOptions.cs" />

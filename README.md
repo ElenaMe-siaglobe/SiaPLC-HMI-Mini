@@ -80,7 +80,7 @@
 Часть общих сервисов подключается из исходников SiaPLC-FBD-Mini ссылками в
 `SiaPLC-HMI-Mini.csproj`: `PanelEditorApi`, `MiniApi`, `Localization`,
 `HelpCatalog`, `HelpService`, `UiLocalizer`, `WindowPlacement`, `HelpWindow`,
-`WebView2Panel`, `UserStandart`. Для сборки нужны оба исходных дерева.
+`WebView2Panel`, `UserStandard`. Для сборки нужны оба исходных дерева.
 
 ## Сборка и публикация
 
